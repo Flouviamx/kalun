@@ -1,0 +1,100 @@
+---
+// La navbar como la de una app (la idea de Samara): el logo a la izquierda, las secciones en un control
+// segmentado al centro con su indicador que se desliza, y la visita a la derecha. En el teléfono, una hoja.
+import { home } from '../../data/home';
+import { type Lang, otherLang, pathFor } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+import Logo from '../ui/Logo.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].nav;
+const other = otherLang(lang);
+---
+
+<header
+  id="nav"
+  class="group/nav fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,backdrop-filter] duration-500 data-[scrolled=true]:bg-paper/80 data-[scrolled=true]:backdrop-blur-xl data-[scrolled=true]:backdrop-saturate-150"
+  data-scrolled="false"
+>
+  <div class="mx-auto flex h-[4.5rem] max-w-[1600px] items-center justify-between gap-4 px-4 md:px-6">
+    <a href={pathFor(lang)} class="relative z-10 flex items-center text-ink" aria-label="Kalún Apartments" data-nav-home>
+      <Logo class="text-[1.3rem]" ruleClass="opacity-35" />
+    </a>
+
+    <nav aria-label={lang === 'es' ? 'Secciones' : 'Sections'} class="absolute left-1/2 hidden -translate-x-1/2 lg:block">
+      <ul class="relative flex items-center rounded-full bg-ink/[0.055] p-1" data-segments>
+        <li aria-hidden="true" class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white opacity-0 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_14px_-6px_rgb(0_0_0/0.18)] transition-[transform,width,opacity] duration-500 ease-[var(--ease-spring)]" data-indicator></li>
+        {
+          t.items.map((item) => (
+            <li class="relative">
+              <a
+                href={`#${item.id}`}
+                class="flex h-9 items-center rounded-full px-4 text-[0.9rem] text-ink-2 transition-colors duration-300 hover:text-ink data-[active=true]:text-ink"
+                data-section-link={item.id}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="relative z-10 flex items-center gap-2">
+      <a href={pathFor(other)} hreflang={other} class="hidden h-10 items-center rounded-full px-3 text-[0.875rem] text-ink-2 transition-colors hover:text-ink md:flex" lang={other}>
+        {other.toUpperCase()}
+      </a>
+      <a href="#contacto" class="pill pill-green pill-sm hidden sm:inline-flex">
+        {t.cta}
+      </a>
+      <button
+        type="button"
+        class="pill pill-quiet pill-sm size-10 !px-0 lg:hidden"
+        aria-label={t.menu}
+        aria-expanded="false"
+        aria-controls="menu"
+        data-menu-open
+      >
+        <Icon name="menu" class="size-5" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div
+  id="menu"
+  class="invisible fixed inset-0 z-[60] flex flex-col bg-paper px-5 pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))] opacity-0 transition-[opacity,visibility] duration-500 ease-[var(--ease-spring)] data-[open=true]:visible data-[open=true]:opacity-100 lg:hidden"
+  data-open="false"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t.menu}
+>
+  <div class="flex h-[4.5rem] items-center justify-between">
+    <Logo class="text-[1.3rem]" ruleClass="opacity-35" />
+    <button type="button" class="pill pill-quiet pill-sm size-10 !px-0" aria-label={t.close} data-menu-close>
+      <Icon name="close" class="size-5" />
+    </button>
+  </div>
+  <ul class="mt-10 flex flex-col gap-1">
+    {
+      t.items.map((item, i) => (
+        <li class="translate-y-3 opacity-0 transition-[transform,opacity] duration-700 ease-[var(--ease-spring)] [[data-open=true]_&]:translate-y-0 [[data-open=true]_&]:opacity-100" style={`transition-delay:${80 + i * 45}ms`}>
+          <a href={`#${item.id}`} class="block py-2 text-title text-ink" data-menu-link>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="mt-auto flex flex-col gap-3">
+    <a href="#contacto" class="pill pill-green h-14 w-full text-base" data-menu-link>
+      <Icon name="brand-whatsapp" class="size-5" />
+      {t.cta}
+    </a>
+    <a href={pathFor(other)} hreflang={other} lang={other} class="pill pill-quiet h-14 w-full text-base">{t.lang}</a>
+  </div>
+</div>

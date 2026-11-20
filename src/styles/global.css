@@ -1,0 +1,189 @@
+@import 'tailwindcss';
+
+/* Kalún: la marca del cliente (Army Green, Caput Mortuum, White Coffee y Cabinet Grotesk) con la
+   gramática de samara.com como idea: navegación de app, titulares a dos tonos, tarjetas
+   redondeadas con su pastilla de texto encima y un fondo continuo. Ver docs/brand.md. */
+
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('/fonts/cabinet-grotesk.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  /* Marca */
+  --color-green: #495b12;
+  --color-green-deep: #36440c;
+  --color-green-night: #171a0d;
+  --color-terra: #592f1d;
+  --color-coffee: #e5dcd7;
+
+  /* Superficies y texto */
+  --color-paper: #f6f2ee;
+  --color-paper-2: #ede7e1;
+  --color-line: #ddd4cc;
+  --color-ink: #1d1d1a;
+  --color-ink-2: #625b53;
+  --color-mute: #a1978d;
+
+  --font-sans: 'Cabinet Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-hero: clamp(3.4rem, 10.5vw, 10rem);
+  --text-hero--line-height: 0.9;
+  --text-hero--letter-spacing: -0.045em;
+  --text-display: clamp(2.5rem, 5.4vw, 5.25rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.038em;
+  --text-title: clamp(2rem, 3.6vw, 3.4rem);
+  --text-title--line-height: 1.02;
+  --text-title--letter-spacing: -0.03em;
+  --text-lead: clamp(1.15rem, 1.5vw, 1.4rem);
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: -0.01em;
+
+  --radius-card: 1.75rem;
+  --radius-chip: 0.75rem;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* El resorte de las hojas de iOS: navbar, selector y menú. */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+    background: var(--color-paper);
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    letter-spacing: 0.002em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 450;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-green);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.lenis) {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  /* La pastilla: el único botón del sitio. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    height: 3rem;
+    padding-inline: 1.4rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background-color 0.35s var(--ease-out-soft),
+      color 0.35s var(--ease-out-soft),
+      transform 0.5s var(--ease-spring);
+  }
+  .pill:active {
+    transform: scale(0.97);
+  }
+  .pill-sm {
+    height: 2.5rem;
+    padding-inline: 1.05rem;
+    font-size: 0.875rem;
+  }
+  .pill-green {
+    background: var(--color-green);
+    color: #fff;
+  }
+  .pill-green:hover {
+    background: var(--color-green-deep);
+  }
+  .pill-light {
+    background: rgb(255 255 255 / 0.94);
+    color: var(--color-ink);
+  }
+  .pill-light:hover {
+    background: #fff;
+  }
+  .pill-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .pill-ink:hover {
+    background: #000;
+  }
+  .pill-quiet {
+    background: rgb(29 29 26 / 0.06);
+    color: var(--color-ink);
+  }
+  .pill-quiet:hover {
+    background: rgb(29 29 26 / 0.11);
+  }
+
+  /* La leyenda de una tarjeta (la idea de Samara): vidrio oscuro, la palabra en blanco y el resto atenuado. */
+  .caption {
+    display: inline-block;
+    padding: 0.7rem 1.05rem;
+    border-radius: 0.9rem;
+    text-wrap: pretty;
+    background: rgb(18 18 14 / 0.52);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    color: rgb(255 255 255 / 0.66);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .caption b {
+    color: #fff;
+    font-weight: 500;
+  }
+}
+
+/* Lenis (scroll suave): sus reglas recomendadas. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Entradas: solo se esconden si hay JS y movimiento; src/scripts/motion.ts las revela. */
+html.motion [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}

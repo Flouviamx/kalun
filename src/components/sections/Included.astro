@@ -1,0 +1,58 @@
+---
+// Lo incluido en la renta como una cuenta: lo que no tienes que comprar ni pagar aparte, con las cifras
+// que publica Kalún. Al lado, el estacionamiento techado con su leyenda.
+import { Image } from 'astro:assets';
+import estacionamiento from '../../assets/fotos/estacionamiento.webp';
+import { included } from '../../data/details';
+import { home } from '../../data/home';
+import type { Lang } from '../../i18n';
+import Title from '../ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].included;
+---
+
+<section id="incluido" class="mx-auto max-w-[1600px] px-2.5 py-[14vh] md:px-4">
+  <div class="mb-10 grid gap-6 px-2.5 md:mb-14 md:px-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+    <Title a={t.a} b={t.b} />
+    <p class="max-w-[42ch] text-lead text-ink-2 lg:justify-self-end" data-reveal>{t.lead}</p>
+  </div>
+
+  <div class="grid gap-2.5 md:gap-4 lg:grid-cols-[1fr_1.08fr]">
+    <figure class="relative min-h-[420px] overflow-hidden rounded-[1.5rem] bg-paper-2 md:rounded-card" data-reveal>
+      <Image
+        src={estacionamiento}
+        alt={lang === 'es' ? 'Estacionamiento techado con luz natural entre la celosía' : 'Covered parking with daylight through the lattice'}
+        widths={[640, 1024, 1364]}
+        sizes="(min-width: 1024px) 48vw, 100vw"
+        class="absolute inset-0 size-full object-cover"
+        data-parallax
+      />
+      <figcaption class="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6">
+        <span class="caption"><b>{t.captionStrong}</b> {t.caption}</span>
+      </figcaption>
+    </figure>
+
+    <div class="rounded-[1.5rem] bg-white p-6 md:rounded-card md:p-10" data-reveal>
+      <ul>
+        {
+          included.map((row) => (
+            <li class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-b border-line py-5 first:pt-0">
+              <p class="text-[1.15rem] tracking-[-0.01em] text-ink">{row.title[lang]}</p>
+              <p class="text-right text-[1.02rem] text-terra tabular-nums">{row.value[lang]}</p>
+              <p class="col-span-2 max-w-[52ch] text-[0.95rem] text-ink-2 md:col-span-1">{row.detail[lang]}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="flex flex-col gap-1 pt-7 sm:flex-row sm:items-end sm:justify-between">
+        <p class="text-[0.95rem] text-ink-2">{t.totalLabel}</p>
+        <p class="text-title text-terra tabular-nums" data-count={t.total}>{t.total}</p>
+      </div>
+    </div>
+  </div>
+</section>

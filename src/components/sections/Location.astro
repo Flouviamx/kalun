@@ -1,0 +1,51 @@
+---
+// Ubicación: tiempos en auto a lo que importa en el norte de Mérida, con la dirección y el camino en Maps.
+import { destinations } from '../../data/details';
+import { home } from '../../data/home';
+import { site } from '../../data/site';
+import type { Lang } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+import Title from '../ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].location;
+---
+
+<section id="ubicacion" class="mx-auto max-w-[1600px] px-2.5 py-[14vh] md:px-4">
+  <div class="grid gap-2.5 md:gap-4 lg:grid-cols-[1fr_1.08fr]">
+    <div class="flex flex-col justify-between gap-12 px-2.5 py-2 md:px-4 lg:pr-12">
+      <div>
+        <Title a={t.a} b={t.b} />
+        <p class="mt-6 max-w-[44ch] text-lead text-ink-2" data-reveal>{t.lead}</p>
+      </div>
+      <div class="flex flex-col items-start gap-4" data-reveal>
+        <address class="flex items-start gap-3 not-italic text-[1.1rem] leading-snug text-ink">
+          <Icon name="map-pin" class="mt-0.5 size-5 text-green" />
+          <span>{site.address.street}<br />{site.address.area}, {site.address.city}</span>
+        </address>
+        <a href={site.mapsUrl} target="_blank" rel="noopener" class="pill pill-ink">
+          {t.directions}
+          <Icon name="arrow-up-right" class="size-4" />
+        </a>
+      </div>
+    </div>
+
+    <div class="rounded-[1.5rem] bg-white p-6 md:rounded-card md:p-10" data-reveal>
+      <ul>
+        {
+          destinations.map((d) => (
+            <li class="flex items-baseline justify-between gap-6 border-b border-line py-5 first:pt-0">
+              <span class="max-w-[30ch] text-[1.05rem] text-ink">{d.place[lang]}</span>
+              <span class="shrink-0 text-[clamp(1.35rem,2vw,1.75rem)] tracking-[-0.02em] text-ink tabular-nums">{d.time}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="pt-5 text-[0.8125rem] text-ink-2">{t.note}</p>
+    </div>
+  </div>
+</section>

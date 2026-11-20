@@ -1,0 +1,3 @@
+# Mockup: no se indexa hasta la entrega (ver docs/deploy.md).
+User-agent: *
+Disallow: /

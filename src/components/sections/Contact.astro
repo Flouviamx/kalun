@@ -1,0 +1,111 @@
+---
+// Agenda tu visita: tres preguntas a la manera de Typeform que arman el mensaje de WhatsApp y lo muestran
+// como burbuja antes de enviarlo. El sitio no guarda nada (src/scripts/contact.ts).
+import { home } from '../../data/home';
+import { models } from '../../data/models';
+import { site } from '../../data/site';
+import type { Lang } from '../../i18n';
+import { interestMessage, waUrl } from '../../lib/whatsapp';
+import Icon from '../ui/Icon.astro';
+import Title from '../ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].contact;
+const choices = [...models.map((m) => ({ id: m.id, label: m.name[lang] })), { id: 'general', label: lang === 'es' ? 'Todavía no lo sé' : 'Not sure yet' }];
+const option = 'flex min-h-12 w-full items-center justify-between gap-4 rounded-[0.9rem] bg-white/[0.07] px-4 py-3 text-left text-[1rem] text-white transition-colors duration-300 hover:bg-white/[0.13] aria-pressed:bg-white aria-pressed:text-ink';
+---
+
+<section id="contacto" class="px-2.5 pb-[10vh] md:px-4">
+  <div class="mx-auto grid max-w-[1600px] gap-10 rounded-[1.5rem] bg-green-night p-6 text-white md:rounded-card md:p-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:p-16">
+    <div class="flex flex-col justify-between gap-10">
+      <div>
+        <Title a={t.a} b={t.b} dark />
+        <p class="mt-6 max-w-[42ch] text-lead text-white/65" data-reveal>{t.lead}</p>
+      </div>
+      <div data-reveal>
+        <p class="text-[0.9rem] text-white/50">WhatsApp · {t.hours}</p>
+        <p class="mt-2 flex flex-wrap items-center gap-3 text-[clamp(1.5rem,2.6vw,2.2rem)] tracking-[-0.02em] tabular-nums">
+          <a href={waUrl(site.whatsapp, interestMessage(lang, 'general'))} target="_blank" rel="noopener" class="decoration-white/30 underline-offset-[6px] hover:underline">{site.phoneDisplay}</a>
+          <button type="button" class="pill pill-sm bg-white/10 text-white hover:bg-white/20" data-copy={site.phoneDisplay} data-copied={t.copied}>
+            <Icon name="copy" class="size-4" />
+            <span data-copy-label>{t.copy}</span>
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <form class="relative flex min-h-[500px] flex-col rounded-[1.25rem] bg-white/[0.05] p-5 md:p-8" data-composer data-step="1" data-lang={lang} novalidate>
+      <div class="flex gap-1.5" aria-hidden="true">
+        {[1, 2, 3].map((n) => <span class="h-[3px] flex-1 overflow-hidden rounded-full bg-white/15"><span class="block h-full w-0 bg-white transition-[width] duration-500 ease-[var(--ease-spring)]" data-bar={n} /></span>)}
+      </div>
+
+      <fieldset class="step mt-8" data-pane="1">
+        <legend class="text-[1.6rem] leading-tight tracking-[-0.025em]">{t.q1}</legend>
+        <div class="mt-6 grid gap-2 sm:grid-cols-2">
+          {
+            choices.map((c) => (
+              <button type="button" class={option} aria-pressed="false" data-choice-model={c.id}>
+                {c.label}
+                <Icon name="arrow-right" class="size-4 opacity-50" />
+              </button>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="step mt-8" data-pane="2" hidden>
+        <legend class="text-[1.6rem] leading-tight tracking-[-0.025em]"><label for="c-name">{t.q2}</label></legend>
+        <input
+          id="c-name"
+          name="name"
+          type="text"
+          autocomplete="given-name"
+          maxlength="60"
+          placeholder={t.q2Placeholder}
+          class="mt-8 w-full border-b border-white/30 bg-transparent pb-3 text-[clamp(1.6rem,3vw,2.4rem)] tracking-[-0.025em] text-white placeholder:text-white/30 focus:border-white focus:outline-none"
+          data-name
+        />
+        <div class="mt-8 flex gap-2">
+          <button type="button" class="pill pill-sm bg-white/10 text-white hover:bg-white/20" data-back>{t.back}</button>
+          <button type="button" class="pill pill-light pill-sm" data-next>{t.next}<Icon name="arrow-right" class="size-4" /></button>
+        </div>
+      </fieldset>
+
+      <fieldset class="step mt-8" data-pane="3" hidden>
+        <legend class="text-[1.6rem] leading-tight tracking-[-0.025em]">{t.q3}</legend>
+        <div class="mt-6 grid gap-2">
+          {
+            t.when.map((w) => (
+              <button type="button" class={option} aria-pressed="false" data-choice-when={w.id}>
+                {w.label}
+                <Icon name="arrow-right" class="size-4 opacity-50" />
+              </button>
+            ))
+          }
+        </div>
+        <button type="button" class="pill pill-sm mt-6 bg-white/10 text-white hover:bg-white/20" data-back>{t.back}</button>
+      </fieldset>
+
+      <div class="step mt-8 flex flex-1 flex-col" data-pane="4" hidden>
+        <p class="text-[0.9rem] text-white/50">{t.previewLabel}</p>
+        <div class="relative mt-4 max-w-[30rem] self-end rounded-[1.25rem] rounded-br-[0.35rem] bg-[#e7f6d8] px-5 py-4 text-[1.05rem] leading-snug text-ink shadow-[0_18px_40px_-20px_rgb(0_0_0/0.6)]">
+          <p data-preview></p>
+          <p class="mt-2 flex items-center justify-end gap-1 text-[0.75rem] text-ink-2"><span data-preview-time></span><Icon name="check" class="size-3.5 text-[#4aa3df]" /></p>
+        </div>
+        <div class="mt-auto flex flex-wrap items-center gap-2 pt-10">
+          <a href={waUrl(site.whatsapp, interestMessage(lang, 'general'))} target="_blank" rel="noopener" class="pill pill-light" data-send>
+            <Icon name="brand-whatsapp" class="size-[1.15rem]" />
+            {t.send}
+          </a>
+          <button type="button" class="pill bg-white/10 text-white hover:bg-white/20" data-restart>{t.restart}</button>
+        </div>
+      </div>
+
+      <p class="mt-8 text-[0.8125rem] text-white/40">{t.privacy}</p>
+    </form>
+  </div>
+</section>

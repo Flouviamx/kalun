@@ -1,0 +1,71 @@
+---
+// El pie a la manera de Samara: columnas de texto grande con su encabezado atenuado, y al final la única
+// palabra a gran escala del sitio, el logo de Kalún, que sube letra por letra.
+import { home } from '../../data/home';
+import { site } from '../../data/site';
+import { type Lang, otherLang, pathFor } from '../../i18n';
+import { interestMessage, waUrl } from '../../lib/whatsapp';
+import { monoPaths, monoViewBox, wordmarkPaths, wordmarkViewBox } from '../ui/logo-paths';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].footer;
+const other = otherLang(lang);
+const head = 'text-[1.2rem] tracking-[-0.015em] text-mute md:text-[1.35rem]';
+const item = 'text-[1.2rem] tracking-[-0.015em] text-ink transition-colors hover:text-green md:text-[1.35rem]';
+---
+
+<footer class="mx-auto max-w-[1600px] px-5 pt-[8vh] pb-6 md:px-8">
+  <div class="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
+    {
+      t.cols.map((col) => (
+        <div>
+          <p class={head}>{col.title}</p>
+          <ul class="mt-1">
+            {col.links.map((l) => (
+              <li>
+                <a href={l.href} class={item}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+    <div>
+      <p class={head}>{t.visitsTitle}</p>
+      {t.visits.map((v) => <p class="text-[1.2rem] tracking-[-0.015em] text-ink md:text-[1.35rem]">{v}</p>)}
+    </div>
+    <div>
+      <p class={head}>WhatsApp</p>
+      <a href={waUrl(site.whatsapp, interestMessage(lang, 'general'))} target="_blank" rel="noopener" class:list={[item, 'tabular-nums']}>{site.phoneDisplay}</a>
+      <a href={site.mapsUrl} target="_blank" rel="noopener" class="mt-4 block text-[0.95rem] leading-snug text-ink-2 transition-colors hover:text-ink">
+        {site.address.street}<br />{site.address.area}, {site.address.city}
+      </a>
+    </div>
+  </div>
+
+  <a href={pathFor(lang)} class="mt-[12vh] flex items-end gap-[2.2vw] text-ink" aria-label="Kalún Apartments" data-wordmark>
+    <svg viewBox={monoViewBox} class="h-auto w-[19%] shrink-0" fill="currentColor" aria-hidden="true">
+      {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
+    </svg>
+    <span class="mb-[0.6%] w-px self-stretch bg-ink/25" aria-hidden="true"></span>
+    <svg viewBox={wordmarkViewBox} class="h-auto min-w-0 flex-1 overflow-visible" fill="currentColor" aria-hidden="true">
+      {wordmarkPaths.map((d) => <path d={d} data-letter />)}
+    </svg>
+  </a>
+
+  <div class="mt-10 flex flex-col gap-4 border-t border-line pt-5 text-[0.8125rem] text-ink-2 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-1">
+      <p>{t.legal}</p>
+      <p>{t.rights}</p>
+    </div>
+    <a href={pathFor(other)} hreflang={other} lang={other} class="self-start rounded-full bg-ink/[0.055] px-4 py-2 text-ink transition-colors hover:bg-ink/10 md:self-auto">
+      {t.langLabel}: {other === 'en' ? 'English' : 'Español'}
+    </a>
+  </div>
+</footer>

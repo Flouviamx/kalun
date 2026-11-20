@@ -1,0 +1,54 @@
+---
+// El penthouse: la fachada en hora azul. Arranca cerca de los dos últimos niveles y, con el scroll, se
+// aleja hasta mostrar el edificio entero: «en lo más alto» (src/scripts/motion.ts).
+import { Image } from 'astro:assets';
+import noche from '../../assets/fotos/fachada-noche.webp';
+import { home } from '../../data/home';
+import { site } from '../../data/site';
+import type { Lang } from '../../i18n';
+import { interestMessage, waUrl } from '../../lib/whatsapp';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].penthouse;
+---
+
+<section id="penthouse" class="px-2.5 md:px-4" aria-labelledby="ph-title">
+  <div class="relative isolate flex min-h-[94svh] flex-col overflow-hidden rounded-[1.5rem] bg-[#0d1424] text-white md:rounded-card" data-ph>
+    <div class="relative h-[62svh] overflow-hidden md:absolute md:inset-0 md:h-auto">
+      <Image
+        src={noche}
+        alt={lang === 'es' ? 'Fachada de Kalún en hora azul; el penthouse ocupa los dos últimos niveles' : 'Kalún’s façade at blue hour; the penthouse takes the top two floors'}
+        widths={[640, 1024, 1364]}
+        sizes="100vw"
+        class="size-full origin-[46%_30%] object-cover object-[46%_50%] will-change-transform"
+        data-ph-media
+      />
+      <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(10_14_28/0)_55%,rgb(13_20_36/1)_100%)] md:bg-[linear-gradient(90deg,rgb(10_14_28/0.55)_0%,rgb(10_14_28/0)_34%,rgb(10_14_28/0)_66%,rgb(10_14_28/0.6)_100%)]"></div>
+    </div>
+
+    <div class="relative flex flex-1 flex-col justify-between gap-10 p-6 md:p-10 lg:p-12">
+      <div data-reveal>
+        <p class="text-[0.95rem] text-white/60">{t.kicker}</p>
+        <h2 id="ph-title" class="mt-1 text-hero">Penthouse.</h2>
+      </div>
+      <div class="flex flex-col gap-6 md:ml-auto md:max-w-[400px]" data-reveal>
+        <p class="text-lead text-white/85">{t.text}</p>
+        <ul class="flex flex-wrap gap-1.5">
+          {t.facts.map((f) => <li class="rounded-full bg-white/10 px-3 py-1.5 text-[0.85rem] text-white/85 backdrop-blur-md">{f}</li>)}
+        </ul>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/15 pt-5">
+          <p class="text-[1.35rem] tracking-[-0.02em]">{t.price}</p>
+          <a href={waUrl(site.whatsapp, interestMessage(lang, 'ph'))} target="_blank" rel="noopener" class="pill pill-light">
+            {t.cta}
+            <Icon name="arrow-up-right" class="size-4" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

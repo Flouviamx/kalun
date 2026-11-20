@@ -1,0 +1,95 @@
+---
+// La frase de Kalún: se enciende palabra por palabra con el scroll, con tres fichas de imagen dentro del
+// texto (la idea de Samara). Debajo, la oferta de apertura y cuatro cifras.
+import { getImage } from 'astro:assets';
+import alberca from '../../assets/fotos/alberca.webp';
+import noche from '../../assets/fotos/fachada-noche.webp';
+import { home } from '../../data/home';
+import type { Lang } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+import { monoPaths, monoViewBox } from '../ui/logo-paths';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].statement;
+const water = await getImage({ src: alberca, width: 1364 });
+const wood = await getImage({ src: noche, width: 1364 });
+
+// Cada ficha recorta un detalle de un render: la textura del agua y la madera de la fachada.
+const chips: Record<string, { bg?: string; pos?: string; size?: string }> = {
+  mono: {},
+  agua: { bg: water.src, pos: '74% 66%', size: '900% auto' },
+  madera: { bg: wood.src, pos: '35.5% 70%', size: '1400% auto' },
+};
+const tokens = t.text.split(/\s+/);
+---
+
+<section class="mx-auto max-w-[1240px] px-5 pt-[16vh] pb-[12vh] md:px-8 md:pt-[22vh]" aria-label={lang === 'es' ? 'Concepto' : 'Concept'}>
+  <p class="text-[clamp(2rem,4.3vw,4.1rem)] leading-[1.06] tracking-[-0.032em] text-mute" data-fill>
+    {
+      tokens.map((tok) => {
+        const m = tok.match(/^\[(\w+)\]$/);
+        if (m) {
+          const c = chips[m[1]];
+          if (m[1] === 'mono') {
+            return (
+              <span class="mx-[0.12em] inline-flex h-[0.78em] w-[1.75em] translate-y-[0.06em] items-center justify-center rounded-full bg-green align-baseline text-coffee" aria-hidden="true" data-chip>
+                <svg viewBox={monoViewBox} class="h-[0.3em] w-auto" fill="currentColor">
+                  {monoPaths.map((d) => (
+                    <path d={d} fill-rule="evenodd" />
+                  ))}
+                </svg>
+              </span>
+            );
+          }
+          return (
+            <span
+              class="mx-[0.12em] inline-block h-[0.78em] w-[1.75em] translate-y-[0.06em] rounded-full bg-paper-2 bg-no-repeat align-baseline"
+              style={`background-image:url(${c.bg});background-position:${c.pos};background-size:${c.size}`}
+              aria-hidden="true"
+              data-chip
+            />
+          );
+        }
+        return (
+          <>
+            <span data-word>{tok}</span>{' '}
+          </>
+        );
+      })
+    }
+  </p>
+
+  <div class="mt-16 flex flex-col gap-5 border-t border-line pt-7 md:mt-24 md:flex-row md:items-center md:justify-between" data-reveal>
+    <p class="max-w-[60ch] text-lead text-ink-2">
+      <b class="font-medium text-ink">{t.offerStrong}</b>
+      {t.offer}
+    </p>
+    <a href="#preguntas" class="pill pill-quiet pill-sm self-start md:self-auto" data-open-faq="oferta">
+      {t.offerLink}
+      <Icon name="arrow-down" class="size-4" />
+    </a>
+  </div>
+
+  <dl class="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 md:mt-20 md:grid-cols-4" data-reveal>
+    {
+      t.stats.map((s) => (
+        <div>
+          <dt class="sr-only">{s.label}</dt>
+          <dd class="text-title text-ink tabular-nums">{s.value}</dd>
+          <dd class="mt-2 text-[0.95rem] text-ink-2">{s.label}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  /* Sin movimiento (o si el JS no llegó), la frase se lee completa en tinta. */
+  :global(html:not(.motion)) [data-fill] {
+    color: var(--color-ink);
+  }
+</style>

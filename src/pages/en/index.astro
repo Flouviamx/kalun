@@ -1,0 +1,9 @@
+---
+import Home from '../../components/Home.astro';
+import { home } from '../../data/home';
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout lang="en" title={home.en.meta.title} description={home.en.meta.description}>
+  <Home lang="en" />
+</Layout>

@@ -1,0 +1,62 @@
+---
+// La portada: la fachada a la hora dorada en una tarjeta que se abre desde el arco del monograma de
+// Kalún (src/scripts/hero.ts). Logo grande y la leyenda de vidrio con la visita.
+import { Image } from 'astro:assets';
+import fachada from '../../assets/fotos/fachada-34.webp';
+import { home } from '../../data/home';
+import type { Lang } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+import Logo from '../ui/Logo.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].hero;
+---
+
+<section id="inicio" class="relative h-svh min-h-[580px] px-2.5 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-2.5 md:px-4 md:pb-4" data-hero>
+  <h1 class="sr-only">Kalún Apartments · {t.tagline}</h1>
+  <div class="hero-card relative isolate h-full overflow-hidden rounded-[1.5rem] bg-green-night md:rounded-card" data-hero-card>
+    <div class="absolute inset-0 will-change-transform" data-hero-media>
+      <Image
+        src={fachada}
+        alt={lang === 'es' ? 'Fachada de Kalún al atardecer entre palmeras, en Campestre' : 'Kalún’s façade at sunset among palm trees, in Campestre'}
+        widths={[640, 1024, 1364]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="size-full object-cover object-[38%_50%] md:object-center"
+      />
+    </div>
+    <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(14_12_8/0.28)_0%,rgb(14_12_8/0)_30%,rgb(14_12_8/0)_52%,rgb(14_12_8/0.62)_100%)]"></div>
+
+    <div class="absolute inset-x-0 bottom-0 flex flex-col gap-6 p-5 md:flex-row md:items-end md:justify-between md:p-9 lg:p-11">
+      <div class="text-white" data-hero-brand>
+        <Logo class="text-[clamp(2.6rem,5.2vw,5rem)]" ruleClass="opacity-55" />
+        <p class="mt-4 text-[clamp(1rem,1.4vw,1.2rem)] text-white/80 md:mt-5">{t.tagline}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 md:flex-nowrap md:shrink-0" data-hero-caption>
+        <p class="caption"><b>{t.captionStrong}</b> {t.caption}</p>
+        <a href="#contacto" class="pill pill-light h-[2.75rem] px-5">
+          {t.cta}
+          <Icon name="arrow-right" class="size-4" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* El arco: antes del primer cuadro la tarjeta es solo una puerta; hero.ts la abre. */
+  :global(html.motion) .hero-card {
+    -webkit-mask: url('/arch.svg') 50% 100% / auto 58% no-repeat;
+    mask: url('/arch.svg') 50% 100% / auto 58% no-repeat;
+  }
+  :global(html.motion) [data-hero-brand],
+  :global(html.motion) [data-hero-caption],
+  :global(html.motion #nav) {
+    opacity: 0;
+  }
+</style>

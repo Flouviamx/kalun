@@ -1,0 +1,44 @@
+---
+// La portada completa, compartida por / y /en/: cada sección recibe `lang`.
+import type { Lang } from '../i18n';
+import Dock from './layout/Dock.astro';
+import Footer from './layout/Footer.astro';
+import Nav from './layout/Nav.astro';
+import Contact from './sections/Contact.astro';
+import Faq from './sections/Faq.astro';
+import Hero from './sections/Hero.astro';
+import Included from './sections/Included.astro';
+import Location from './sections/Location.astro';
+import Models from './sections/Models.astro';
+import Penthouse from './sections/Penthouse.astro';
+import Roof from './sections/Roof.astro';
+import Statement from './sections/Statement.astro';
+import Steps from './sections/Steps.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<Nav lang={lang} />
+<main>
+  <Hero lang={lang} />
+  <Statement lang={lang} />
+  <Models lang={lang} />
+  <Penthouse lang={lang} />
+  <Included lang={lang} />
+  <Roof lang={lang} />
+  <Location lang={lang} />
+  <Steps lang={lang} />
+  <Faq lang={lang} />
+  <Contact lang={lang} />
+</main>
+<Footer lang={lang} />
+<Dock lang={lang} />
+
+<script>
+  import { initSite } from '../scripts/main';
+  initSite();
+</script>

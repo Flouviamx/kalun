@@ -1,0 +1,106 @@
+---
+// El roof: los dos renders con el mismo encuadre, del atardecer a la noche. Con movimiento, la tarjeta se
+// queda fija y el scroll pone la noche; el control segmentado salta a cada momento (src/scripts/roof.ts).
+// Debajo, las tarjetas apiladas de las amenidades (el «doorway» de Samara) y la lista completa.
+import { Image } from 'astro:assets';
+import acceso from '../../assets/fotos/acceso-suv.webp';
+import alberca from '../../assets/fotos/alberca.webp';
+import caseta from '../../assets/fotos/caseta.webp';
+import casetaM from '../../assets/fotos/caseta-m.webp';
+import atardecer from '../../assets/fotos/roof-atardecer.webp';
+import noche from '../../assets/fotos/roof-noche.webp';
+import { amenities } from '../../data/details';
+import { home } from '../../data/home';
+import type { Lang } from '../../i18n';
+import Title from '../ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].roof;
+const es = lang === 'es';
+const cards: { img: ImageMetadata; mobile?: ImageMetadata; alt: string; strong: string; text: string }[] = [
+  { img: alberca, alt: es ? 'Alberca del roof en hora dorada rodeada de plantas' : 'Rooftop pool at golden hour surrounded by plants', ...t.cards[0] },
+  { img: caseta, mobile: casetaM, alt: es ? 'Acceso de Kalún con caseta de seguridad 24 horas y la torre al fondo' : 'Kalún’s entrance with the 24-hour gatehouse and the tower behind', ...t.cards[1] },
+  { img: acceso, alt: es ? 'Camioneta saliendo del estacionamiento de Kalún al anochecer' : 'An SUV leaving Kalún’s parking at dusk', ...t.cards[2] },
+];
+---
+
+<section id="roof" class="py-[12vh]" data-roof-section data-mode="dusk">
+  <div class="mx-auto mb-10 flex max-w-[1600px] flex-col gap-6 px-5 md:mb-12 md:px-8 lg:flex-row lg:items-end lg:justify-between">
+    <Title a={t.a} b={t.b} />
+    <div role="group" aria-label={es ? 'Momento del día' : 'Time of day'} class="relative inline-flex self-start rounded-full bg-ink/[0.055] p-1 lg:self-auto" data-roof-toggle>
+      <span aria-hidden="true" class="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_14px_-6px_rgb(0_0_0/0.18)] transition-transform duration-500 ease-[var(--ease-spring)] [[data-mode=night]_&]:translate-x-full" data-roof-indicator></span>
+      <button type="button" class="relative h-10 min-w-[7.5rem] rounded-full px-5 text-[0.9375rem] text-ink-2 aria-pressed:text-ink" aria-pressed="true" data-roof-set="dusk">{t.dusk}</button>
+      <button type="button" class="relative h-10 min-w-[7.5rem] rounded-full px-5 text-[0.9375rem] text-ink-2 aria-pressed:text-ink" aria-pressed="false" data-roof-set="night">{t.night}</button>
+    </div>
+  </div>
+
+  <div class="roof-track relative px-2.5 md:px-4" data-roof>
+    <div class="roof-stage sticky top-[calc(4.75rem+env(safe-area-inset-top))] h-[min(78svh,860px)] overflow-hidden rounded-[1.5rem] bg-green-night md:rounded-card">
+      <Image src={atardecer} alt={es ? 'Roof de Kalún al atardecer con gente en la barra y las mesas' : 'Kalún’s rooftop at sunset with people at the bar and tables'} widths={[640, 1024, 1364]} sizes="100vw" class="absolute inset-0 size-full object-cover object-[60%_50%]" />
+      <Image src={noche} alt={es ? 'Roof de noche con la alberca y la barra iluminadas' : 'The rooftop at night with the pool and bar lit up'} widths={[640, 1024, 1364]} sizes="100vw" class="absolute inset-0 size-full object-cover object-[60%_50%] opacity-0" data-roof-night />
+      <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_60%,rgb(0_0_0/0.4)_100%)]"></div>
+      <p class="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6">
+        <span class="caption">
+          <b>Roof.</b>
+          <span class="inline-grid align-top [&>*]:col-start-1 [&>*]:row-start-1">
+            <span class="transition-opacity duration-500 [[data-mode=night]_&]:opacity-0">{t.duskCaption}</span>
+            <span class="opacity-0 transition-opacity duration-500 [[data-mode=night]_&]:opacity-100">{t.nightCaption}</span>
+          </span>
+        </span>
+      </p>
+    </div>
+  </div>
+
+  <div class="mx-auto mt-[10vh] max-w-[1600px] px-2.5 md:px-4">
+    {
+      cards.map((c, i) => (
+        <figure
+          class="door-card sticky mb-[14svh] h-[min(76svh,820px)] overflow-hidden rounded-[1.5rem] bg-green-night last:mb-0 md:rounded-card"
+          style={`top:calc(4.75rem + env(safe-area-inset-top) + ${i * 0.9}rem)`}
+          data-door
+        >
+          {c.mobile ? (
+            <picture>
+              <source media="(max-width: 640px)" srcset={c.mobile.src} />
+              <Image src={c.img} alt={c.alt} widths={[1024, 1364]} sizes="100vw" class="absolute inset-0 size-full object-cover" data-door-media />
+            </picture>
+          ) : (
+            <Image src={c.img} alt={c.alt} widths={[640, 1024, 1364]} sizes="100vw" class="absolute inset-0 size-full object-cover" data-door-media />
+          )}
+          <div class="pointer-events-none absolute inset-0 bg-black opacity-0" data-door-shade />
+          <figcaption class="absolute inset-x-4 bottom-4 flex justify-center md:bottom-7">
+            <span class="caption max-w-full text-center md:text-left">
+              <b>{c.strong}</b> {c.text}
+            </span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  <div class="mx-auto mt-[12vh] max-w-[1600px] px-5 md:px-8">
+    <p class="max-w-[44ch] text-lead text-ink-2" data-reveal>{t.lead}</p>
+    <ul class="mt-10 grid grid-cols-2 border-t border-line md:grid-cols-4" data-reveal>
+      {
+        amenities.map((a) => (
+          <li class="border-b border-line py-6 pr-4">
+            <p class="text-[1.15rem] tracking-[-0.01em] text-ink">{a.name[lang]}</p>
+            <p class="mt-1 text-[0.95rem] text-ink-2">{a.detail[lang]}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-6 text-[0.8125rem] text-ink-2">{t.disclaimer}</p>
+  </div>
+</section>
+
+<style>
+  /* Con movimiento, la pista del roof es más alta que su tarjeta: el scroll pone la noche. */
+  :global(html.motion) .roof-track {
+    height: calc(min(78svh, 860px) + 110svh);
+  }
+</style>

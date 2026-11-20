@@ -1,0 +1,57 @@
+---
+// Preguntas frecuentes: el título fijo a la izquierda y las respuestas que se abren con un resorte.
+import { faqs } from '../../data/details';
+import { home } from '../../data/home';
+import type { Lang } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+import Title from '../ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].faq;
+---
+
+<section id="preguntas" class="mx-auto max-w-[1600px] px-5 py-[12vh] md:px-8">
+  <div class="grid gap-10 lg:grid-cols-[1fr_1.35fr]">
+    <div class="lg:sticky lg:top-28 lg:self-start">
+      <Title a={t.a} />
+    </div>
+    <div class="border-t border-line" data-reveal>
+      {
+        faqs.map((f) => (
+          <details class="faq group border-b border-line" id={`faq-${f.id}`} name="faq">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[clamp(1.1rem,1.5vw,1.35rem)] tracking-[-0.015em] text-ink [&::-webkit-details-marker]:hidden">
+              {f.q[lang]}
+              <span class="grid size-9 shrink-0 place-items-center rounded-full bg-ink/[0.055] transition-transform duration-500 ease-[var(--ease-spring)] group-open:rotate-45">
+                <Icon name="plus" class="size-4" />
+              </span>
+            </summary>
+            <p class="max-w-[60ch] pb-7 text-[1.02rem] text-ink-2">{f.a[lang]}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Apertura suave donde el navegador ya lo permite (Chrome y Safari recientes); en los demás, al instante. */
+  @supports (interpolate-size: allow-keywords) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+    .faq::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.55s var(--ease-spring),
+        content-visibility 0.55s allow-discrete;
+    }
+    .faq[open]::details-content {
+      block-size: auto;
+    }
+  }
+</style>

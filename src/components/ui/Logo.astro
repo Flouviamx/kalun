@@ -1,0 +1,35 @@
+---
+// El logo de Kalún: monograma, palabra o los dos con su filete, como en su sitio. Toma el color del texto
+// y su tamaño del font-size: 1em es el alto de la palabra; el monograma mide la mitad, como en su lockup.
+import { monoPaths, monoViewBox, wordmarkPaths, wordmarkViewBox } from './logo-paths';
+
+interface Props {
+  variant?: 'lockup' | 'mono' | 'wordmark';
+  class?: string;
+  ruleClass?: string;
+}
+
+const { variant = 'lockup', class: className, ruleClass = 'opacity-50' } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center', variant === 'lockup' && 'gap-[0.4em]', className]}>
+  {
+    (variant === 'lockup' || variant === 'mono') && (
+      <svg viewBox={monoViewBox} class="h-[0.52em] w-auto" fill="currentColor" aria-hidden="true">
+        {monoPaths.map((d) => (
+          <path d={d} fill-rule="evenodd" />
+        ))}
+      </svg>
+    )
+  }
+  {variant === 'lockup' && <span class:list={['h-[1.05em] w-px bg-current', ruleClass]} aria-hidden="true" />}
+  {
+    (variant === 'lockup' || variant === 'wordmark') && (
+      <svg viewBox={wordmarkViewBox} class="h-[1em] w-auto" fill="currentColor" aria-hidden="true">
+        {wordmarkPaths.map((d) => (
+          <path d={d} />
+        ))}
+      </svg>
+    )
+  }
+</span>

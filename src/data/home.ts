@@ -1,0 +1,389 @@
+import type { Lang } from '../i18n';
+
+// La copy de la portada en sus dos idiomas. Los titulares van a dos tonos: `a` en tinta y `b` atenuado.
+export interface HomeCopy {
+  meta: { title: string; description: string };
+  nav: { items: { id: string; label: string }[]; cta: string; menu: string; close: string; lang: string };
+  hero: { tagline: string; captionStrong: string; caption: string; cta: string; scroll: string };
+  statement: {
+    /** El párrafo que se rellena con el scroll; [mono], [agua] y [madera] marcan las fichas con imagen. */
+    text: string;
+    offerStrong: string;
+    offer: string;
+    offerLink: string;
+    stats: { value: string; label: string }[];
+  };
+  models: {
+    a: string;
+    b: string;
+    lead: string;
+    pickerLabel: string;
+    units: (n: number) => string;
+    priceLabel: string;
+    priceAsk: string;
+    pricePh: string;
+    cta: string;
+    schemeTitle: string;
+    schemeNote: string;
+    levelsLabel: { roof: string; ph: string; level: (n: number) => string; ground: string; basement: string };
+    /** La maqueta 3D: la indicación y lo que dicen la planta baja, el penthouse y el roof al tocarlos. */
+    stage: { hint: string; pb: string; ph: string; roof: string };
+  };
+  penthouse: { kicker: string; text: string; price: string; cta: string; facts: string[] };
+  included: { a: string; b: string; lead: string; totalLabel: string; total: string; caption: string; captionStrong: string };
+  roof: {
+    a: string;
+    b: string;
+    dusk: string;
+    night: string;
+    duskCaption: string;
+    nightCaption: string;
+    lead: string;
+    cards: { strong: string; text: string }[];
+    disclaimer: string;
+  };
+  location: { a: string; b: string; lead: string; directions: string; note: string };
+  steps: { a: string; b: string };
+  faq: { a: string };
+  contact: {
+    a: string;
+    b: string;
+    lead: string;
+    copy: string;
+    copied: string;
+    hours: string;
+    q1: string;
+    q2: string;
+    q2Placeholder: string;
+    q3: string;
+    when: { id: string; label: string }[];
+    next: string;
+    back: string;
+    previewLabel: string;
+    send: string;
+    restart: string;
+    privacy: string;
+  };
+  footer: {
+    cols: { title: string; links: { label: string; href: string }[] }[];
+    visitsTitle: string;
+    visits: string[];
+    legal: string;
+    rights: string;
+    langLabel: string;
+  };
+  dock: string;
+}
+
+export const home: Record<Lang, HomeCopy> = {
+  es: {
+    meta: {
+      title: 'Kalún Apartments · Departamentos amueblados en Campestre, Mérida',
+      description:
+        'Departamentos nuevos en renta en Campestre, Mérida: lofts, 1 y 2 recámaras y penthouse, amueblados y totalmente equipados, con roof, alberca, gym y coworking.',
+    },
+    nav: {
+      items: [
+        { id: 'departamentos', label: 'Departamentos' },
+        { id: 'penthouse', label: 'Penthouse' },
+        { id: 'roof', label: 'Roof' },
+        { id: 'ubicacion', label: 'Ubicación' },
+      ],
+      cta: 'Agenda tu visita',
+      menu: 'Menú',
+      close: 'Cerrar',
+      lang: 'English',
+    },
+    hero: {
+      tagline: 'Departamentos amueblados en renta',
+      captionStrong: 'Campestre, Mérida.',
+      caption: 'Gran apertura el 15 de noviembre.',
+      cta: 'Agenda tu visita',
+      scroll: 'Descubre',
+    },
+    statement: {
+      text: 'Kalún [mono] son veinte departamentos nuevos en Campestre, entregados amueblados y equipados, con roof, alberca [agua] gym y coworking. Listos para vivir [madera] desde el primer día.',
+      offerStrong: 'Precio de apertura.',
+      offer: 'Equivale a un mes gratis, solo para las primeras unidades. Quien aparta primero elige piso.',
+      offerLink: 'Cómo funciona',
+      stats: [
+        { value: '20', label: 'Departamentos' },
+        { value: '4 + 1', label: 'Modelos y un penthouse' },
+        { value: '24 h', label: 'Seguridad' },
+        { value: '15 nov', label: 'Gran apertura' },
+      ],
+    },
+    models: {
+      a: 'Cuatro formas de vivir.',
+      b: 'Y un penthouse.',
+      lead: 'Todos se entregan amueblados y equipados. El precio depende del modelo y del piso: escríbenos y te mandamos la disponibilidad.',
+      pickerLabel: 'Elige un modelo',
+      units: (n) => (n === 1 ? 'Pieza única' : `${n} unidades`),
+      priceLabel: 'Precio de apertura',
+      priceAsk: 'Pregúntanos por el precio de tu piso',
+      pricePh: 'Precio por solicitud',
+      cta: 'Me interesa este',
+      schemeTitle: 'Dónde está en el edificio',
+      schemeNote: 'Maqueta ilustrativa',
+      levelsLabel: {
+        roof: 'Roof',
+        ph: 'Penthouse',
+        level: (n) => `Nivel ${n}`,
+        ground: 'Planta baja',
+        basement: 'Sótano',
+      },
+      stage: {
+        hint: 'Arrastra para girar el edificio y toca un nivel para ver qué hay en él.',
+        pb: '<b>Planta baja.</b> Acceso controlado y estacionamiento techado; el sótano también es estacionamiento.',
+        ph: '<b>Penthouse.</b> Dos niveles en lo más alto, con alberca privada y terraza.',
+        roof: '<b>Roof.</b> La alberca y la terraza con barra de todo el edificio.',
+      },
+    },
+    penthouse: {
+      kicker: 'Pieza única',
+      text: 'Dos niveles en lo más alto de Kalún, con alberca privada y terraza. Recámara principal con vestidor, dos recámaras más y sala de TV.',
+      price: 'Precio por solicitud',
+      cta: 'Quiero verlo',
+      facts: ['2 niveles', 'Alberca privada', '3 recámaras', '2 cajones'],
+    },
+    included: {
+      a: 'Todo lo que necesitas',
+      b: 'ya está adentro.',
+      lead: 'Rentar sin muebles y equiparlo cuesta más de $85,000. En Kalún viene con la renta.',
+      totalLabel: 'Lo que no tienes que comprar',
+      total: 'Más de $85,000',
+      captionStrong: 'Estacionamiento.',
+      caption: 'Techado, en sótano y planta baja.',
+    },
+    roof: {
+      a: 'Tu roof en Campestre.',
+      b: 'Del atardecer a la noche.',
+      dusk: 'Atardecer',
+      night: 'Noche',
+      duskCaption: 'Terraza con barra para recibir al atardecer.',
+      nightCaption: 'La barra y la alberca iluminadas para tus invitados.',
+      lead: 'Todas las amenidades van incluidas en la renta, sin membresías ni cuotas aparte.',
+      cards: [
+        { strong: 'Alberca.', text: 'En el roof, rodeada de vegetación y con vista a los árboles de Campestre.' },
+        { strong: 'Seguridad 24 h.', text: 'Caseta, pluma y control de visitas en el acceso.' },
+        { strong: 'Acceso.', text: 'Estacionamiento techado con acceso controlado.' },
+      ],
+      disclaimer: 'Imágenes ilustrativas del proyecto. Las fotografías reales se publican al terminar la obra.',
+    },
+    location: {
+      a: 'Todo a 10 minutos.',
+      b: 'En una colonia ya hecha.',
+      lead: 'Campestre es una colonia consolidada al norte de Mérida: hospitales, universidades y plazas cerca, sin vivir en una zona a medio construir.',
+      directions: 'Cómo llegar',
+      note: 'Tiempos aproximados en auto.',
+    },
+    steps: { a: 'De la visita a las llaves', b: 'en una semana.' },
+    faq: { a: 'Preguntas frecuentes.' },
+    contact: {
+      a: 'Agenda tu visita.',
+      b: 'Te respondemos en minutos.',
+      lead: 'Contesta tres preguntas y te armamos el mensaje de WhatsApp. Lo envías tú, desde tu teléfono.',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      hours: 'De 8:00 a 20:00, todos los días',
+      q1: '¿Qué te interesa?',
+      q2: '¿Cómo te llamas?',
+      q2Placeholder: 'Tu nombre',
+      q3: '¿Cómo quieres conocerlo?',
+      when: [
+        { id: 'semana', label: 'Visita esta semana' },
+        { id: 'proxima', label: 'Visita la próxima semana' },
+        { id: 'video', label: 'Por videollamada' },
+      ],
+      next: 'Siguiente',
+      back: 'Atrás',
+      previewLabel: 'Tu mensaje',
+      send: 'Enviar por WhatsApp',
+      restart: 'Empezar de nuevo',
+      privacy: 'Usamos tus datos solo para atender tu solicitud de renta.',
+    },
+    footer: {
+      cols: [
+        {
+          title: 'Kalún',
+          links: [
+            { label: 'Departamentos', href: '#departamentos' },
+            { label: 'Penthouse', href: '#penthouse' },
+            { label: 'Roof', href: '#roof' },
+            { label: 'Ubicación', href: '#ubicacion' },
+          ],
+        },
+        {
+          title: 'Rentar',
+          links: [
+            { label: 'Lo que incluye', href: '#incluido' },
+            { label: 'Cómo rentar', href: '#como-rentar' },
+            { label: 'Preguntas', href: '#preguntas' },
+            { label: 'Agenda tu visita', href: '#contacto' },
+          ],
+        },
+      ],
+      visitsTitle: 'Visitas',
+      visits: ['Lunes a sábado', '9:00 a 18:00, con cita'],
+      legal: 'Imágenes ilustrativas del proyecto. Precios más IVA. Plazo mínimo de 12 meses.',
+      rights: 'Comercializa y administra ALTHER Property · © 2026 Kalún Apartments',
+      langLabel: 'Idioma',
+    },
+    dock: 'Agenda tu visita',
+  },
+  en: {
+    meta: {
+      title: 'Kalún Apartments · Furnished apartments in Campestre, Mérida',
+      description:
+        'New apartments for rent in Campestre, Mérida: lofts, 1 and 2 bedrooms and a penthouse, furnished and fully equipped, with a rooftop, pool, gym and coworking.',
+    },
+    nav: {
+      items: [
+        { id: 'departamentos', label: 'Apartments' },
+        { id: 'penthouse', label: 'Penthouse' },
+        { id: 'roof', label: 'Rooftop' },
+        { id: 'ubicacion', label: 'Location' },
+      ],
+      cta: 'Book a visit',
+      menu: 'Menu',
+      close: 'Close',
+      lang: 'Español',
+    },
+    hero: {
+      tagline: 'Furnished apartments for rent',
+      captionStrong: 'Campestre, Mérida.',
+      caption: 'Grand opening on November 15.',
+      cta: 'Book a visit',
+      scroll: 'Discover',
+    },
+    statement: {
+      text: 'Kalún [mono] is twenty new apartments in Campestre, delivered furnished and fully equipped, with a rooftop, pool [agua] gym and coworking. Ready to live in [madera] from day one.',
+      offerStrong: 'Opening price.',
+      offer: 'The equivalent of one month free, only for the first units. First to reserve picks the floor.',
+      offerLink: 'How it works',
+      stats: [
+        { value: '20', label: 'Apartments' },
+        { value: '4 + 1', label: 'Floor plans and a penthouse' },
+        { value: '24 h', label: 'Security' },
+        { value: 'Nov 15', label: 'Grand opening' },
+      ],
+    },
+    models: {
+      a: 'Four ways to live.',
+      b: 'And a penthouse.',
+      lead: 'Every one is delivered furnished and equipped. Price depends on the layout and the floor: write to us and we’ll send availability.',
+      pickerLabel: 'Choose a layout',
+      units: (n) => (n === 1 ? 'One of a kind' : `${n} units`),
+      priceLabel: 'Opening price',
+      priceAsk: 'Ask us for your floor’s price',
+      pricePh: 'Price on request',
+      cta: "I'm interested",
+      schemeTitle: 'Where it sits in the building',
+      schemeNote: 'Illustrative model',
+      levelsLabel: {
+        roof: 'Rooftop',
+        ph: 'Penthouse',
+        level: (n) => `Floor ${n}`,
+        ground: 'Ground floor',
+        basement: 'Basement',
+      },
+      stage: {
+        hint: 'Drag to turn the building and tap a floor to see what’s on it.',
+        pb: '<b>Ground floor.</b> Controlled access and covered parking; the basement is parking too.',
+        ph: '<b>Penthouse.</b> Two floors at the very top, with a private pool and terrace.',
+        roof: '<b>Rooftop.</b> The building’s pool and terrace bar.',
+      },
+    },
+    penthouse: {
+      kicker: 'One of a kind',
+      text: 'Two floors at the very top of Kalún, with a private pool and terrace. Main bedroom with walk-in closet, two more bedrooms and a TV room.',
+      price: 'Price on request',
+      cta: 'I want to see it',
+      facts: ['2 floors', 'Private pool', '3 bedrooms', '2 spaces'],
+    },
+    included: {
+      a: 'Everything you need',
+      b: 'is already inside.',
+      lead: 'Renting unfurnished and equipping it costs over $85,000. At Kalún it comes with the rent.',
+      totalLabel: 'What you don’t have to buy',
+      total: 'Over $85,000',
+      captionStrong: 'Parking.',
+      caption: 'Covered, in the basement and ground floor.',
+    },
+    roof: {
+      a: 'Your rooftop in Campestre.',
+      b: 'From sunset into the night.',
+      dusk: 'Sunset',
+      night: 'Night',
+      duskCaption: 'A terrace with a bar for hosting at sunset.',
+      nightCaption: 'The bar and pool lit up for your guests.',
+      lead: 'Every amenity is included in the rent, with no memberships or extra fees.',
+      cards: [
+        { strong: 'Pool.', text: "On the rooftop, surrounded by plants and overlooking Campestre's trees." },
+        { strong: '24 h security.', text: 'Gatehouse, barrier and visitor control at the entrance.' },
+        { strong: 'Entrance.', text: 'Covered parking with controlled access.' },
+      ],
+      disclaimer: 'Illustrative project images. Real photographs will be published when construction is complete.',
+    },
+    location: {
+      a: 'Everything within 10 minutes.',
+      b: 'In a finished neighborhood.',
+      lead: 'Campestre is an established neighborhood in north Mérida: hospitals, universities and malls nearby, without living in a half-built area.',
+      directions: 'Directions',
+      note: 'Approximate driving times.',
+    },
+    steps: { a: 'From the visit to the keys', b: 'in a week.' },
+    faq: { a: 'Questions.' },
+    contact: {
+      a: 'Book a visit.',
+      b: 'We answer within minutes.',
+      lead: 'Answer three questions and we’ll write the WhatsApp message for you. You send it, from your phone.',
+      copy: 'Copy',
+      copied: 'Copied',
+      hours: '8:00 to 20:00, every day',
+      q1: 'What are you interested in?',
+      q2: 'What’s your name?',
+      q2Placeholder: 'Your name',
+      q3: 'How would you like to see it?',
+      when: [
+        { id: 'semana', label: 'Visit this week' },
+        { id: 'proxima', label: 'Visit next week' },
+        { id: 'video', label: 'On a video call' },
+      ],
+      next: 'Next',
+      back: 'Back',
+      previewLabel: 'Your message',
+      send: 'Send on WhatsApp',
+      restart: 'Start over',
+      privacy: 'We use your details only to handle your rental request.',
+    },
+    footer: {
+      cols: [
+        {
+          title: 'Kalún',
+          links: [
+            { label: 'Apartments', href: '#departamentos' },
+            { label: 'Penthouse', href: '#penthouse' },
+            { label: 'Rooftop', href: '#roof' },
+            { label: 'Location', href: '#ubicacion' },
+          ],
+        },
+        {
+          title: 'Renting',
+          links: [
+            { label: 'What’s included', href: '#incluido' },
+            { label: 'How to rent', href: '#como-rentar' },
+            { label: 'Questions', href: '#preguntas' },
+            { label: 'Book a visit', href: '#contacto' },
+          ],
+        },
+      ],
+      visitsTitle: 'Visits',
+      visits: ['Monday to Saturday', '9:00 to 18:00, by appointment'],
+      legal: 'Illustrative project images. Prices plus VAT. 12-month minimum lease.',
+      rights: 'Leased and managed by ALTHER Property · © 2026 Kalún Apartments',
+      langLabel: 'Language',
+    },
+    dock: 'Book a visit',
+  },
+};

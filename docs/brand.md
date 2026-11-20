@@ -1,0 +1,65 @@
+# Marca, referencia y movimiento
+
+## Concepto
+
+Kalún se presenta como un producto bien hecho y no como un anuncio de renta: calma, mucho aire, fotos grandes en tarjetas y un recorrido que se siente como una app. La pieza de marca es **el arco** del monograma: la portada se abre desde una puerta en arco hasta mostrar la fachada completa (`src/scripts/hero.ts`, máscara `public/arch.svg`). Entrar a Kalún es cruzar esa puerta.
+
+## Referencia: samara.com (idea, nunca copia)
+
+Lo que se toma de Samara y cómo se volvió de Kalún:
+
+| En Samara | En Kalún |
+|---|---|
+| Navbar con control segmentado al centro | Departamentos · Penthouse · Roof · Ubicación, con un indicador blanco que sigue a la sección a la vista |
+| Tarjetas redondeadas con leyenda de vidrio y «Learn more» | `.caption` (vidrio oscuro, la palabra en blanco y el resto atenuado) junto a la pastilla de visita |
+| Titulares a dos tonos | `components/ui/Title.astro`: la primera frase en tinta y la segunda en `--color-mute` |
+| Imágenes dentro del titular | La frase de Kalún lleva tres fichas: el monograma, el agua de la alberca y la madera de la fachada |
+| El «doorway» de tarjetas que se apilan | Las tarjetas de amenidades (alberca, caseta, acceso) |
+| Configurador de modelos | El selector de modelos enciende sus niveles en la maqueta 3D del edificio |
+| Pie de columnas con encabezado gris | Igual, rematado con el logo de Kalún a todo lo ancho (la única palabra gigante del sitio) |
+
+## Paleta
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--color-green` | `#495B12` (Army Green) | La pastilla principal, los niveles encendidos |
+| `--color-terra` | `#592F1D` (Caput Mortuum) | Cifras y precios |
+| `--color-coffee` | `#E5DCD7` (White Coffee) | El monograma sobre verde |
+| `--color-paper` | `#F6F2EE` | El fondo continuo de todo el sitio |
+| `--color-green-night` | `#171A0D` | Tarjetas oscuras (contacto) |
+
+El fondo es uno solo; lo oscuro vive dentro de tarjetas, nunca como franja de color.
+
+## Tipografía
+
+Cabinet Grotesk (la del cliente, variable 100–900), servida desde `public/fonts/cabinet-grotesk.woff2`. Titulares en 450 con tracking negativo; texto en 400. Sin etiquetas en mayúsculas espaciadas sobre los títulos.
+
+## Logo
+
+Los trazos del monograma y de la palabra salen tal cual del SVG del sitio actual (`components/ui/logo-paths.ts`). En el lockup, el monograma mide la mitad del alto de la palabra, separados por un filete, como en el original.
+
+## Fotos
+
+Renders del proyecto (1364 × 768, más `caseta-m.webp` vertical para el teléfono). Cada uno tiene un solo lugar: fachada dorada (portada), fachada en hora azul (penthouse), roof atardecer y noche (mismo encuadre: el cruce del roof), alberca, caseta y acceso (tarjetas apiladas), estacionamiento (lo incluido).
+
+## La maqueta: «Elige tu piso»
+
+La pieza firma de Departamentos. Es una maqueta de arquitecto del edificio en tiempo real (three.js), sobre una tornamesa con su jardín y árboles de espuma:
+
+- **Modelo** (`src/scripts/building/model.ts`): hecho por código a partir de los renders. Planta baja con acceso y recepción, niveles 1 a 5 con las bandas de madera del frente, balcones con barandal de vidrio y el costado con ventanas verticales y celosía, el penthouse de dos niveles con pérgola y alberca privada, y el roof con su alberca, barra y jardineras. Son proporciones y carácter, no un levantamiento: por eso dice «Maqueta ilustrativa».
+- **Escenario** (`stage.ts`): sol de tarde por el frente derecho (frente al sol, costado en sombra), relleno frío, oclusión ambiental (GTAO, solo en pantallas grandes), resplandor leve de las ventanas encendidas y un fondo de estudio en degradado. Lente de 24° a la altura de un fotógrafo de arquitectura.
+- **Interacción**: el selector de modelos enciende en dorado los niveles del modelo (y les pega su etiqueta); al pasar o tocar un nivel brilla y la leyenda dice qué modelos hay en él, según los rangos publicados. Arrastrar gira la tornamesa con inercia.
+- **Movimiento**: al entrar, los pisos caen a su lugar de abajo arriba y brotan los árboles; luego un vaivén muy lento. Con reduced motion no hay armado ni vaivén.
+- **Rendimiento**: three.js se descarga solo cuando la sección se acerca (~150 KB gzip), solo con WebGL2 y sin ahorro de datos; dibuja solo a la vista y con la pestaña activa, DPR ≤ 2 (1.5 en teléfono). Si no se puede, queda el esquema de niveles en HTML.
+
+Cuando llegue el modelo 3D del arquitecto, la maqueta se rehace con su geometría real y con las unidades por piso.
+
+## Movimiento
+
+- Portada: el arco crece de puerta a tarjeta (1.9 s, `expo.inOut`), la foto se asienta y entran logo y leyenda. Con el scroll, la tarjeta se recoge.
+- Frase: cada palabra pasa de gris a tinta con el scroll.
+- Penthouse: arranca cerca de los dos últimos niveles y se aleja hasta mostrar el edificio.
+- Roof: la tarjeta queda fija y el scroll cruza del atardecer a la noche; el control salta a cada momento.
+- Tarjetas apiladas: la de abajo sube y la de arriba se recoge y se oscurece.
+- Pasos: la línea se llena y cada punto se enciende.
+- Lenis da el scroll suave; con reduced motion no hay Lenis ni animaciones.

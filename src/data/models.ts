@@ -1,0 +1,104 @@
+import type { Localized } from '../i18n';
+
+// Los cuatro modelos y el penthouse, con los datos del sitio actual. Los niveles alimentan el esquema
+// del edificio (Departamentos): son rangos publicados, no la posición de cada unidad.
+export type ModelId = 't01' | 't02' | 't04' | 't03' | 'ph';
+
+export interface Spec {
+  label: Localized;
+  value: Localized;
+}
+
+export interface Model {
+  id: ModelId;
+  name: Localized;
+  /** Nombre corto para el selector. */
+  short: Localized;
+  units: number;
+  /** Niveles que ocupa (1 a 5); el penthouse usa 'ph'. */
+  levels: readonly number[] | 'ph';
+  specs: Spec[];
+  note: Localized;
+}
+
+const parking1: Spec = { label: { es: 'Estacionamiento', en: 'Parking' }, value: { es: '1 cajón techado', en: '1 covered space' } };
+const parking2: Spec = { label: { es: 'Estacionamiento', en: 'Parking' }, value: { es: '2 cajones techados', en: '2 covered spaces' } };
+
+export const models: Model[] = [
+  {
+    id: 't01',
+    name: { es: 'Loft con balcón', en: 'Loft with balcony' },
+    short: { es: 'Loft', en: 'Loft' },
+    units: 7,
+    levels: [1, 2, 3, 4, 5],
+    specs: [
+      { label: { es: 'Distribución', en: 'Layout' }, value: { es: 'Espacio abierto · 1 baño', en: 'Open plan · 1 bath' } },
+      { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: 'Balcón privado', en: 'Private balcony' } },
+      parking1,
+      { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Lado jardín · niveles 1 a 5', en: 'Garden side · floors 1–5' } },
+    ],
+    note: { es: 'Ideal para una persona o pareja.', en: 'Ideal for one person or a couple.' },
+  },
+  {
+    id: 't02',
+    name: { es: '1 recámara con balcón', en: '1 bedroom with balcony' },
+    short: { es: '1 recámara', en: '1 bedroom' },
+    units: 4,
+    levels: [1, 2, 3, 4],
+    specs: [
+      { label: { es: 'Recámaras · baños', en: 'Bedrooms · baths' }, value: { es: '1 · 1', en: '1 · 1' } },
+      { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: 'Balcón privado', en: 'Private balcony' } },
+      parking1,
+      { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Lado calle · niveles 1 a 4', en: 'Street side · floors 1–4' } },
+    ],
+    note: { es: 'Sala-comedor más amplia y recámara con mayor privacidad.', en: 'Larger living-dining area and a more private bedroom.' },
+  },
+  {
+    id: 't04',
+    name: { es: '2 recámaras con balcón', en: '2 bedrooms with balcony' },
+    short: { es: '2 recámaras', en: '2 bedrooms' },
+    units: 6,
+    levels: [2, 3, 4, 5],
+    specs: [
+      { label: { es: 'Recámaras · baños', en: 'Bedrooms · baths' }, value: { es: '2 · 2', en: '2 · 2' } },
+      { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: '2 balcones privados', en: '2 private balconies' } },
+      parking2,
+      { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Niveles 2 a 5', en: 'Floors 2–5' } },
+    ],
+    note: { es: 'Recámaras separadas por el área social; cocina con lavandería.', en: 'Bedrooms separated by the living area; kitchen with laundry.' },
+  },
+  {
+    id: 't03',
+    name: { es: '2 recámaras con terraza', en: '2 bedrooms with terrace' },
+    short: { es: 'Con terraza', en: 'With terrace' },
+    units: 2,
+    levels: [1],
+    specs: [
+      { label: { es: 'Recámaras · baños', en: 'Bedrooms · baths' }, value: { es: '2 · 2', en: '2 · 2' } },
+      { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: 'Terraza privada al jardín y balcón', en: 'Private garden terrace and balcony' } },
+      parking2,
+      { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Nivel 1, terraza al jardín', en: 'Floor 1, garden terrace' } },
+    ],
+    note: { es: 'Jardín sin mantenerlo, dentro de la ciudad.', en: 'A garden without the upkeep, inside the city.' },
+  },
+  {
+    id: 'ph',
+    name: { es: 'Penthouse', en: 'Penthouse' },
+    short: { es: 'Penthouse', en: 'Penthouse' },
+    units: 1,
+    levels: 'ph',
+    specs: [
+      { label: { es: 'Niveles', en: 'Floors' }, value: { es: 'Dos, en lo más alto', en: 'Two, at the very top' } },
+      { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: 'Alberca privada y terraza', en: 'Private pool and terrace' } },
+      { label: { es: 'Recámaras', en: 'Bedrooms' }, value: { es: 'Principal con vestidor y 2 más', en: 'Main with walk-in closet, plus 2' } },
+      parking2,
+    ],
+    note: { es: 'Con sala de TV. Precio por solicitud.', en: 'With a TV room. Price on request.' },
+  },
+];
+
+export const modelById = (id: ModelId) => {
+  const m = models.find((x) => x.id === id);
+  if (!m) throw new Error(`Modelo desconocido: ${id}`);
+  return m;
+};

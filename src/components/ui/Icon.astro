@@ -1,0 +1,27 @@
+---
+// Íconos de Gota, la librería de Flouvia (MIT, ver src/icons/LICENSE). Solo se copian los que se usan.
+import type { IconName } from '../../icons/names';
+
+const files = import.meta.glob<string>('../../icons/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  name: IconName;
+  class?: string;
+  label?: string;
+}
+
+const { name, class: className = 'size-5', label } = Astro.props;
+const raw = files[`../../icons/${name}.svg`];
+if (!raw) throw new Error(`Ícono de Gota no encontrado: ${name}`);
+const inner = raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  class:list={['shrink-0', className]}
+  aria-hidden={label ? undefined : 'true'}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  set:html={inner}
+/>
