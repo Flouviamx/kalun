@@ -43,11 +43,11 @@ Runtime: Node 24 (`.nvmrc` y `engines`).
 - **Nada se inventa.** Cada dato (modelos, unidades, niveles, amenidades, tiempos, precios, FAQ) sale del sitio actual de Kalún y vive en `src/data/`. Si no está confirmado, no se publica.
 - **Imágenes ilustrativas.** Los renders son del proyecto; el aviso «Imágenes ilustrativas…» se queda en Roof y en el pie hasta que haya fotos reales.
 - **Sin precios inventados:** los modelos dicen «Pregúntanos por el precio de tu piso» y el penthouse «Precio por solicitud», como el cliente.
-- **Una foto, un lugar.** Cada render aparece una vez; las fichas de la frase son recortes de textura, no la foto entera.
+- **Una foto, un lugar.** Cada render aparece una vez, y nunca en recortes chicos: a 1364 px se pixelean.
 - **Código por capas.** Datos en `src/data/`, lógica pura y probada en `src/lib/`, scripts del navegador en `src/scripts/`, secciones en `components/sections/`, layout en `components/layout/`, primitivas en `components/ui/`.
 - **Movimiento contenido:** fade con subida leve, resortes suaves y todo atado al scroll. Con reduced motion no hay animación ni Lenis y todo se ve; si el JS no llega en 3 s, el `<head>` muestra todo.
 - **Mientras sea mockup no se indexa:** `site.indexable = false` (meta robots) y `public/robots.txt` con `Disallow: /`. Se cambian juntos al entregar.
-- **Respaldo:** el repo no tiene remoto todavía; si se pierde la carpeta, se pierde todo (pasó el 13 nov 2026). En cuanto André apruebe, se sube a un repo privado en `Flouviamx`.
+- **Respaldo:** el repo todavía no está en GitHub; si se pierde la carpeta, se pierde el código (pasó el 13 nov 2026). Falta crear el repo privado `Flouviamx/kalun` y conectarlo a Vercel ([`docs/deploy.md`](./docs/deploy.md)).
 - Validar siempre en el teléfono (390 px): sin scroll horizontal ni texto cortado.
 
 ## Directorio de documentación
@@ -56,6 +56,7 @@ Runtime: Node 24 (`.nvmrc` y `engines`).
 |---|---|
 | Concepto, referencia, paleta, tipografía, logo, fotos, la maqueta y movimiento | [`docs/brand.md`](./docs/brand.md) |
 | Secciones, datos y de dónde sale cada uno | [`docs/content.md`](./docs/content.md) |
+| Vista previa en Vercel y entrega al cliente | [`docs/deploy.md`](./docs/deploy.md) |
 | Historial de cambios y pendientes | [`docs/changelog.md`](./docs/changelog.md) |
 
 ## Fuentes de verdad

@@ -6,12 +6,13 @@ export interface HomeCopy {
   nav: { items: { id: string; label: string }[]; cta: string; menu: string; close: string; lang: string };
   hero: { tagline: string; captionStrong: string; caption: string; cta: string; scroll: string };
   statement: {
-    /** El párrafo que se rellena con el scroll; [mono], [agua] y [madera] marcan las fichas con imagen. */
-    text: string;
+    /** La frase grande, que entra línea por línea. */
+    title: string;
+    /** El párrafo corto que la acompaña a contratiempo. */
+    aside: string;
     offerStrong: string;
     offer: string;
     offerLink: string;
-    stats: { value: string; label: string }[];
   };
   models: {
     a: string;
@@ -97,21 +98,17 @@ export const home: Record<Lang, HomeCopy> = {
     hero: {
       tagline: 'Departamentos amueblados en renta',
       captionStrong: 'Campestre, Mérida.',
-      caption: 'Gran apertura el 15 de noviembre.',
+      caption: 'Lofts, 1 y 2 recámaras y penthouse.',
       cta: 'Agenda tu visita',
       scroll: 'Descubre',
     },
     statement: {
-      text: 'Kalún [mono] son veinte departamentos nuevos en Campestre, entregados amueblados y equipados, con roof, alberca [agua] gym y coworking. Listos para vivir [madera] desde el primer día.',
+      title: 'Veinte departamentos en Campestre, amueblados y listos para vivir desde el primer día.',
+      aside:
+        'Roof con alberca, terraza con barra, gimnasio y coworking. Seguridad las 24 horas y estacionamiento techado. Todo va incluido en la renta, sin cuota de mantenimiento aparte.',
       offerStrong: 'Precio de apertura.',
       offer: 'Equivale a un mes gratis, solo para las primeras unidades. Quien aparta primero elige piso.',
       offerLink: 'Cómo funciona',
-      stats: [
-        { value: '20', label: 'Departamentos' },
-        { value: '4 + 1', label: 'Modelos y un penthouse' },
-        { value: '24 h', label: 'Seguridad' },
-        { value: '15 nov', label: 'Gran apertura' },
-      ],
     },
     models: {
       a: 'Cuatro formas de vivir.',
@@ -252,21 +249,17 @@ export const home: Record<Lang, HomeCopy> = {
     hero: {
       tagline: 'Furnished apartments for rent',
       captionStrong: 'Campestre, Mérida.',
-      caption: 'Grand opening on November 15.',
+      caption: 'Lofts, 1 and 2 bedrooms and a penthouse.',
       cta: 'Book a visit',
       scroll: 'Discover',
     },
     statement: {
-      text: 'Kalún [mono] is twenty new apartments in Campestre, delivered furnished and fully equipped, with a rooftop, pool [agua] gym and coworking. Ready to live in [madera] from day one.',
+      title: 'Twenty apartments in Campestre, furnished and ready to live in from day one.',
+      aside:
+        'A rooftop with a pool, a terrace bar, a gym and coworking. Round-the-clock security and covered parking. It is all included in the rent, with no separate maintenance fee.',
       offerStrong: 'Opening price.',
       offer: 'The equivalent of one month free, only for the first units. First to reserve picks the floor.',
       offerLink: 'How it works',
-      stats: [
-        { value: '20', label: 'Apartments' },
-        { value: '4 + 1', label: 'Floor plans and a penthouse' },
-        { value: '24 h', label: 'Security' },
-        { value: 'Nov 15', label: 'Grand opening' },
-      ],
     },
     models: {
       a: 'Four ways to live.',

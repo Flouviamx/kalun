@@ -21,24 +21,23 @@ export function initMotion() {
     onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.15, ease: 'power3.out', stagger: 0.09, overwrite: true }),
   });
 
-  // La frase: cada palabra pasa del gris a la tinta conforme se lee.
-  const fill = document.querySelector<HTMLElement>('[data-fill]');
-  if (fill) {
-    const words = fill.querySelectorAll('[data-word]');
-    gsap.to(words, {
-      color: '#1d1d1a',
-      ease: 'none',
-      stagger: 0.12,
-      scrollTrigger: { trigger: fill, start: 'top 78%', end: 'bottom 42%', scrub: 0.6 },
+  // La frase grande: las palabras suben desde su máscara, un renglón tras otro.
+  document.querySelectorAll<HTMLElement>('[data-lines]').forEach((el) => {
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 82%',
+      once: true,
+      onEnter: () => {
+        const words = [...el.querySelectorAll<HTMLElement>('.word-in')];
+        // El renglón de cada palabra sale de su posición real, ya con la fuente cargada y en el ancho actual.
+        const tops = [...new Set(words.map((w) => (w.parentElement as HTMLElement).offsetTop))].sort((a, b) => a - b);
+        words.forEach((w) => {
+          const line = tops.indexOf((w.parentElement as HTMLElement).offsetTop);
+          gsap.to(w, { y: 0, yPercent: 0, duration: 1.25, ease: 'expo.out', delay: line * 0.11 });
+        });
+      },
     });
-    fill.querySelectorAll('[data-chip]').forEach((chip) => {
-      gsap.fromTo(
-        chip,
-        { scale: 0.3, opacity: 0 },
-        { scale: 1, opacity: 1, ease: 'power3.out', duration: 0.9, scrollTrigger: { trigger: chip, start: 'top 82%', once: true } },
-      );
-    });
-  }
+  });
 
   // Penthouse: arranca cerca de los dos últimos niveles y se aleja hasta mostrar el edificio.
   const ph = document.querySelector<HTMLElement>('[data-ph]');

@@ -1,5 +1,14 @@
 # Historial
 
+## 20 nov 2026 · Presentación más premium
+
+- La frase con fichas de imagen se cambió por una presentación editorial: el monograma, una frase corta y grande en peso ligero que entra línea por línea y un párrafo a contratiempo. Sin la fila de cifras, que repetía la frase.
+- La leyenda del hero ya no dice «Gran apertura el 15 de noviembre» (ya pasó): ahora nombra los modelos.
+
+## 20 nov 2026 · Vista previa en Vercel
+
+- Publicado en el Vercel de Flouvia (proyecto `kalun`): **https://kalunmerida.vercel.app**, con `noindex`. Ver `docs/deploy.md`.
+
 ## 20 nov 2026 · Reconstrucción
 
 - La carpeta del proyecto apareció vacía (solo el caché de Vite, sin `.git`; no estaba en la Papelera ni en GitHub). Se reconstruyó igual a su último estado (`b786833`): el código desde la sesión que lo escribió y las fotos, el logo y la tipografía bajados de nuevo de kalunmerida.com. El historial de git anterior se perdió.
@@ -16,5 +25,5 @@
 
 ## Pendientes
 
-- Subir el repo a GitHub (privado en `Flouviamx`) para no volver a perder el trabajo, y publicar una vista previa (Vercel de Flouvia, con `noindex`) para enseñársela al cliente.
+- Crear el repo privado `Flouviamx/kalun`, subir este código y conectarlo al proyecto de Vercel (`vercel git connect`), para no volver a perder el trabajo y publicar con cada push.
 - Lo que falta confirmar con el cliente: ver `docs/content.md › Por confirmar`.

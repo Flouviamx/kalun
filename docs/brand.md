@@ -13,7 +13,7 @@ Lo que se toma de Samara y cómo se volvió de Kalún:
 | Navbar con control segmentado al centro | Departamentos · Penthouse · Roof · Ubicación, con un indicador blanco que sigue a la sección a la vista |
 | Tarjetas redondeadas con leyenda de vidrio y «Learn more» | `.caption` (vidrio oscuro, la palabra en blanco y el resto atenuado) junto a la pastilla de visita |
 | Titulares a dos tonos | `components/ui/Title.astro`: la primera frase en tinta y la segunda en `--color-mute` |
-| Imágenes dentro del titular | La frase de Kalún lleva tres fichas: el monograma, el agua de la alberca y la madera de la fachada |
+| Frases grandes con mucho aire | La presentación: el monograma pequeño, una frase grande en peso ligero que entra línea por línea y un párrafo corto a contratiempo. Sin fichas de imagen dentro del texto: con renders de 1364 px se veían pixeleadas (se quitaron el 20 nov) |
 | El «doorway» de tarjetas que se apilan | Las tarjetas de amenidades (alberca, caseta, acceso) |
 | Configurador de modelos | El selector de modelos enciende sus niveles en la maqueta 3D del edificio |
 | Pie de columnas con encabezado gris | Igual, rematado con el logo de Kalún a todo lo ancho (la única palabra gigante del sitio) |
@@ -57,7 +57,7 @@ Cuando llegue el modelo 3D del arquitecto, la maqueta se rehace con su geometrí
 ## Movimiento
 
 - Portada: el arco crece de puerta a tarjeta (1.9 s, `expo.inOut`), la foto se asienta y entran logo y leyenda. Con el scroll, la tarjeta se recoge.
-- Frase: cada palabra pasa de gris a tinta con el scroll.
+- Presentación: las palabras suben desde su máscara, un renglón tras otro (`expo.out`).
 - Penthouse: arranca cerca de los dos últimos niveles y se aleja hasta mostrar el edificio.
 - Roof: la tarjeta queda fija y el scroll cruza del atardecer a la noche; el control salta a cada momento.
 - Tarjetas apiladas: la de abajo sube y la de arriba se recoge y se oscurece.
