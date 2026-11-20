@@ -32,7 +32,17 @@ El fondo es uno solo; lo oscuro vive dentro de tarjetas, nunca como franja de co
 
 ## Tipografía
 
-Cabinet Grotesk (la del cliente, variable 100–900), servida desde `public/fonts/cabinet-grotesk.woff2`. Titulares en 450 con tracking negativo; texto en 400. Sin etiquetas en mayúsculas espaciadas sobre los títulos.
+Cabinet Grotesk (la del cliente, variable 100–900), servida desde `public/fonts/cabinet-grotesk.woff2`. Titulares en 420 con tracking negativo; texto en 400. Sin etiquetas en mayúsculas espaciadas sobre los títulos.
+
+**Tres tamaños, nada más** (tokens en `src/styles/global.css`):
+
+| Tamaño | Clase | Medida | Para qué |
+|---|---|---|---|
+| Título | `text-titulo` | 32 → 50 px | Títulos de sección (`components/ui/Title.astro`), la frase de presentación y «Penthouse.» |
+| Subtítulo | `text-subtitulo` | 19 → 23 px | Entradillas, nombre del modelo, renglones de listas, precios, tiempos, preguntas y columnas del pie |
+| Texto | `text-texto` | 16 px | Todo lo demás: párrafos, botones, navegación, leyendas, notas y legales |
+
+Fuera de la escala solo quedan el logo (es dibujo y se mide con su `font-size`) y las etiquetas chicas que la maqueta pega a cada nivel. No se agregan tamaños sueltos (`text-[…]`).
 
 ## Logo
 
@@ -62,4 +72,4 @@ Cuando llegue el modelo 3D del arquitecto, la maqueta se rehace con su geometrí
 - Roof: la tarjeta queda fija y el scroll cruza del atardecer a la noche; el control salta a cada momento.
 - Tarjetas apiladas: la de abajo sube y la de arriba se recoge y se oscurece.
 - Pasos: la línea se llena y cada punto se enciende.
-- Lenis da el scroll suave; con reduced motion no hay Lenis ni animaciones.
+- Scroll (`src/scripts/smooth.ts`): Lenis con inercia en la rueda (`lerp` 0.075); en el teléfono queda el scroll nativo. Los saltos a una sección (`#ancla`) usan una curva quart in-out y duran de 1.1 s a 2.6 s según la distancia, y caen justo debajo de la navbar. Con reduced motion no hay Lenis ni animaciones.

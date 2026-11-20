@@ -33,16 +33,16 @@ const t = home[lang].penthouse;
 
     <div class="relative flex flex-1 flex-col justify-between gap-10 p-6 md:p-10 lg:p-12">
       <div data-reveal>
-        <p class="text-[0.95rem] text-white/60">{t.kicker}</p>
-        <h2 id="ph-title" class="mt-1 text-hero">Penthouse.</h2>
+        <p class="text-texto text-white/60">{t.kicker}</p>
+        <h2 id="ph-title" class="mt-1 text-titulo">Penthouse.</h2>
       </div>
       <div class="flex flex-col gap-6 md:ml-auto md:max-w-[400px]" data-reveal>
-        <p class="text-lead text-white/85">{t.text}</p>
+        <p class="text-subtitulo text-white/85">{t.text}</p>
         <ul class="flex flex-wrap gap-1.5">
-          {t.facts.map((f) => <li class="rounded-full bg-white/10 px-3 py-1.5 text-[0.85rem] text-white/85 backdrop-blur-md">{f}</li>)}
+          {t.facts.map((f) => <li class="rounded-full bg-white/10 px-3 py-1.5 text-texto text-white/85 backdrop-blur-md">{f}</li>)}
         </ul>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/15 pt-5">
-          <p class="text-[1.35rem] tracking-[-0.02em]">{t.price}</p>
+          <p class="text-subtitulo">{t.price}</p>
           <a href={waUrl(site.whatsapp, interestMessage(lang, 'ph'))} target="_blank" rel="noopener" class="pill pill-light">
             {t.cta}
             <Icon name="arrow-up-right" class="size-4" />

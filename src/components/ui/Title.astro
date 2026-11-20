@@ -1,23 +1,19 @@
 ---
-// Titular a dos tonos (la idea de Samara): la primera frase en tinta y la segunda atenuada.
+// Titular a dos tonos (la idea de Samara): la primera frase en tinta y la segunda atenuada. Siempre en el
+// tamaño «título» de la escala (src/styles/global.css).
 interface Props {
   a: string;
   b?: string;
   as?: 'h1' | 'h2' | 'h3';
-  size?: 'display' | 'title';
   class?: string;
   dark?: boolean;
   id?: string;
 }
 
-const { a, b, as: Tag = 'h2', size = 'display', class: className, dark = false, id } = Astro.props;
+const { a, b, as: Tag = 'h2', class: className, dark = false, id } = Astro.props;
 ---
 
-<Tag
-  id={id}
-  class:list={[size === 'display' ? 'text-display' : 'text-title', dark ? 'text-white' : 'text-ink', className]}
-  data-reveal
->
+<Tag id={id} class:list={['text-titulo', dark ? 'text-white' : 'text-ink', className]} data-reveal>
   {a}
   {b && <span class:list={['block', dark ? 'text-white/45' : 'text-mute']}>{b}</span>}
 </Tag>

@@ -23,13 +23,13 @@ const t = home[lang].faq;
       {
         faqs.map((f) => (
           <details class="faq group border-b border-line" id={`faq-${f.id}`} name="faq">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[clamp(1.1rem,1.5vw,1.35rem)] tracking-[-0.015em] text-ink [&::-webkit-details-marker]:hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-subtitulo text-ink [&::-webkit-details-marker]:hidden">
               {f.q[lang]}
               <span class="grid size-9 shrink-0 place-items-center rounded-full bg-ink/[0.055] transition-transform duration-500 ease-[var(--ease-spring)] group-open:rotate-45">
                 <Icon name="plus" class="size-4" />
               </span>
             </summary>
-            <p class="max-w-[60ch] pb-7 text-[1.02rem] text-ink-2">{f.a[lang]}</p>
+            <p class="max-w-[60ch] pb-7 text-texto text-ink-2">{f.a[lang]}</p>
           </details>
         ))
       }

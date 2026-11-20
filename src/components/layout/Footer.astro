@@ -14,8 +14,8 @@ interface Props {
 const { lang } = Astro.props;
 const t = home[lang].footer;
 const other = otherLang(lang);
-const head = 'text-[1.2rem] tracking-[-0.015em] text-mute md:text-[1.35rem]';
-const item = 'text-[1.2rem] tracking-[-0.015em] text-ink transition-colors hover:text-green md:text-[1.35rem]';
+const head = 'text-subtitulo text-mute';
+const item = 'text-subtitulo text-ink transition-colors hover:text-green';
 ---
 
 <footer class="mx-auto max-w-[1600px] px-5 pt-[8vh] pb-6 md:px-8">
@@ -38,12 +38,12 @@ const item = 'text-[1.2rem] tracking-[-0.015em] text-ink transition-colors hover
     }
     <div>
       <p class={head}>{t.visitsTitle}</p>
-      {t.visits.map((v) => <p class="text-[1.2rem] tracking-[-0.015em] text-ink md:text-[1.35rem]">{v}</p>)}
+      {t.visits.map((v) => <p class="text-subtitulo text-ink">{v}</p>)}
     </div>
     <div>
       <p class={head}>WhatsApp</p>
       <a href={waUrl(site.whatsapp, interestMessage(lang, 'general'))} target="_blank" rel="noopener" class:list={[item, 'tabular-nums']}>{site.phoneDisplay}</a>
-      <a href={site.mapsUrl} target="_blank" rel="noopener" class="mt-4 block text-[0.95rem] leading-snug text-ink-2 transition-colors hover:text-ink">
+      <a href={site.mapsUrl} target="_blank" rel="noopener" class="mt-4 block text-texto text-ink-2 transition-colors hover:text-ink">
         {site.address.street}<br />{site.address.area}, {site.address.city}
       </a>
     </div>
@@ -59,7 +59,7 @@ const item = 'text-[1.2rem] tracking-[-0.015em] text-ink transition-colors hover
     </svg>
   </a>
 
-  <div class="mt-10 flex flex-col gap-4 border-t border-line pt-5 text-[0.8125rem] text-ink-2 md:flex-row md:items-center md:justify-between">
+  <div class="mt-10 flex flex-col gap-4 border-t border-line pt-5 text-texto text-ink-2 md:flex-row md:items-center md:justify-between">
     <div class="flex flex-col gap-1">
       <p>{t.legal}</p>
       <p>{t.rights}</p>

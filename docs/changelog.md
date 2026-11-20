@@ -4,6 +4,8 @@
 
 - La frase con fichas de imagen se cambió por una presentación editorial: el monograma, una frase corta y grande en peso ligero que entra línea por línea y un párrafo a contratiempo. Sin la fila de cifras, que repetía la frase.
 - La leyenda del hero ya no dice «Gran apertura el 15 de noviembre» (ya pasó): ahora nombra los modelos.
+- Tipografía en tres tamaños (título, subtítulo y texto) en todo el sitio, más contenida; se quitaron los cuarenta tamaños sueltos.
+- Scroll más suave: inercia en la rueda y saltos entre secciones con entrada y salida suaves y duración según la distancia.
 
 ## 20 nov 2026 · Vista previa en Vercel
 

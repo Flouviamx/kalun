@@ -19,7 +19,7 @@ const t = home[lang].included;
 <section id="incluido" class="mx-auto max-w-[1600px] px-2.5 py-[14vh] md:px-4">
   <div class="mb-10 grid gap-6 px-2.5 md:mb-14 md:px-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
     <Title a={t.a} b={t.b} />
-    <p class="max-w-[42ch] text-lead text-ink-2 lg:justify-self-end" data-reveal>{t.lead}</p>
+    <p class="max-w-[42ch] text-subtitulo text-ink-2 lg:justify-self-end" data-reveal>{t.lead}</p>
   </div>
 
   <div class="grid gap-2.5 md:gap-4 lg:grid-cols-[1fr_1.08fr]">
@@ -42,16 +42,16 @@ const t = home[lang].included;
         {
           included.map((row) => (
             <li class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-b border-line py-5 first:pt-0">
-              <p class="text-[1.15rem] tracking-[-0.01em] text-ink">{row.title[lang]}</p>
-              <p class="text-right text-[1.02rem] text-terra tabular-nums">{row.value[lang]}</p>
-              <p class="col-span-2 max-w-[52ch] text-[0.95rem] text-ink-2 md:col-span-1">{row.detail[lang]}</p>
+              <p class="text-subtitulo text-ink">{row.title[lang]}</p>
+              <p class="text-right text-texto text-terra tabular-nums">{row.value[lang]}</p>
+              <p class="col-span-2 max-w-[52ch] text-texto text-ink-2 md:col-span-1">{row.detail[lang]}</p>
             </li>
           ))
         }
       </ul>
       <div class="flex flex-col gap-1 pt-7 sm:flex-row sm:items-end sm:justify-between">
-        <p class="text-[0.95rem] text-ink-2">{t.totalLabel}</p>
-        <p class="text-title text-terra tabular-nums" data-count={t.total}>{t.total}</p>
+        <p class="text-texto text-ink-2">{t.totalLabel}</p>
+        <p class="text-subtitulo text-terra tabular-nums" data-count={t.total}>{t.total}</p>
       </div>
     </div>
   </div>

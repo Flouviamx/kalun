@@ -33,7 +33,7 @@ const other = otherLang(lang);
             <li class="relative">
               <a
                 href={`#${item.id}`}
-                class="flex h-9 items-center rounded-full px-4 text-[0.9rem] text-ink-2 transition-colors duration-300 hover:text-ink data-[active=true]:text-ink"
+                class="flex h-9 items-center rounded-full px-4 text-texto text-ink-2 transition-colors duration-300 hover:text-ink data-[active=true]:text-ink"
                 data-section-link={item.id}
               >
                 {item.label}
@@ -45,7 +45,7 @@ const other = otherLang(lang);
     </nav>
 
     <div class="relative z-10 flex items-center gap-2">
-      <a href={pathFor(other)} hreflang={other} class="hidden h-10 items-center rounded-full px-3 text-[0.875rem] text-ink-2 transition-colors hover:text-ink md:flex" lang={other}>
+      <a href={pathFor(other)} hreflang={other} class="hidden h-10 items-center rounded-full px-3 text-texto text-ink-2 transition-colors hover:text-ink md:flex" lang={other}>
         {other.toUpperCase()}
       </a>
       <a href="#contacto" class="pill pill-green pill-sm hidden sm:inline-flex">
@@ -83,7 +83,7 @@ const other = otherLang(lang);
     {
       t.items.map((item, i) => (
         <li class="translate-y-3 opacity-0 transition-[transform,opacity] duration-700 ease-[var(--ease-spring)] [[data-open=true]_&]:translate-y-0 [[data-open=true]_&]:opacity-100" style={`transition-delay:${80 + i * 45}ms`}>
-          <a href={`#${item.id}`} class="block py-2 text-title text-ink" data-menu-link>
+          <a href={`#${item.id}`} class="block py-2 text-subtitulo text-ink" data-menu-link>
             {item.label}
           </a>
         </li>
@@ -91,10 +91,10 @@ const other = otherLang(lang);
     }
   </ul>
   <div class="mt-auto flex flex-col gap-3">
-    <a href="#contacto" class="pill pill-green h-14 w-full text-base" data-menu-link>
+    <a href="#contacto" class="pill pill-green h-14 w-full text-texto" data-menu-link>
       <Icon name="brand-whatsapp" class="size-5" />
       {t.cta}
     </a>
-    <a href={pathFor(other)} hreflang={other} lang={other} class="pill pill-quiet h-14 w-full text-base">{t.lang}</a>
+    <a href={pathFor(other)} hreflang={other} lang={other} class="pill pill-quiet h-14 w-full text-texto">{t.lang}</a>
   </div>
 </div>

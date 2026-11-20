@@ -29,18 +29,17 @@
 
   --font-sans: 'Cabinet Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --text-hero: clamp(3.4rem, 10.5vw, 10rem);
-  --text-hero--line-height: 0.9;
-  --text-hero--letter-spacing: -0.045em;
-  --text-display: clamp(2.5rem, 5.4vw, 5.25rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.038em;
-  --text-title: clamp(2rem, 3.6vw, 3.4rem);
-  --text-title--line-height: 1.02;
-  --text-title--letter-spacing: -0.03em;
-  --text-lead: clamp(1.15rem, 1.5vw, 1.4rem);
-  --text-lead--line-height: 1.4;
-  --text-lead--letter-spacing: -0.01em;
+  /* La escala completa del sitio: tres tamaños y nada más. Fuera de ella solo quedan el logo (que es
+     dibujo, no texto) y las etiquetas chicas que la maqueta 3D pega a cada nivel. */
+  --text-titulo: clamp(2rem, 3.4vw, 3.15rem);
+  --text-titulo--line-height: 1.04;
+  --text-titulo--letter-spacing: -0.032em;
+  --text-subtitulo: clamp(1.2rem, 1.5vw, 1.45rem);
+  --text-subtitulo--line-height: 1.32;
+  --text-subtitulo--letter-spacing: -0.012em;
+  --text-texto: 1rem;
+  --text-texto--line-height: 1.55;
+  --text-texto--letter-spacing: 0.002em;
 
   --radius-card: 1.75rem;
   --radius-chip: 0.75rem;
@@ -62,9 +61,9 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-weight: 400;
-    font-size: 1.0625rem;
-    line-height: 1.55;
-    letter-spacing: 0.002em;
+    font-size: var(--text-texto);
+    line-height: var(--text-texto--line-height);
+    letter-spacing: var(--text-texto--letter-spacing);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -72,7 +71,7 @@
   h1,
   h2,
   h3 {
-    font-weight: 450;
+    font-weight: 420;
     text-wrap: balance;
   }
 
@@ -104,7 +103,7 @@
     height: 3rem;
     padding-inline: 1.4rem;
     border-radius: 999px;
-    font-size: 0.9375rem;
+    font-size: var(--text-texto);
     font-weight: 500;
     letter-spacing: 0.005em;
     white-space: nowrap;
@@ -120,7 +119,6 @@
   .pill-sm {
     height: 2.5rem;
     padding-inline: 1.05rem;
-    font-size: 0.875rem;
   }
   .pill-green {
     background: var(--color-green);
@@ -161,8 +159,8 @@
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
     color: rgb(255 255 255 / 0.66);
-    font-size: 0.9375rem;
-    line-height: 1.3;
+    font-size: var(--text-texto);
+    line-height: 1.35;
   }
   .caption b {
     color: #fff;

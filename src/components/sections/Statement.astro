@@ -21,7 +21,7 @@ const words = t.title.split(/\s+/);
     {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
   </svg>
 
-  <h2 class="statement mt-10 max-w-[17ch] text-[clamp(2.5rem,6vw,6.25rem)] leading-[0.98] font-[360] tracking-[-0.045em] text-ink md:mt-14" data-lines>
+  <h2 class="statement mt-10 max-w-[24ch] text-titulo text-ink md:mt-14" data-lines>
     {
       words.map((w) => (
         <>
@@ -34,11 +34,11 @@ const words = t.title.split(/\s+/);
   </h2>
 
   <div class="mt-14 grid gap-10 md:mt-20 md:grid-cols-12">
-    <p class="text-lead text-ink-2 md:col-span-5 md:col-start-7 lg:col-span-4 lg:col-start-8" data-reveal>{t.aside}</p>
+    <p class="text-subtitulo text-ink-2 md:col-span-5 md:col-start-7 lg:col-span-4 lg:col-start-8" data-reveal>{t.aside}</p>
   </div>
 
   <div class="mt-20 flex flex-col gap-5 border-t border-line pt-7 md:mt-28 md:flex-row md:items-center md:justify-between" data-reveal>
-    <p class="max-w-[60ch] text-lead text-ink-2">
+    <p class="max-w-[60ch] text-subtitulo text-ink-2">
       <b class="font-medium text-ink">{t.offerStrong}</b>{' '}{t.offer}
     </p>
     <a href="#preguntas" class="pill pill-quiet pill-sm self-start md:self-auto" data-open-faq="oferta">

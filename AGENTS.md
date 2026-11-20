@@ -28,7 +28,7 @@ Runtime: Node 24 (`.nvmrc` y `engines`).
 | Capa | Decisión |
 |---|---|
 | Framework | Astro 7, salida 100 % estática, sin adaptador: se publica igual en Vercel o en Cloudflare |
-| Estilos | Tailwind v4 sobre los tokens de `src/styles/global.css` (`@theme`); en el `<style>` de un componente solo lo que pone un script |
+| Estilos | Tailwind v4 sobre los tokens de `src/styles/global.css` (`@theme`); en el `<style>` de un componente solo lo que pone un script. Tipografía en tres tamaños: `text-titulo`, `text-subtitulo` y `text-texto` ([`docs/brand.md › Tipografía`](./docs/brand.md#tipografía)) |
 | Movimiento | GSAP 3 + ScrollTrigger y Lenis (scroll suave), en `src/scripts/` (un `init…()` por pieza, arrancan en `main.ts`); todo con `prefers-reduced-motion` |
 | 3D | «Elige tu piso»: la maqueta del edificio en three.js (`src/scripts/building/`), cargada tarde, con el esquema en HTML de respaldo ([`docs/brand.md › La maqueta`](./docs/brand.md#la-maqueta-elige-tu-piso)) |
 | Construcción | La gramática de samara.com como idea, nunca copia: navbar de app con control segmentado, titulares a dos tonos, tarjetas redondeadas con su leyenda de vidrio, tarjetas apiladas y un pie de columnas ([`docs/brand.md`](./docs/brand.md)) |
