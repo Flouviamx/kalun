@@ -15,25 +15,29 @@ const t = home[lang].nav;
 const other = otherLang(lang);
 ---
 
-<header
-  id="nav"
-  class="group/nav fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,backdrop-filter] duration-500 data-[scrolled=true]:bg-paper/80 data-[scrolled=true]:backdrop-blur-xl data-[scrolled=true]:backdrop-saturate-150"
-  data-scrolled="false"
->
-  <div class="mx-auto flex h-[4.5rem] max-w-[1600px] items-center justify-between gap-4 px-4 md:px-6">
-    <a href={pathFor(lang)} class="relative z-10 flex items-center text-ink" aria-label="Kalún Apartments" data-nav-home>
+<header id="nav" class="group/nav fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]" data-scrolled="false" data-tone="light">
+  <!-- El velo: un desenfoque progresivo que se disuelve hacia abajo, sin la línea dura de una barra. Sobre una
+       tarjeta oscura (data-nav-dark) toma el tono oscuro y la navbar pasa a letras claras (src/scripts/nav.ts). -->
+  <div aria-hidden="true" class="nav-veil pointer-events-none absolute inset-x-0 top-0">
+    <span class="veil-strong"></span>
+    <span class="veil-soft"></span>
+    <span class="veil-tint"></span>
+    <span class="veil-tint-dark"></span>
+  </div>
+  <div class="relative mx-auto flex h-[4.5rem] max-w-[1600px] items-center justify-between gap-4 px-4 md:px-6">
+    <a href={pathFor(lang)} class="relative z-10 flex items-center text-ink transition-colors duration-500 group-data-[tone=dark]/nav:text-white" aria-label="Kalún Apartments" data-nav-home>
       <Logo class="text-[1.3rem]" ruleClass="opacity-35" />
     </a>
 
     <nav aria-label={lang === 'es' ? 'Secciones' : 'Sections'} class="absolute left-1/2 hidden -translate-x-1/2 lg:block">
-      <ul class="relative flex items-center rounded-full bg-ink/[0.055] p-1" data-segments>
+      <ul class="relative flex items-center rounded-full bg-ink/[0.055] p-1 transition-colors duration-500 group-data-[tone=dark]/nav:bg-white/[0.14]" data-segments>
         <li aria-hidden="true" class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white opacity-0 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_14px_-6px_rgb(0_0_0/0.18)] transition-[transform,width,opacity] duration-500 ease-[var(--ease-spring)]" data-indicator></li>
         {
           t.items.map((item) => (
             <li class="relative">
               <a
                 href={`#${item.id}`}
-                class="flex h-9 items-center rounded-full px-4 text-texto text-ink-2 transition-colors duration-300 hover:text-ink data-[active=true]:text-ink"
+                class="flex h-9 items-center rounded-full px-4 text-texto text-ink-2 transition-colors duration-300 hover:text-ink data-[active=true]:text-ink group-data-[tone=dark]/nav:text-white/75 group-data-[tone=dark]/nav:hover:text-white group-data-[tone=dark]/nav:data-[active=true]:text-ink"
                 data-section-link={item.id}
               >
                 {item.label}
@@ -45,7 +49,7 @@ const other = otherLang(lang);
     </nav>
 
     <div class="relative z-10 flex items-center gap-2">
-      <a href={pathFor(other)} hreflang={other} class="hidden h-10 items-center rounded-full px-3 text-texto text-ink-2 transition-colors hover:text-ink md:flex" lang={other}>
+      <a href={pathFor(other)} hreflang={other} class="hidden h-10 items-center rounded-full px-3 text-texto text-ink-2 transition-colors duration-300 hover:text-ink md:flex group-data-[tone=dark]/nav:text-white/75 group-data-[tone=dark]/nav:hover:text-white" lang={other}>
         {other.toUpperCase()}
       </a>
       <a href="#contacto" class="pill pill-green pill-sm hidden sm:inline-flex">
@@ -53,7 +57,7 @@ const other = otherLang(lang);
       </a>
       <button
         type="button"
-        class="pill pill-quiet pill-sm size-10 !px-0 lg:hidden"
+        class="pill pill-quiet pill-sm size-10 !px-0 lg:hidden group-data-[tone=dark]/nav:bg-white/15 group-data-[tone=dark]/nav:text-white"
         aria-label={t.menu}
         aria-expanded="false"
         aria-controls="menu"
@@ -98,3 +102,67 @@ const other = otherLang(lang);
     <a href={pathFor(other)} hreflang={other} lang={other} class="pill pill-quiet h-14 w-full text-texto">{t.lang}</a>
   </div>
 </div>
+
+<style>
+  /* El velo de la navbar al bajar: tres capas que se disuelven hacia abajo en vez de una barra con borde.
+     Arriba, un desenfoque fuerte con el tono del papel; en medio, uno suave; abajo, nada. Cada capa anima su
+     propia opacidad: si se animara la del contenedor, el navegador apagaría el desenfoque a medio camino. */
+  .nav-veil {
+    height: calc(4.5rem + env(safe-area-inset-top) + 3.25rem);
+  }
+  .nav-veil > span {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.7s var(--ease-out-soft);
+  }
+  #nav[data-scrolled='true'] .nav-veil > span {
+    opacity: 1;
+  }
+  .veil-strong {
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 74%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 74%);
+  }
+  .veil-soft {
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 55%, #000 68%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 30%, #000 55%, #000 68%, transparent 100%);
+  }
+  .veil-tint-dark {
+    background: linear-gradient(
+      to bottom,
+      rgb(14 15 12 / 0.62) 0%,
+      rgb(14 15 12 / 0.42) 48%,
+      rgb(14 15 12 / 0.14) 74%,
+      rgb(14 15 12 / 0) 100%
+    );
+  }
+  /* El tono: sobre lo oscuro se apaga el velo papel y entra el oscuro (cruzados, porque un degradado no se anima). */
+  #nav[data-tone='dark'] .veil-tint,
+  #nav[data-tone='light'] .veil-tint-dark {
+    opacity: 0 !important;
+  }
+  /* En tono oscuro el velo se ciñe al ancho de las tarjetas, para no manchar el margen de papel a los lados. */
+  #nav[data-tone='dark'] .nav-veil {
+    left: 0.625rem;
+    right: 0.625rem;
+  }
+  @media (min-width: 768px) {
+    #nav[data-tone='dark'] .nav-veil {
+      left: 1rem;
+      right: 1rem;
+    }
+  }
+  .veil-tint {
+    background: linear-gradient(
+      to bottom,
+      rgb(246 242 238 / 0.88) 0%,
+      rgb(246 242 238 / 0.72) 48%,
+      rgb(246 242 238 / 0.3) 74%,
+      rgb(246 242 238 / 0) 100%
+    );
+  }
+</style>

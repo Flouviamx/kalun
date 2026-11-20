@@ -14,6 +14,29 @@ export function initNav() {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  // El tono: si bajo la navbar pasa una tarjeta oscura (data-nav-dark), el velo y las letras se vuelven
+  // oscuro y claras. Se vigila una franja del alto de la barra, arriba de la ventana.
+  const darkUnder = new Set<Element>();
+  let toneIo: IntersectionObserver | null = null;
+  const watchTone = () => {
+    toneIo?.disconnect();
+    darkUnder.clear();
+    const band = nav.getBoundingClientRect().height * 0.6;
+    toneIo = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (en.isIntersecting) darkUnder.add(en.target);
+          else darkUnder.delete(en.target);
+        }
+        nav.dataset.tone = darkUnder.size ? 'dark' : 'light';
+      },
+      { rootMargin: `0px 0px -${Math.max(0, window.innerHeight - band)}px 0px` },
+    );
+    for (const el of document.querySelectorAll('[data-nav-dark]')) toneIo.observe(el);
+  };
+  watchTone();
+  window.addEventListener('resize', watchTone);
+
   let active: string | null = null;
   const place = () => {
     if (!indicator || !segments) return;

@@ -10,7 +10,7 @@ Lo que se toma de Samara y cómo se volvió de Kalún:
 
 | En Samara | En Kalún |
 |---|---|
-| Navbar con control segmentado al centro | Departamentos · Penthouse · Roof · Ubicación, con un indicador blanco que sigue a la sección a la vista |
+| Navbar con control segmentado al centro | Departamentos · Penthouse · Roof · Ubicación, con un indicador blanco que sigue a la sección a la vista. Al bajar no hay barra con borde: un velo de desenfoque progresivo que se disuelve hacia abajo; sobre una tarjeta oscura (`data-nav-dark`: penthouse y contacto) toma el tono oscuro y las letras se vuelven claras |
 | Tarjetas redondeadas con leyenda de vidrio y «Learn more» | `.caption` (vidrio oscuro, la palabra en blanco y el resto atenuado) junto a la pastilla de visita |
 | Titulares a dos tonos | `components/ui/Title.astro`: la primera frase en tinta y la segunda en `--color-mute` |
 | Frases grandes con mucho aire | La presentación: el monograma pequeño, una frase grande en peso ligero que entra línea por línea y un párrafo corto a contratiempo. Sin fichas de imagen dentro del texto: con renders de 1364 px se veían pixeleadas (se quitaron el 20 nov) |

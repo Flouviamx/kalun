@@ -6,6 +6,7 @@
 - La leyenda del hero ya no dice «Gran apertura el 15 de noviembre» (ya pasó): ahora nombra los modelos.
 - Tipografía en tres tamaños (título, subtítulo y texto) en todo el sitio, más contenida; se quitaron los cuarenta tamaños sueltos.
 - Scroll más suave: inercia en la rueda y saltos entre secciones con entrada y salida suaves y duración según la distancia.
+- La navbar ya no corta el contenido con una línea: un velo de desenfoque progresivo que se disuelve hacia abajo, y sobre el penthouse y el contacto toma el tono oscuro con letras claras.
 
 ## 20 nov 2026 · Vista previa en Vercel
 
