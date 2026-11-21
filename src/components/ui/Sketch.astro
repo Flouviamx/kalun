@@ -1,0 +1,40 @@
+---
+// La fachada de Kalún en línea (src/components/ui/sketch.ts): la pieza de la pantalla de carga y del concepto.
+// Cada trazo empieza sin dibujar; src/scripts/sketch.ts los dibuja con un avance de 0 a 1.
+import { sketchPaths, sketchTowerViewBox, sketchViewBox } from './sketch';
+
+interface Props {
+  class?: string;
+  /** Cómo llena su caja: `slice` (a todo lo ancho, recortando) o `meet` (entera). */
+  fit?: 'slice' | 'meet';
+  /** `scene` es la fachada con su jardín; `tower`, solo la torre con sus palmeras. */
+  crop?: 'scene' | 'tower';
+}
+
+const { class: className, fit = 'meet', crop = 'scene' } = Astro.props;
+---
+
+<svg
+  viewBox={crop === 'tower' ? sketchTowerViewBox : sketchViewBox}
+  preserveAspectRatio={`xMidYMax ${fit}`}
+  class={className}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.1"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {sketchPaths.map((d) => <path d={d} pathLength="1" class="sketch-line" />)}
+</svg>
+
+<style>
+  /* Sin JS o con reduced motion el dibujo se ve completo; con movimiento empieza sin dibujar. */
+  .sketch-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  :global(html.motion) .sketch-line {
+    stroke-dashoffset: 1;
+  }
+</style>

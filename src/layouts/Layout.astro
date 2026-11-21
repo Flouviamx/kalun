@@ -9,11 +9,12 @@ interface Props {
   title: string;
   description: string;
   path?: string;
-  /** La portada lleva los datos estructurados del edificio; la 404 no. */
+  /** La portada lleva los datos estructurados del edificio y la pantalla de carga; la 404 no. */
   schema?: boolean;
+  preloader?: boolean;
 }
 
-const { lang, title, description, path = '/', schema = false } = Astro.props;
+const { lang, title, description, path = '/', schema = false, preloader = false } = Astro.props;
 const canonical = new URL(pathFor(lang, path), Astro.site);
 const alt = (l: Lang) => new URL(pathFor(l, path), Astro.site).href;
 const og = new URL('/og.jpg', Astro.site).href;
@@ -44,14 +45,16 @@ const jsonLd = schema ? JSON.stringify(apartmentComplex(lang, canonical.href, og
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="/fonts/cabinet-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
-    <!-- Antes del primer cuadro: las entradas solo se esconden si hay movimiento; si el JS no llega en 3 s, se muestran. -->
-    <script is:inline>
+    <!-- Antes del primer cuadro: las entradas se esconden y la pantalla de carga aparece solo si hay movimiento;
+         si el JS no llega en 3 s, se muestra todo sin ellas. -->
+    <script is:inline data-with-preloader={preloader ? '1' : '0'}>
       (function () {
         var d = document.documentElement;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         d.classList.add('motion');
+        if (document.currentScript.dataset.withPreloader === '1') d.classList.add('loading');
         setTimeout(function () {
-          if (!window.__kalunMotion) d.classList.remove('motion');
+          if (!window.__kalunMotion) d.classList.remove('motion', 'loading');
         }, 3000);
       })();
     </script>

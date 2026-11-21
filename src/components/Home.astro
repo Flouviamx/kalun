@@ -5,8 +5,10 @@ import Dock from './layout/Dock.astro';
 import Finder from './layout/Finder.astro';
 import Footer from './layout/Footer.astro';
 import Nav from './layout/Nav.astro';
+import Preloader from './layout/Preloader.astro';
 import Contact from './sections/Contact.astro';
 import Faq from './sections/Faq.astro';
+import Gallery from './sections/Gallery.astro';
 import Hero from './sections/Hero.astro';
 import Included from './sections/Included.astro';
 import Location from './sections/Location.astro';
@@ -23,10 +25,12 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
+<Preloader lang={lang} />
 <Nav lang={lang} />
 <main>
   <Hero lang={lang} />
   <Statement lang={lang} />
+  <Gallery lang={lang} />
   <Models lang={lang} />
   <Penthouse lang={lang} />
   <Included lang={lang} />

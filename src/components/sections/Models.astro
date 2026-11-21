@@ -116,11 +116,13 @@ const isOn = (f: (typeof floors)[number]) =>
         <span class="caption-light" data-stage-caption aria-live="polite">{t.stage.hint}</span>
       </p>
       <div class="stage-loader pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-700" data-stage-loader aria-hidden="true">
-        <div class="flex flex-col items-center gap-5">
-          <svg viewBox={monoViewBox} class="loader-mono h-auto w-16 overflow-visible text-green" fill="none">
-            {monoPaths.map((d) => <path d={d} pathLength="1" stroke="currentColor" stroke-width="36" fill-rule="evenodd" />)}
+        <div class="flex flex-col items-center">
+          <svg viewBox={monoViewBox} class="loader-mono h-auto w-24 overflow-visible text-green md:w-28" fill="none">
+            {monoPaths.map((d) => <path d={d} pathLength="1" stroke="currentColor" stroke-width="30" fill-rule="evenodd" />)}
           </svg>
-          <p class="text-texto text-ink-2 tabular-nums">{t.stage.loading} <span class="text-ink" data-stage-percent>0</span>%</p>
+          <p class="mt-bloque text-titulo font-light text-ink tabular-nums"><span data-stage-percent>0</span><span class="text-ink-2">%</span></p>
+          <span class="mt-4 block h-px w-36 overflow-hidden bg-ink/15"><span class="block h-full origin-left scale-x-0 bg-green" data-stage-bar></span></span>
+          <p class="mt-4 text-texto text-ink-2">{t.stage.loading}</p>
         </div>
       </div>
       <div class="stage-fallback absolute inset-0 flex flex-col justify-center px-6 pt-16 pb-20 transition-opacity duration-700 md:px-10" data-stage-fallback>
@@ -235,16 +237,23 @@ const isOn = (f: (typeof floors)[number]) =>
   .stage[data-ready='loading'] .stage-loader {
     opacity: 1;
   }
+  /* Al terminar, la carga se va rápido y la maqueta entra un instante después: sin cruzarse con los pisos. */
+  .stage[data-ready='true'] .stage-loader {
+    transition-duration: 0.35s;
+  }
+  .stage[data-ready='true'] .stage-canvas {
+    transition-delay: 0.25s;
+  }
 
-  /* El monograma se dibuja con el trazo y se rellena al final. */
+  /* El monograma se dibuja con el trazo (desde que el escenario entra a la vista) y se rellena al final. */
   .loader-mono path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     fill: currentColor;
     fill-opacity: 0;
   }
-  .stage[data-ready='loading'] .loader-mono path {
-    animation: mono-draw 2.4s var(--ease-out-soft) forwards;
+  .stage[data-ready='loading'][data-loader='run'] .loader-mono path {
+    animation: mono-draw 1.9s var(--ease-out-soft) forwards;
   }
   @keyframes mono-draw {
     70% {

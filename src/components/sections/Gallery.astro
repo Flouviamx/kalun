@@ -1,0 +1,64 @@
+---
+// La galería (la idea de la de Horizonte): las fotos del proyecto a todo lo ancho, dentro de la tarjeta
+// redondeada del sitio, con el contador «01 / 08», el pie de cada foto y las flechas con anillos. Cambia con un
+// fundido y un acercamiento leve; se pasa con las flechas, el teclado o deslizando (src/scripts/gallery.ts).
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { home } from '../../data/home';
+import type { Lang } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].gallery;
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../../assets/fotos/*.webp', { eager: true });
+const photo = (key: string) => {
+  const img = fotos[`../../assets/fotos/${key}.webp`];
+  if (!img) throw new Error(`Falta la foto de la galería: ${key}`);
+  return img.default;
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+const ringBtn =
+  'ring size-12 bg-white/12 text-white backdrop-blur-md transition-colors duration-300 [--ring:rgb(255_255_255/0.55)] hover:bg-white/25';
+---
+
+<section id="galeria" class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4" aria-label={t.label}>
+  <div
+    class="relative isolate h-[74svh] min-h-[460px] touch-pan-y overflow-hidden rounded-[1.5rem] bg-green-night select-none md:h-[88svh] md:rounded-card"
+    tabindex="0"
+    aria-roledescription={lang === 'es' ? 'carrusel' : 'carousel'}
+    aria-label={t.label}
+    data-gallery
+    data-nav-dark
+    data-reveal
+  >
+    {
+      t.items.map((it, i) => (
+        <figure class="grain absolute inset-0" style={i === 0 ? 'z-index:1' : 'opacity:0'} aria-hidden={i === 0 ? 'false' : 'true'} data-slide>
+          <Image src={photo(it.photo)} alt={it.caption} widths={[640, 1024, 1364]} sizes="100vw" class="graded size-full object-cover" />
+        </figure>
+      ))
+    }
+    <div class="pointer-events-none absolute inset-0 z-[2] bg-[linear-gradient(180deg,rgb(14_12_8/0.3)_0%,rgb(14_12_8/0)_26%,rgb(14_12_8/0)_55%,rgb(14_12_8/0.62)_100%)]"></div>
+
+    <p class="absolute top-4 left-4 z-[3] md:top-6 md:left-6"><span class="caption"><b>Kalún</b> {t.label}</span></p>
+
+    <div class="absolute inset-x-0 bottom-0 z-[3] flex flex-wrap items-end gap-x-8 gap-y-5 p-5 md:p-9 lg:p-11">
+      <div class="text-white">
+        <p class="flex items-baseline gap-2 tabular-nums">
+          <span class="text-titulo font-light" data-gallery-index>01</span>
+          <span class="text-texto text-white/60">/ {pad(t.items.length)}</span>
+        </p>
+        <p class="mt-2 text-texto text-white/80" aria-live="polite" data-gallery-caption>{t.items[0].caption}</p>
+      </div>
+      <div class="flex gap-6 pb-1 pl-3">
+        <button type="button" class={ringBtn} aria-label={t.prev} data-gallery-prev><Icon name="arrow-left" class="size-4" /></button>
+        <button type="button" class={ringBtn} aria-label={t.next} data-gallery-next><Icon name="arrow-right" class="size-4" /></button>
+      </div>
+    </div>
+  </div>
+  <p class="mt-4 px-2.5 text-texto text-ink-2 md:px-4">{t.note}</p>
+</section>

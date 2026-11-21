@@ -1,6 +1,9 @@
 ---
 // Agenda tu visita: tres preguntas a la manera de Typeform que arman el mensaje de WhatsApp y lo muestran
-// como burbuja antes de enviarlo. El sitio no guarda nada (src/scripts/contact.ts).
+// como burbuja antes de enviarlo. El sitio no guarda nada (src/scripts/contact.ts). Va sobre la fachada de
+// noche, con el formulario de vidrio oscuro encima (la idea de la tarjeta de solicitud de Horizonte).
+import { Image } from 'astro:assets';
+import fachadaNoche from '../../assets/fotos/fachada-noche.webp';
 import { home } from '../../data/home';
 import { models } from '../../data/models';
 import { site } from '../../data/site';
@@ -20,7 +23,11 @@ const option = 'flex min-h-12 w-full items-center justify-between gap-4 rounded-
 ---
 
 <section id="contacto" class="px-2.5 pt-seccion pb-seccion md:px-4">
-  <div class="mx-auto grid max-w-[1600px] gap-10 rounded-[1.5rem] bg-green-night p-6 text-white md:rounded-card md:p-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:p-16" data-nav-dark>
+  <div class="relative isolate mx-auto grid max-w-[1600px] gap-10 overflow-hidden rounded-[1.5rem] bg-green-night p-6 text-white md:rounded-card md:p-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:p-16" data-nav-dark>
+    <div class="grain absolute inset-0 -z-10" aria-hidden="true">
+      <Image src={fachadaNoche} alt="" widths={[640, 1024, 1364]} sizes="100vw" class="graded size-full object-cover object-[45%_40%]" />
+      <div class="absolute inset-0 bg-[linear-gradient(100deg,rgb(16_18_10/0.86)_0%,rgb(16_18_10/0.62)_45%,rgb(16_18_10/0.35)_100%)]"></div>
+    </div>
     <div class="flex flex-col justify-between gap-10">
       <div>
         <Title a={t.a} b={t.b} dark />
@@ -38,7 +45,7 @@ const option = 'flex min-h-12 w-full items-center justify-between gap-4 rounded-
       </div>
     </div>
 
-    <form class="relative flex min-h-[500px] flex-col rounded-[1.25rem] bg-white/[0.05] p-5 md:p-8" data-composer data-step="1" data-lang={lang} novalidate>
+    <form class="relative flex min-h-[500px] flex-col rounded-[1.25rem] bg-green-night/70 p-5 backdrop-blur-xl md:p-8" data-composer data-step="1" data-lang={lang} novalidate>
       <div class="flex gap-1.5" aria-hidden="true">
         {[1, 2, 3].map((n) => <span class="h-[3px] flex-1 overflow-hidden rounded-full bg-white/15"><span class="block h-full w-0 bg-white transition-[width] duration-500 ease-[var(--ease-spring)]" data-bar={n} /></span>)}
       </div>

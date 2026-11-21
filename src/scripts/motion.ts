@@ -2,6 +2,7 @@
 // paralaje de las fotos, la línea de pasos, la cifra que cuenta y el logo del pie. Todo atado al scroll.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { drawSketch } from './sketch';
 import { reducedMotion } from './smooth';
 
 declare global {
@@ -36,6 +37,18 @@ export function initMotion() {
   });
 
   // La frase grande: las palabras suben desde su máscara, un renglón tras otro.
+  // La fachada en línea del concepto se dibuja con el scroll, del suelo a los árboles.
+  document.querySelectorAll<HTMLElement>('[data-sketch-scroll]').forEach((el) => {
+    const paths = [...el.querySelectorAll<SVGPathElement>('.sketch-line')];
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 88%',
+      end: 'bottom 55%',
+      scrub: 0.6,
+      onUpdate: (st) => drawSketch(paths, st.progress),
+    });
+  });
+
   document.querySelectorAll<HTMLElement>('[data-lines]').forEach((el) => {
     ScrollTrigger.create({
       trigger: el,

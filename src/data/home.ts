@@ -6,6 +6,8 @@ export interface HomeCopy {
   nav: { items: { id: string; label: string }[]; cta: string; finder: string; menu: string; close: string; lang: string };
   hero: { tagline: string; captionStrong: string; caption: string; finder: string };
   statement: {
+    /** La etiqueta chica de la sección (la idea de las de Horizonte). */
+    label: string;
     /** La frase grande, que entra línea por línea. */
     title: string;
     /** El párrafo corto que la acompaña a contratiempo. */
@@ -52,6 +54,14 @@ export interface HomeCopy {
       exitFullscreen: string;
     };
   };
+  /** La galería a pantalla completa (la idea de la de Horizonte): las fotos del proyecto con su pie. */
+  gallery: {
+    label: string;
+    prev: string;
+    next: string;
+    note: string;
+    items: { photo: 'fachada-34' | 'fachada-noche' | 'roof-atardecer' | 'roof-noche' | 'alberca' | 'caseta' | 'acceso-suv' | 'estacionamiento'; caption: string }[];
+  };
   penthouse: { kicker: string; text: string; price: string; cta: string; facts: string[] };
   included: { a: string; b: string; lead: string; totalLabel: string; total: string; caption: string; captionStrong: string };
   roof: {
@@ -62,10 +72,13 @@ export interface HomeCopy {
     duskCaption: string;
     nightCaption: string;
     lead: string;
+    /** El titular de las amenidades, a tamaños mezclados (ui/MixedTitle.astro). */
+    amenitiesTitle: string;
     cards: { strong: string; text: string }[];
     disclaimer: string;
   };
-  location: { a: string; b: string; lead: string; directions: string; note: string; prev: string; next: string };
+  /** El titular va a tamaños mezclados (ui/MixedTitle.astro): las palabras chicas entre guiones bajos. */
+  location: { title: string; lead: string; directions: string; note: string; prev: string; next: string };
   steps: { a: string; b: string };
   faq: { a: string };
   contact: {
@@ -100,6 +113,8 @@ export interface HomeCopy {
   dock: string;
   /** El botón redondo de WhatsApp que flota en la computadora. */
   whatsapp: string;
+  /** La pantalla de carga de la página. */
+  loading: string;
 }
 
 export const home: Record<Lang, HomeCopy> = {
@@ -129,6 +144,7 @@ export const home: Record<Lang, HomeCopy> = {
       finder: 'Encuentra tu departamento',
     },
     statement: {
+      label: 'Concepto',
       title: 'Veinte departamentos en Campestre, amueblados y listos para vivir desde el primer día.',
       aside:
         'Roof con alberca, terraza con barra, gimnasio y coworking. Seguridad las 24 horas y estacionamiento techado. Todo va incluido en la renta, sin cuota de mantenimiento aparte.',
@@ -171,6 +187,22 @@ export const home: Record<Lang, HomeCopy> = {
         exitFullscreen: 'Salir de pantalla completa',
       },
     },
+    gallery: {
+      label: 'Galería',
+      prev: 'Foto anterior',
+      next: 'Foto siguiente',
+      note: 'Imágenes ilustrativas del proyecto.',
+      items: [
+        { photo: 'fachada-noche', caption: 'La fachada de noche' },
+        { photo: 'roof-atardecer', caption: 'El roof al atardecer' },
+        { photo: 'roof-noche', caption: 'El roof de noche' },
+        { photo: 'alberca', caption: 'La alberca del roof' },
+        { photo: 'caseta', caption: 'La caseta de vigilancia' },
+        { photo: 'acceso-suv', caption: 'El acceso controlado' },
+        { photo: 'estacionamiento', caption: 'El estacionamiento techado' },
+        { photo: 'fachada-34', caption: 'La fachada al atardecer' },
+      ],
+    },
     penthouse: {
       kicker: 'Pieza única',
       text: 'Dos niveles en lo más alto de Kalún, con alberca privada y terraza. Recámara principal con vestidor, dos recámaras más y sala de TV.',
@@ -194,7 +226,8 @@ export const home: Record<Lang, HomeCopy> = {
       night: 'Noche',
       duskCaption: 'Terraza con barra para recibir al atardecer.',
       nightCaption: 'La barra y la alberca iluminadas para tus invitados.',
-      lead: 'Todas las amenidades van incluidas en la renta, sin membresías ni cuotas aparte.',
+      lead: 'Sin membresías ni cuotas aparte.',
+      amenitiesTitle: 'Todas las amenidades _van_ incluidas _en la_ renta',
       cards: [
         { strong: 'Alberca.', text: 'En el roof, rodeada de vegetación y con vista a los árboles de Campestre.' },
         { strong: 'Seguridad 24 h.', text: 'Caseta, pluma y control de visitas en el acceso.' },
@@ -203,8 +236,7 @@ export const home: Record<Lang, HomeCopy> = {
       disclaimer: 'Imágenes ilustrativas del proyecto. Las fotografías reales se publican al terminar la obra.',
     },
     location: {
-      a: 'Todo a 10 minutos.',
-      b: 'En una colonia ya hecha.',
+      title: 'Todo _a_ 10 minutos, _en una colonia_ ya hecha',
       lead: 'Campestre es una colonia consolidada al norte de Mérida: hospitales, universidades y plazas cerca, sin vivir en una zona a medio construir.',
       directions: 'Cómo llegar',
       note: 'Tiempos aproximados en auto.',
@@ -274,6 +306,7 @@ export const home: Record<Lang, HomeCopy> = {
     },
     dock: 'Agenda tu visita',
     whatsapp: 'Escríbenos por WhatsApp',
+    loading: 'Cargando',
   },
   en: {
     meta: {
@@ -301,6 +334,7 @@ export const home: Record<Lang, HomeCopy> = {
       finder: 'Find your apartment',
     },
     statement: {
+      label: 'Concept',
       title: 'Twenty apartments in Campestre, furnished and ready to live in from day one.',
       aside:
         'A rooftop with a pool, a terrace bar, a gym and coworking. Round-the-clock security and covered parking. It is all included in the rent, with no separate maintenance fee.',
@@ -343,6 +377,22 @@ export const home: Record<Lang, HomeCopy> = {
         exitFullscreen: 'Exit full screen',
       },
     },
+    gallery: {
+      label: 'Gallery',
+      prev: 'Previous photo',
+      next: 'Next photo',
+      note: 'Illustrative images of the project.',
+      items: [
+        { photo: 'fachada-noche', caption: 'The façade at night' },
+        { photo: 'roof-atardecer', caption: 'The rooftop at sunset' },
+        { photo: 'roof-noche', caption: 'The rooftop at night' },
+        { photo: 'alberca', caption: 'The rooftop pool' },
+        { photo: 'caseta', caption: 'The gatehouse' },
+        { photo: 'acceso-suv', caption: 'The controlled access' },
+        { photo: 'estacionamiento', caption: 'The covered parking' },
+        { photo: 'fachada-34', caption: 'The façade at sunset' },
+      ],
+    },
     penthouse: {
       kicker: 'One of a kind',
       text: 'Two floors at the very top of Kalún, with a private pool and terrace. Main bedroom with walk-in closet, two more bedrooms and a TV room.',
@@ -366,7 +416,8 @@ export const home: Record<Lang, HomeCopy> = {
       night: 'Night',
       duskCaption: 'A terrace with a bar for hosting at sunset.',
       nightCaption: 'The bar and pool lit up for your guests.',
-      lead: 'Every amenity is included in the rent, with no memberships or extra fees.',
+      lead: 'No memberships or extra fees.',
+      amenitiesTitle: 'Every amenity _is_ included _in the_ rent',
       cards: [
         { strong: 'Pool.', text: "On the rooftop, surrounded by plants and overlooking Campestre's trees." },
         { strong: '24 h security.', text: 'Gatehouse, barrier and visitor control at the entrance.' },
@@ -375,8 +426,7 @@ export const home: Record<Lang, HomeCopy> = {
       disclaimer: 'Illustrative project images. Real photographs will be published when construction is complete.',
     },
     location: {
-      a: 'Everything within 10 minutes.',
-      b: 'In a finished neighborhood.',
+      title: 'Everything _within_ 10 minutes, _in a_ finished neighborhood',
       lead: 'Campestre is an established neighborhood in north Mérida: hospitals, universities and malls nearby, without living in a half-built area.',
       directions: 'Directions',
       note: 'Approximate driving times.',
@@ -446,5 +496,6 @@ export const home: Record<Lang, HomeCopy> = {
     },
     dock: 'Book a visit',
     whatsapp: 'Message us on WhatsApp',
+    loading: 'Loading',
   },
 };

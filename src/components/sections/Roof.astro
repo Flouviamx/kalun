@@ -13,6 +13,7 @@ import { amenities } from '../../data/details';
 import { home } from '../../data/home';
 import type { Lang } from '../../i18n';
 import Title from '../ui/Title.astro';
+import MixedTitle from '../ui/MixedTitle.astro';
 
 interface Props {
   lang: Lang;
@@ -60,7 +61,8 @@ const frame = 'grain relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-p
   <!-- El índice de amenidades: la lista a la izquierda y, a la derecha, un marco fijo que cambia de foto al
        pasar por Alberca, Seguridad o Estacionamiento (src/scripts/amenities.ts). En el teléfono, las tres
        fotos van en un carrusel que se desliza, arriba de la lista. -->
-  <div class="mx-auto mt-seccion grid max-w-[1600px] gap-bloque px-5 md:px-8 lg:grid-cols-12 lg:gap-16" data-amenities>
+  <MixedTitle text={t.amenitiesTitle} class="mx-auto mt-seccion max-w-[22ch] px-5 text-center" />
+  <div class="mx-auto mt-bloque grid max-w-[1600px] gap-bloque px-5 md:px-8 lg:grid-cols-12 lg:gap-16" data-amenities>
     <div class="lg:col-span-6">
       <p class="max-w-[44ch] text-subtitulo text-ink-2" data-reveal>{t.lead}</p>
 

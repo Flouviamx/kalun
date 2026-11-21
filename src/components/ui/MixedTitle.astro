@@ -1,0 +1,29 @@
+---
+// El titular de tamaños mezclados (la idea de los de Horizonte): las palabras clave en mayúsculas grandes y
+// ligeras, y las de enlace chicas entre ellas. Las chicas van entre guiones bajos en la copy:
+// 'Todo _a_ 10 minutos'. Sigue en la escala de tres tamaños: grandes a `titulo`, chicas a `texto`.
+interface Props {
+  text: string;
+  class?: string;
+  as?: 'h2' | 'h3';
+}
+
+const { text, class: className, as: Tag = 'h2' } = Astro.props;
+const parts = text
+  .split(/(_[^_]+_)/)
+  .filter(Boolean)
+  .map((p) => (p.startsWith('_') ? { small: true, t: p.slice(1, -1) } : { small: false, t: p }));
+---
+
+<Tag class:list={['text-titulo font-light tracking-[-0.025em] text-balance text-ink uppercase', className]} data-reveal>
+  {parts.map((p) => (p.small ? <span class="mixed-small">{p.t}</span> : p.t))}
+</Tag>
+
+<style>
+  .mixed-small {
+    margin-inline: 0.15em;
+    font-size: var(--text-texto);
+    letter-spacing: 0.14em;
+    color: var(--color-ink-2);
+  }
+</style>

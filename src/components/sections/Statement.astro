@@ -1,11 +1,11 @@
 ---
-// La presentación de Kalún, editorial y contenida: el monograma pequeño, una frase grande en peso ligero que
-// entra línea por línea (src/scripts/motion.ts) y, a contratiempo, un párrafo corto con lo que trae el
-// edificio. Debajo, la oferta de apertura.
+// El concepto, a la manera de la sección de arquitectura de Horizonte: la etiqueta chica, una frase grande en
+// peso ligero que entra línea por línea y el párrafo con lo que trae el edificio; al lado, la fachada en línea
+// que se dibuja al bajar (src/scripts/motion.ts). Debajo, la oferta de apertura.
 import { home } from '../../data/home';
 import type { Lang } from '../../i18n';
 import Icon from '../ui/Icon.astro';
-import { monoPaths, monoViewBox } from '../ui/logo-paths';
+import Sketch from '../ui/Sketch.astro';
 
 interface Props {
   lang: Lang;
@@ -16,25 +16,28 @@ const t = home[lang].statement;
 const words = t.title.split(/\s+/);
 ---
 
-<section class="mx-auto max-w-[1400px] px-5 pt-seccion md:px-10" aria-label={lang === 'es' ? 'Concepto' : 'Concept'}>
-  <svg viewBox={monoViewBox} class="h-auto w-12 text-green md:w-14" fill="currentColor" aria-hidden="true" data-reveal>
-    {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
-  </svg>
+<section class="mx-auto max-w-[1600px] px-5 pt-seccion md:px-10" aria-label={t.label}>
+  <div class="grid items-center gap-bloque lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+    <div>
+      <p class="text-texto tracking-[0.2em] text-ink-2 uppercase" data-reveal>{t.label}</p>
+      <h2 class="statement mt-pieza max-w-[22ch] text-titulo text-ink" data-lines>
+        {
+          words.map((w) => (
+            <>
+              <span class="word">
+                <span class="word-in">{w}</span>
+              </span>{' '}
+            </>
+          ))
+        }
+      </h2>
+      <p class="mt-bloque max-w-[44ch] text-subtitulo text-ink-2" data-reveal>{t.aside}</p>
+    </div>
 
-  <h2 class="statement mt-pieza max-w-[24ch] text-titulo text-ink" data-lines>
-    {
-      words.map((w) => (
-        <>
-          <span class="word">
-            <span class="word-in">{w}</span>
-          </span>{' '}
-        </>
-      ))
-    }
-  </h2>
-
-  <div class="mt-bloque grid gap-pieza md:grid-cols-12">
-    <p class="text-subtitulo text-ink-2 md:col-span-5 md:col-start-7 lg:col-span-4 lg:col-start-8" data-reveal>{t.aside}</p>
+    <!-- La fachada en línea, la misma de la pantalla de carga, que se dibuja con el scroll -->
+    <div class="relative -mx-5 md:mx-0" data-sketch-scroll>
+      <Sketch crop="tower" class="mx-auto block h-auto w-full max-w-[640px] text-ink/40" />
+    </div>
   </div>
 
   <div class="mt-bloque flex flex-col gap-5 border-t border-line pt-pieza md:flex-row md:items-center md:justify-between" data-reveal>
@@ -46,7 +49,6 @@ const words = t.title.split(/\s+/);
       <Icon name="arrow-down" class="arrow-y size-4" />
     </a>
   </div>
-
 </section>
 
 <style>

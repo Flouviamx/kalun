@@ -1,6 +1,8 @@
 // «Elige tu piso»: carga la maqueta 3D tarde (cuando Departamentos se acerca), solo con WebGL2 y sin ahorro
-// de datos. Mientras carga se ve el monograma dibujándose con el porcentaje (que avanza con cada paso real:
-// pedir el código, armar la escena, el primer cuadro); si no se puede, queda el esquema de niveles en HTML.
+// de datos. Si al llegar a la sección todavía está cargando, se ve el monograma dibujándose con el porcentaje
+// (que avanza con cada paso real: el código, la escena y el primer cuadro); si ya cargó, se descubre al
+// quedar a la vista y sus pisos caen a su lugar. Si no se puede, queda el esquema de niveles en HTML.
+// La pantalla de carga de toda la página es otra (src/scripts/preloader.ts).
 import { gsap } from 'gsap';
 import type { LevelInfo } from './stage';
 
@@ -18,25 +20,17 @@ export function initBuilding() {
 
   // Desde ya, la pantalla de carga en lugar del esquema: así no se ve el esquema un instante antes de la maqueta.
   host.dataset.ready = 'loading';
-  const percent = host.querySelector<HTMLElement>('[data-stage-percent]');
-  const progress = { v: 0 };
-  const advance = (to: number, duration: number, ease = 'power2.out') =>
-    gsap.to(progress, {
-      v: to,
-      duration: reduced ? 0 : duration,
-      ease,
-      overwrite: true,
-      onUpdate: () => {
-        if (percent) percent.textContent = String(Math.round(progress.v));
-      },
-    });
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const loader = createLoader(host, () => {
+    host.dataset.ready = 'true';
+    stage?.release();
+  });
 
   const info = JSON.parse(host.dataset.levels ?? '[]') as LevelInfo[];
   const hint = caption.innerHTML;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = document.querySelector<HTMLElement>('[data-panel]:not([hidden])')?.dataset.levels ?? '';
 
-  let stage: { setLit: (levels: string) => void; setTime: (mode: 'day' | 'night') => void } | null = null;
+  let stage: { setLit: (levels: string) => void; setTime: (mode: 'day' | 'night') => void; release: () => void } | null = null;
   document.addEventListener('kalun:model', (e) => {
     current = (e as CustomEvent<{ levels: string }>).detail.levels;
     stage?.setLit(current);
@@ -58,10 +52,9 @@ export function initBuilding() {
 
   const start = async () => {
     try {
-      // Rápido al principio y cada vez más lento: con una red lenta sigue avanzando mientras llega el código.
-      advance(86, 9, 'power4.out');
+      loader.importing();
       const { createStage } = await import('./stage');
-      advance(90, 0.5);
+      loader.reach(90);
       stage = createStage({
         canvas,
         host,
@@ -74,14 +67,11 @@ export function initBuilding() {
         },
       });
       stage.setLit(current);
-      // El primer cuadro ya está dibujado en el siguiente frame: ahí llega a 100 y se descubre la maqueta.
-      requestAnimationFrame(() => {
-        advance(100, 0.35).then(() => {
-          host.dataset.ready = 'true';
-        });
-      });
+      // La escena ya está armada; en el siguiente frame la carga real llega a 100.
+      requestAnimationFrame(() => loader.reach(100));
     } catch (err) {
       // Sin la maqueta, el esquema en HTML vuelve.
+      loader.stop();
       host.dataset.ready = 'false';
       console.warn('Maqueta 3D no disponible', err);
     }
@@ -96,6 +86,61 @@ export function initBuilding() {
     { rootMargin: '900px 0px' },
   );
   io.observe(host);
+}
+
+/**
+ * La carga de la maqueta. Empieza a contar cuando un tercio del escenario entra a la vista; mientras llega el
+ * código, avanza sola cada vez más lento hacia 85, y los pasos reales la empujan a 90 y a 100. Al llegar a
+ * 100 llama a `done`, que descubre la maqueta.
+ */
+function createLoader(host: HTMLElement, done: () => void) {
+  const percent = host.querySelector<HTMLElement>('[data-stage-percent]');
+  const bar = host.querySelector<HTMLElement>('[data-stage-bar]');
+  let real = 0;
+  let importStart = 0;
+  let shown = 0;
+  let finished = false;
+
+  const tick = () => {
+    const now = performance.now();
+    const creeping = importStart && real < 90 ? 85 * (1 - Math.exp(-(now - importStart) / 2600)) : 0;
+    shown = Math.max(shown, real, creeping);
+    if (percent) percent.textContent = String(Math.floor(shown));
+    if (bar) bar.style.transform = `scaleX(${shown / 100})`;
+    if (shown >= 100) stop(true);
+  };
+  const stop = (ok = false) => {
+    gsap.ticker.remove(tick);
+    if (ok && !finished) {
+      finished = true;
+      done();
+    }
+  };
+
+  // Empieza a contar (y a dibujar el monograma) cuando el escenario entra a la vista.
+  const io = new IntersectionObserver(
+    ([en]) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      host.dataset.loader = 'run';
+      gsap.ticker.add(tick);
+    },
+    { threshold: 0.33 },
+  );
+  io.observe(host);
+
+  return {
+    importing: () => {
+      importStart = performance.now();
+    },
+    reach: (v: number) => {
+      real = Math.max(real, v);
+    },
+    stop: () => {
+      io.disconnect();
+      stop();
+    },
+  };
 }
 
 /** Pantalla completa para la maqueta, donde el navegador la permite (el iPhone no la da a un elemento). */

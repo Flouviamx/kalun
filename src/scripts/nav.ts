@@ -37,6 +37,16 @@ export function initNav() {
   watchTone();
   window.addEventListener('resize', watchTone);
 
+  // El logo de la barra se esconde mientras se ve KALÚN gigante en la portada (la idea de Horizonte: arriba,
+  // la marca es la palabra grande) y vuelve en cuanto la palabra sale por arriba.
+  const heroWord = document.querySelector('[data-hero-logo]');
+  if (heroWord) {
+    nav.dataset.logo = 'hide';
+    new IntersectionObserver(([en]) => {
+      nav.dataset.logo = en.isIntersecting ? 'hide' : 'show';
+    }).observe(heroWord);
+  }
+
   let active: string | null = null;
   const place = () => {
     if (!indicator || !segments) return;

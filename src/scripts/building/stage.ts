@@ -328,10 +328,12 @@ export function createStage(opts: StageOptions) {
     if (e.pointerType === 'mouse' && pressX === null) setHover(null);
   });
 
-  // El armado: cada nivel cae a su lugar, de abajo hacia arriba, y los árboles brotan.
+  // El armado: cada nivel cae a su lugar, de abajo hacia arriba, y los árboles brotan. Espera a que la pantalla
+  // de carga termine (`release`), para que se vea al descubrirse la maqueta.
   let built = reduced;
+  let held = true;
   const build = () => {
-    if (built) return;
+    if (built || held) return;
     built = true;
     building.levels.forEach((l, i) => {
       l.group.position.y = l.baseY + 16;
@@ -424,6 +426,10 @@ export function createStage(opts: StageOptions) {
   return {
     setLit,
     setTime,
+    release: () => {
+      held = false;
+      if (visible) build();
+    },
     render: () => {
       dirty = true;
       run();

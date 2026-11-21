@@ -7,7 +7,7 @@ import { home } from '../../data/home';
 import { site } from '../../data/site';
 import type { Lang } from '../../i18n';
 import Icon from '../ui/Icon.astro';
-import Title from '../ui/Title.astro';
+import MixedTitle from '../ui/MixedTitle.astro';
 
 interface Props {
   lang: Lang;
@@ -25,7 +25,7 @@ const split = (time: string) => {
 <section id="ubicacion" class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4">
   <div class="mb-bloque grid gap-8 px-2.5 md:px-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
     <div>
-      <Title a={t.a} b={t.b} />
+      <MixedTitle text={t.title} class="max-w-[20ch]" />
       <p class="mt-6 max-w-[44ch] text-subtitulo text-ink-2" data-reveal>{t.lead}</p>
     </div>
     <div class="flex flex-col items-start gap-4 lg:justify-self-end" data-reveal>

@@ -1,0 +1,38 @@
+---
+// La pantalla de carga de la página (la idea de la de Horizonte): papel White Coffee, la fachada de Kalún
+// dibujándose en línea al ritmo de la carga, el monograma arriba y «Cargando 94%» abajo. Al llegar a 100
+// sube como un telón y entra la portada (src/scripts/preloader.ts y hero.ts). Solo existe con JS y
+// movimiento: la clase `loading` la pone el <head> (Layout.astro) y sin ella no se ve.
+import { home } from '../../data/home';
+import type { Lang } from '../../i18n';
+import { monoPaths, monoViewBox } from '../ui/logo-paths';
+import Sketch from '../ui/Sketch.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<div class="preloader fixed inset-0 z-[90] overflow-hidden bg-coffee" data-preloader aria-hidden="true">
+  <div class="absolute inset-0" data-preloader-inner>
+    <Sketch fit="slice" class="absolute inset-x-0 top-0 h-[calc(100%-7.5rem)] w-full text-ink/30" />
+    <svg viewBox={monoViewBox} class="absolute top-[9%] left-1/2 h-auto w-14 -translate-x-1/2 text-green md:top-[5%] md:w-16" fill="currentColor">
+      {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
+    </svg>
+    <p class="absolute inset-x-0 bottom-[max(2.25rem,calc(env(safe-area-inset-bottom)+1.25rem))] flex items-baseline justify-center gap-3 text-ink">
+      <span class="text-texto tracking-[0.2em] text-ink-2 uppercase">{home[lang].loading}</span>
+      <span class="min-w-[3.2ch] text-titulo font-light tabular-nums"><span data-preloader-percent>0</span><span class="text-ink-2">%</span></span>
+    </p>
+  </div>
+</div>
+
+<style>
+  .preloader {
+    display: none;
+  }
+  :global(html.loading) .preloader {
+    display: block;
+  }
+</style>

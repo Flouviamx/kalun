@@ -1,5 +1,13 @@
 # Historial
 
+## 21 nov 2026 · Estructura de Horizonte
+
+- Pantalla de carga de la página: la fachada de Kalún se dibuja en línea con el porcentaje y sube como telón.
+- Entrada nueva de la portada (sin el arco): KALÚN a todo lo ancho sale de su máscara mientras la foto se asienta.
+- El concepto lleva la fachada en línea que se dibuja al bajar; la sigue una galería con contador y flechas.
+- Titulares de tamaños mezclados en Ubicación y en las amenidades; Agenda tu visita va sobre la fachada de noche.
+- La carga de la maqueta solo aparece si de verdad está cargando.
+
 ## 21 nov 2026 · Lo de Horizonte
 
 - Buscador «Encuentra tu departamento» a pantalla completa: cuatro pasos con contador y línea de progreso, tarjetas con la toma de la maqueta de cada modelo y, desde el segundo paso, el modelo elegido a un lado con sus cifras. Lo abre el botón de la portada (antes «Agenda tu visita»), la navbar, Departamentos y el menú.

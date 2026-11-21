@@ -6,8 +6,10 @@ Todo el contenido sale del sitio actual de Kalún (kalunmerida.com, revisado el 
 
 | Sección | Componente | Datos |
 |---|---|---|
+| Pantalla de carga | `layout/Preloader.astro` | `home.ts › loading`, `ui/sketch.ts` |
 | Portada | `sections/Hero.astro` | `home.ts › hero` |
-| La frase y la oferta de apertura | `sections/Statement.astro` | `home.ts › statement` |
+| Concepto y oferta de apertura | `sections/Statement.astro` | `home.ts › statement` |
+| Galería | `sections/Gallery.astro` | `home.ts › gallery` |
 | Departamentos | `sections/Models.astro` | `models.ts` |
 | Penthouse | `sections/Penthouse.astro` | `home.ts › penthouse` |
 | Lo incluido | `sections/Included.astro` | `details.ts › included` |

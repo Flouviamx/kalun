@@ -1,48 +1,37 @@
-// La portada se abre desde el arco del monograma: la máscara crece de una puerta a toda la tarjeta, la foto
-// se asienta y aparecen el logo y la leyenda. Con el scroll, la tarjeta se recoge un poco.
+// La entrada de la portada, cuando sube el telón de la pantalla de carga (el aviso `kalun:enter` de
+// preloader.ts; sin pantalla de carga, de inmediato): la tarjeta sube un poco, la foto se asienta desde un
+// acercamiento, el logo grande sale de su máscara y entran la leyenda, el buscador y la navbar. Con el scroll,
+// la tarjeta se recoge y la foto va un poco más lento que la página.
 import { gsap } from 'gsap';
 import { reducedMotion } from './smooth';
 
 export function initHero() {
   const card = document.querySelector<HTMLElement>('[data-hero-card]');
   const media = card?.querySelector<HTMLElement>('[data-hero-media]');
-  const brand = card?.querySelector<HTMLElement>('[data-hero-brand]');
+  const logo = card?.querySelector<HTMLElement>('[data-hero-logo]');
+  const tag = card?.querySelector<HTMLElement>('[data-hero-tag]');
   const caption = card?.querySelector<HTMLElement>('[data-hero-caption]');
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (!card || !media || !brand || !caption || !hero || reducedMotion()) return;
-  // Si el JS llegó tarde y el <head> ya mostró todo, no hay intro: solo el movimiento con el scroll.
-  const intro = document.documentElement.classList.contains('motion');
+  if (!card || !media || !logo || !tag || !caption || !hero || reducedMotion()) return;
 
-  const { width: W, height: H } = card.getBoundingClientRect();
-  // El arco mide 100 × 140; su parte recta mide 0.9 veces el ancho. Al final, la recta cubre la tarjeta.
-  const h0 = H * 0.58;
-  const w0 = h0 / 1.4;
-  const wEnd = Math.max(W, H / 0.9) * 1.06;
-  const p = { t: 0 };
-  const setMask = () => {
-    const w = w0 + (wEnd - w0) * p.t;
-    const size = `${w}px ${w * 1.4}px`;
-    card.style.setProperty('mask-size', size);
-    card.style.setProperty('-webkit-mask-size', size);
-  };
-
-  if (intro) {
-    gsap
-      .timeline({ delay: 0.25 })
-      .to(p, {
-        t: 1,
-        duration: 1.9,
-        ease: 'expo.inOut',
-        onUpdate: setMask,
-        onComplete: () => {
-          card.style.setProperty('mask', 'none');
-          card.style.setProperty('-webkit-mask', 'none');
-        },
-      })
-      .fromTo(media, { scale: 1.22 }, { scale: 1, duration: 2.6, ease: 'power3.out' }, 0)
-      .fromTo('#nav', { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 1.1)
-      .fromTo(brand, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.3, ease: 'power3.out' }, 1.25)
-      .fromTo(caption, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 1.45);
+  // Si el JS llegó tarde y el <head> ya mostró todo, no hay entrada: solo el movimiento con el scroll.
+  const root = document.documentElement;
+  if (root.classList.contains('motion')) {
+    gsap.set(card, { y: 110 });
+    gsap.set(media, { scale: 1.28 });
+    // El logo espera bajo su máscara (el CSS ya lo tiene ahí); GSAP toma el mando de ese desplazamiento.
+    gsap.set(logo, { y: 0, yPercent: 105 });
+    const play = () =>
+      gsap
+        .timeline()
+        .to(card, { y: 0, duration: 1.7, ease: 'expo.out' }, 0.2)
+        .to(media, { scale: 1, duration: 2.6, ease: 'expo.out' }, 0.2)
+        .to(logo, { yPercent: 0, duration: 1.5, ease: 'expo.out' }, 0.7)
+        .fromTo(tag, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 0.95)
+        .fromTo(caption, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 1.05)
+        .fromTo('#nav', { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 1.0);
+    if (root.classList.contains('loading')) document.addEventListener('kalun:enter', play, { once: true });
+    else play();
   }
 
   // Al bajar: la tarjeta se recoge y la foto se mueve un poco más lento que la página.

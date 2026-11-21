@@ -261,6 +261,11 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
+/* Mientras está la pantalla de carga, la página no se mueve. */
+html.loading {
+  overflow: hidden;
+}
+
 /* Entradas: solo se esconden si hay JS y movimiento; src/scripts/motion.ts las revela. */
 html.motion [data-reveal] {
   opacity: 0;

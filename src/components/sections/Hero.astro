@@ -1,12 +1,13 @@
 ---
-// La portada: la fachada a la hora dorada en una tarjeta que se abre desde el arco del monograma de
-// Kalún (src/scripts/hero.ts). Logo grande, la leyenda de vidrio y el buscador de departamento.
+// La portada: la fachada a la hora dorada en una tarjeta (lo nuestro) con KALÚN a todo lo ancho arriba (la idea
+// de Horizonte), la bienvenida abajo a la izquierda y el buscador a la derecha. Entra cuando sube el telón de la
+// pantalla de carga (src/scripts/hero.ts).
 import { Image } from 'astro:assets';
 import fachada from '../../assets/fotos/fachada-34.webp';
 import { home } from '../../data/home';
 import type { Lang } from '../../i18n';
 import Icon from '../ui/Icon.astro';
-import Logo from '../ui/Logo.astro';
+import { monoPaths, monoViewBox, wordmarkPaths, wordmarkViewBox } from '../ui/logo-paths';
 
 interface Props {
   lang: Lang;
@@ -30,15 +31,28 @@ const t = home[lang].hero;
         class="graded size-full object-cover object-[38%_50%] md:object-center"
       />
     </div>
-    <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(14_12_8/0.28)_0%,rgb(14_12_8/0)_30%,rgb(14_12_8/0)_52%,rgb(14_12_8/0.62)_100%)]"></div>
+    <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(14_12_8/0.42)_0%,rgb(14_12_8/0.06)_34%,rgb(14_12_8/0)_52%,rgb(14_12_8/0.6)_100%)]"></div>
+
+    <!-- La palabra gigante: KALÚN a todo lo ancho, que sale de su máscara al entrar -->
+    <div class="absolute inset-x-0 top-0 px-5 pt-5 md:px-9 md:pt-8 lg:px-11 lg:pt-10" aria-hidden="true">
+      <span class="block overflow-hidden pb-[0.6%]">
+        <span class="block" data-hero-logo>
+          <svg viewBox={wordmarkViewBox} class="block h-auto w-full text-white" fill="currentColor">
+            {wordmarkPaths.map((d) => <path d={d} />)}
+          </svg>
+        </span>
+      </span>
+    </div>
 
     <div class="absolute inset-x-0 bottom-0 flex flex-col gap-6 p-5 md:flex-row md:items-end md:justify-between md:p-9 lg:p-11">
-      <div class="text-white" data-hero-brand>
-        <Logo class="text-[clamp(2.6rem,5.2vw,5rem)]" ruleClass="opacity-55" />
-        <p class="mt-4 text-texto text-white/80 md:mt-5">{t.tagline}</p>
+      <div class="max-w-[30rem] text-white" data-hero-tag>
+        <svg viewBox={monoViewBox} class="h-auto w-10 text-white/90" fill="currentColor" aria-hidden="true">
+          {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
+        </svg>
+        <p class="mt-4 text-subtitulo">{t.tagline}</p>
+        <p class="mt-1.5 text-texto text-white/75">{t.captionStrong} {t.caption}</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 md:flex-nowrap md:shrink-0" data-hero-caption>
-        <p class="caption"><b>{t.captionStrong}</b> {t.caption}</p>
+      <div class="md:shrink-0" data-hero-caption>
         <button type="button" class="pill pill-light h-[2.75rem] px-5" data-finder-open>
           {t.finder}
           <Icon name="arrow-right" class="arrow-x size-4" />
@@ -49,12 +63,11 @@ const t = home[lang].hero;
 </section>
 
 <style>
-  /* El arco: antes del primer cuadro la tarjeta es solo una puerta; hero.ts la abre. */
-  :global(html.motion) .hero-card {
-    -webkit-mask: url('/arch.svg') 50% 100% / auto 58% no-repeat;
-    mask: url('/arch.svg') 50% 100% / auto 58% no-repeat;
+  /* Antes del primer cuadro: la palabra espera bajo su máscara y lo demás escondido; hero.ts los hace entrar. */
+  :global(html.motion) [data-hero-logo] {
+    transform: translateY(105%);
   }
-  :global(html.motion) [data-hero-brand],
+  :global(html.motion) [data-hero-tag],
   :global(html.motion) [data-hero-caption],
   :global(html.motion #nav) {
     opacity: 0;

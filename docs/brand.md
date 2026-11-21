@@ -2,7 +2,7 @@
 
 ## Concepto
 
-Kalún se presenta como un producto bien hecho y no como un anuncio de renta: calma, mucho aire, fotos grandes en tarjetas y un recorrido que se siente como una app. La pieza de marca es **el arco** del monograma: la portada se abre desde una puerta en arco hasta mostrar la fachada completa (`src/scripts/hero.ts`, máscara `public/arch.svg`). Entrar a Kalún es cruzar esa puerta.
+Kalún se presenta como un producto bien hecho y no como un anuncio de renta: calma, mucho aire, fotos grandes en tarjetas y un recorrido que se siente como una app. Mezcla dos referencias: la gramática de app de Samara (navbar segmentada, tarjetas redondeadas, pastillas) y la estructura y el oficio de Horizonte (pantalla de carga con dibujo, palabra gigante, galería con contador, titulares de tamaños mezclados, anillos). La pieza de marca es **la fachada en línea** (`components/ui/sketch.ts`): se dibuja mientras carga la página y otra vez al bajar por el concepto.
 
 ## Referencia: samara.com (idea, nunca copia)
 
@@ -32,6 +32,19 @@ Lo que se tomó del sitio de Horizonte (un desarrollo de villas en Málaga) el 2
 | Pantalla de carga con porcentaje | Solo en la maqueta: el monograma se dibuja y el porcentaje avanza con cada paso real de la carga |
 
 El anillo (`.ring` en `global.css`) es la pieza que une los tres: marcadores, botón de WhatsApp y su hover que abre los aros.
+
+Y la estructura de su portada, con lo nuestro encima (21 nov, segunda ronda):
+
+| En Horizonte | En Kalún |
+|---|---|
+| Pantalla de carga: papel, dibujo a lápiz del desarrollo, monograma y «LOADING… 94%» | `layout/Preloader.astro` + `scripts/preloader.ts`: papel White Coffee, la fachada de Kalún dibujándose en línea al ritmo del porcentaje (mínimo 2.2 s la primera vez en la sesión, 1.1 s después; nunca más de 9 s), el monograma arriba y «Cargando 94%» abajo. Sube como un telón. Solo en las portadas y con movimiento |
+| La palabra «HORIZONTE» a todo lo ancho sobre la foto | KALÚN a todo lo ancho arriba de la tarjeta del hero; sale de su máscara al subir el telón. Mientras se ve, el logo de la navbar se esconde |
+| Arquitectura: etiqueta, cita grande y el dibujo del desarrollo a un lado | El concepto: la etiqueta «Concepto», la frase que entra por renglones, el párrafo y la fachada en línea (encuadre de la torre) que se dibuja con el scroll |
+| Galería a pantalla completa con «02 / 06» y flechas | `sections/Gallery.astro`: las ocho fotos en la tarjeta redondeada, contador, pie y flechas con anillos; fundido con acercamiento leve; flechas, teclado o deslizar |
+| Titulares de tamaños mezclados («PRIME LOCATION *between* MIJAS…») | `ui/MixedTitle.astro` en Ubicación y en las amenidades: mayúsculas ligeras a `titulo` y las palabras de enlace a `texto` (sigue la escala de tres tamaños) |
+| Tarjeta de solicitud sobre la foto aérea | Agenda tu visita sobre la fachada de noche, con el formulario de vidrio oscuro |
+
+Lo que no se tomó: su puerta Villas/Residencias (Kalún es un solo edificio), el mapa ilustrado (no hay uno fiel), el recorrido de interiores y el blog (no hay material).
 
 ## Paleta
 
@@ -87,7 +100,9 @@ Cuando llegue el modelo 3D del arquitecto, la maqueta se rehace con su geometrí
 
 ## Movimiento
 
-- Portada: el arco crece de puerta a tarjeta (1.9 s, `expo.inOut`), la foto se asienta y entran logo y leyenda. Con el scroll, la tarjeta se recoge.
+- Pantalla de carga: la fachada se dibuja trazo por trazo con el porcentaje y el papel sube como telón (1.2 s, `expo.inOut`) mientras el dibujo baja un poco.
+- Portada: con el telón, la tarjeta sube, la foto se asienta desde un acercamiento (2.6 s, `expo.out`), KALÚN sale de su máscara y entran la bienvenida, el buscador y la navbar. Con el scroll, la tarjeta se recoge.
+- Concepto: la fachada en línea se dibuja con el scroll, del suelo a los árboles.
 - Presentación: las palabras suben desde su máscara, un renglón tras otro (`expo.out`).
 - Penthouse: arranca cerca de los dos últimos niveles y se aleja hasta mostrar el edificio.
 - Roof: la tarjeta queda fija y el scroll cruza del atardecer a la noche; el control salta a cada momento.
