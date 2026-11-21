@@ -14,7 +14,7 @@ Lo que se toma de Samara y cómo se volvió de Kalún:
 | Tarjetas redondeadas con leyenda de vidrio y «Learn more» | `.caption` (vidrio oscuro, la palabra en blanco y el resto atenuado) junto a la pastilla de visita |
 | Titulares a dos tonos | `components/ui/Title.astro`: la primera frase en tinta y la segunda en `--color-mute` |
 | Frases grandes con mucho aire | La presentación: el monograma pequeño, una frase grande en peso ligero que entra línea por línea y un párrafo corto a contratiempo. Sin fichas de imagen dentro del texto: con renders de 1364 px se veían pixeleadas (se quitaron el 20 nov) |
-| Tarjetas de foto a gran tamaño | Solo donde son pieza: la portada, el penthouse y el roof. Las amenidades van en una composición editorial (una foto grande y dos chicas a contratiempo, con su pie abajo) para cortar la racha de fotos |
+| Tarjetas de foto a gran tamaño | Solo donde son pieza: la portada, el penthouse y el roof. Las amenidades son un índice de hotel de lujo: la lista de las ocho a la izquierda y un marco fijo a la derecha que cambia de foto al pasar por Alberca, Seguridad o Estacionamiento (`src/scripts/amenities.ts`); en el teléfono, las tres fotos en un carrusel |
 | Configurador de modelos | El selector de modelos enciende sus niveles en la maqueta 3D del edificio |
 | Pie de columnas con encabezado gris | Igual, rematado con el logo de Kalún a todo lo ancho (la única palabra gigante del sitio) |
 
@@ -44,13 +44,15 @@ Cabinet Grotesk (la del cliente, variable 100–900), servida desde `public/font
 
 Fuera de la escala solo quedan el logo (es dibujo y se mide con su `font-size`) y las etiquetas chicas que la maqueta pega a cada nivel. No se agregan tamaños sueltos (`text-[…]`).
 
+**El espaciado, también en tres medidas** (`--spacing-*` en `global.css`): `seccion` (entre secciones; cada sección lo lleva solo arriba, y el contacto también abajo, para que todos los cortes midan igual), `bloque` (del título a su contenido) y `pieza` (entre piezas de un mismo bloque). Se usan como `pt-seccion`, `mb-bloque` o `gap-pieza`.
+
 ## Logo
 
 Los trazos del monograma y de la palabra salen tal cual del SVG del sitio actual (`components/ui/logo-paths.ts`). En el lockup, el monograma mide la mitad del alto de la palabra, separados por un filete, como en el original.
 
 ## Fotos
 
-Renders del proyecto (1364 × 768). Cada uno tiene un solo lugar: fachada dorada (portada), fachada en hora azul (penthouse), roof atardecer y noche (mismo encuadre: el cruce del roof), alberca, caseta y acceso (la composición de amenidades), estacionamiento (lo incluido).
+Renders del proyecto (1364 × 768). Cada uno tiene un solo lugar: fachada dorada (portada), fachada en hora azul (penthouse), roof atardecer y noche (mismo encuadre: el cruce del roof), alberca, caseta y acceso (el índice de amenidades), estacionamiento (lo incluido).
 
 Todas llevan `.graded` (la misma gradación: un poco menos de saturación, más contraste y un punto cálido) y su marco lleva `.grain` (un grano finísimo encima). Así los renders se leen como una sola serie de fotos y no como CG, y se disimula su resolución. Las dos clases viven en `src/styles/global.css`.
 

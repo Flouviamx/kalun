@@ -22,6 +22,12 @@ Todo el contenido sale del sitio actual de Kalún (kalunmerida.com, revisado el 
 
 La maqueta 3D de Departamentos (y su respaldo en HTML) enciende los niveles que publica el cliente para cada modelo: Loft 1 a 5, 1 recámara 1 a 4, 2 recámaras con balcón 2 a 5, 2 recámaras con terraza nivel 1 y el penthouse en los dos últimos niveles. El estacionamiento va en sótano y planta baja y el roof arriba. Es un esquema ilustrativo: no dice cuántas unidades hay por nivel ni dónde está cada una, porque ese dato no está publicado.
 
+## Para Google y para compartir
+
+- Las dos portadas llevan datos estructurados (`ApartmentComplex`, `src/lib/schema.ts`): nombre, dirección, teléfono, número de departamentos y amenidades, todo de `src/data/`.
+- La imagen para compartir (`public/og.jpg`, 1200 × 630) es la fachada dorada con su gradación, el logo y «Departamentos amueblados en renta · Campestre, Mérida».
+- `src/pages/404.astro`: la página que no existe, con la marca y el camino de vuelta en los dos idiomas.
+
 ## Agenda tu visita
 
 Tres preguntas (modelo, nombre y si visita esta semana, la próxima o por videollamada) arman el mensaje; se muestra como burbuja y se envía desde el WhatsApp de la persona. El sitio no guarda nada.

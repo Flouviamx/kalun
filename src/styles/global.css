@@ -25,7 +25,7 @@
   --color-line: #ddd4cc;
   --color-ink: #1d1d1a;
   --color-ink-2: #625b53;
-  --color-mute: #a1978d;
+  --color-mute: #8d8379;
 
   --font-sans: 'Cabinet Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -40,6 +40,12 @@
   --text-texto: 1rem;
   --text-texto--line-height: 1.55;
   --text-texto--letter-spacing: 0.002em;
+
+  /* El espaciado, también en tres medidas: entre secciones, del título a su contenido y entre piezas.
+     Dan clases como py-seccion, mb-bloque o gap-pieza. */
+  --spacing-seccion: clamp(5.5rem, 10vw, 9.5rem);
+  --spacing-bloque: clamp(2.25rem, 3.6vw, 3.5rem);
+  --spacing-pieza: clamp(1.25rem, 1.8vw, 1.75rem);
 
   --radius-card: 1.75rem;
   --radius-chip: 0.75rem;
@@ -147,6 +153,24 @@
   }
   .pill-quiet:hover {
     background: rgb(29 29 26 / 0.11);
+  }
+
+  /* La flecha de un botón se desliza hacia donde lleva al pasar el cursor. */
+  .arrow-x,
+  .arrow-y,
+  .arrow-up {
+    transition: transform 0.5s var(--ease-spring);
+  }
+  @media (hover: hover) {
+    :is(a, button):hover > .arrow-x {
+      transform: translateX(3px);
+    }
+    :is(a, button):hover > .arrow-y {
+      transform: translateY(3px);
+    }
+    :is(a, button):hover > .arrow-up {
+      transform: translate(2px, -2px);
+    }
   }
 
   /* La leyenda de una tarjeta (la idea de Samara): vidrio oscuro, la palabra en blanco y el resto atenuado. */

@@ -1,0 +1,31 @@
+---
+// La página que no existe, con la marca: el monograma, un título y el camino de vuelta, en los dos idiomas.
+import Icon from '../components/ui/Icon.astro';
+import Logo from '../components/ui/Logo.astro';
+import { monoPaths, monoViewBox } from '../components/ui/logo-paths';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout lang="es" title="Página no encontrada · Kalún Apartments" description="Esta página no existe." path="/404">
+  <main class="flex min-h-svh flex-col px-5 pt-[env(safe-area-inset-top)] pb-8 md:px-8">
+    <a href="/" class="flex h-[4.5rem] items-center text-ink" aria-label="Kalún Apartments">
+      <Logo class="text-[1.3rem]" ruleClass="opacity-35" />
+    </a>
+    <div class="my-auto max-w-[34rem]">
+      <svg viewBox={monoViewBox} class="h-auto w-12 text-green" fill="currentColor" aria-hidden="true">
+        {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
+      </svg>
+      <h1 class="mt-pieza text-titulo text-ink">
+        Esta página no existe.
+        <span class="block text-mute" lang="en">This page doesn’t exist.</span>
+      </h1>
+      <div class="mt-bloque flex flex-wrap gap-2">
+        <a href="/" class="pill pill-green">
+          Volver a Kalún
+          <Icon name="arrow-right" class="arrow-x size-4" />
+        </a>
+        <a href="/en/" class="pill pill-quiet" lang="en">Back to Kalún</a>
+      </div>
+    </div>
+  </main>
+</Layout>

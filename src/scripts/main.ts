@@ -1,4 +1,5 @@
 // Arranque de la portada: cada pieza tiene su init en su archivo.
+import { initAmenities } from './amenities';
 import { initBuilding } from './building';
 import { initContact } from './contact';
 import { initDock } from './dock';
@@ -17,6 +18,7 @@ export function initSite() {
   initModels();
   initBuilding();
   initRoof();
+  initAmenities();
   initContact();
   initDock();
 }

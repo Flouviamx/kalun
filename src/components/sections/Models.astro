@@ -40,8 +40,8 @@ const isOn = (f: (typeof floors)[number]) =>
   first.levels === 'ph' ? f.kind === 'ph' : f.kind === 'level' && (first.levels as readonly number[]).includes(f.level ?? 0);
 ---
 
-<section id="departamentos" class="mx-auto max-w-[1600px] px-2.5 py-[12vh] md:px-4">
-  <div class="mb-10 grid gap-6 px-2.5 md:mb-14 md:px-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+<section id="departamentos" class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4">
+  <div class="mb-bloque grid gap-6 px-2.5 md:px-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
     <Title a={t.a} b={t.b} />
     <p class="max-w-[46ch] text-subtitulo text-ink-2 lg:justify-self-end" data-reveal>{t.lead}</p>
   </div>
@@ -71,7 +71,7 @@ const isOn = (f: (typeof floors)[number]) =>
   <div class="grid gap-2.5 md:gap-4 lg:grid-cols-[1.32fr_1fr]">
     <!-- «Elige tu piso»: la maqueta 3D (src/scripts/building/) sobre el esquema en HTML, que queda de respaldo -->
     <div
-      class="stage relative h-[66svh] min-h-[460px] overflow-hidden rounded-[1.5rem] bg-[#ebe5de] md:rounded-card lg:h-[min(82svh,840px)]"
+      class="stage relative h-[66svh] min-h-[460px] overflow-hidden rounded-[1.5rem] bg-[#ebe5de] md:rounded-card lg:h-[min(74svh,760px)]"
       data-stage
       data-levels={JSON.stringify(levelInfo)}
       data-ready="false"

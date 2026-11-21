@@ -16,12 +16,12 @@ const t = home[lang].statement;
 const words = t.title.split(/\s+/);
 ---
 
-<section class="mx-auto max-w-[1400px] px-5 pt-[18vh] pb-[12vh] md:px-10 md:pt-[24vh]" aria-label={lang === 'es' ? 'Concepto' : 'Concept'}>
+<section class="mx-auto max-w-[1400px] px-5 pt-seccion md:px-10" aria-label={lang === 'es' ? 'Concepto' : 'Concept'}>
   <svg viewBox={monoViewBox} class="h-auto w-12 text-green md:w-14" fill="currentColor" aria-hidden="true" data-reveal>
     {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
   </svg>
 
-  <h2 class="statement mt-10 max-w-[24ch] text-titulo text-ink md:mt-14" data-lines>
+  <h2 class="statement mt-pieza max-w-[24ch] text-titulo text-ink" data-lines>
     {
       words.map((w) => (
         <>
@@ -33,17 +33,17 @@ const words = t.title.split(/\s+/);
     }
   </h2>
 
-  <div class="mt-14 grid gap-10 md:mt-20 md:grid-cols-12">
+  <div class="mt-bloque grid gap-pieza md:grid-cols-12">
     <p class="text-subtitulo text-ink-2 md:col-span-5 md:col-start-7 lg:col-span-4 lg:col-start-8" data-reveal>{t.aside}</p>
   </div>
 
-  <div class="mt-20 flex flex-col gap-5 border-t border-line pt-7 md:mt-28 md:flex-row md:items-center md:justify-between" data-reveal>
+  <div class="mt-bloque flex flex-col gap-5 border-t border-line pt-pieza md:flex-row md:items-center md:justify-between" data-reveal>
     <p class="max-w-[60ch] text-subtitulo text-ink-2">
       <b class="font-medium text-ink">{t.offerStrong}</b>{' '}{t.offer}
     </p>
     <a href="#preguntas" class="pill pill-quiet pill-sm self-start md:self-auto" data-open-faq="oferta">
       {t.offerLink}
-      <Icon name="arrow-down" class="size-4" />
+      <Icon name="arrow-down" class="arrow-y size-4" />
     </a>
   </div>
 

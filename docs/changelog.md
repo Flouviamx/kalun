@@ -1,5 +1,12 @@
 # Historial
 
+## 21 nov 2026 · Índice de amenidades y acabados
+
+- Las amenidades pasan a un índice de hotel de lujo: la lista a la izquierda y un marco fijo que cambia de foto al pasar por Alberca, Seguridad o Estacionamiento; en el teléfono, un carrusel. Reemplaza la composición de tres fotos y la lista aparte.
+- Espaciado en tres medidas (sección, bloque y pieza); todos los cortes entre secciones miden igual. La página bajó de 17 a 13 pantallas.
+- El botón fijo del teléfono se esconde al bajar y vuelve al subir.
+- Acabados: las fotos entran con un fundido, las flechas de los botones se deslizan, el gris de los títulos pasa contraste, página 404 con la marca, datos estructurados para Google e imagen nueva para compartir.
+
 ## 21 nov 2026 · Ritmo, fotos y noche
 
 - Las tres tarjetas apiladas de las amenidades se cambiaron por una composición editorial (una foto grande y dos chicas a contratiempo, con su pie abajo): ya no hay cinco pantallas seguidas de fotos. El tramo fijo del roof es más corto.

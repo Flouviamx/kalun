@@ -18,7 +18,7 @@ const head = 'text-subtitulo text-mute';
 const item = 'text-subtitulo text-ink transition-colors hover:text-green';
 ---
 
-<footer class="mx-auto max-w-[1600px] px-5 pt-[8vh] pb-6 md:px-8">
+<footer class="mx-auto max-w-[1600px] px-5 pt-0 pb-6 md:px-8">
   <div class="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
     {
       t.cols.map((col) => (
@@ -49,7 +49,7 @@ const item = 'text-subtitulo text-ink transition-colors hover:text-green';
     </div>
   </div>
 
-  <a href={pathFor(lang)} class="mt-[12vh] flex items-end gap-[2.2vw] text-ink" aria-label="Kalún Apartments" data-wordmark>
+  <a href={pathFor(lang)} class="mt-seccion flex items-end gap-[2.2vw] text-ink" aria-label="Kalún Apartments" data-wordmark>
     <svg viewBox={monoViewBox} class="h-auto w-[19%] shrink-0" fill="currentColor" aria-hidden="true">
       {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
     </svg>
@@ -59,7 +59,7 @@ const item = 'text-subtitulo text-ink transition-colors hover:text-green';
     </svg>
   </a>
 
-  <div class="mt-10 flex flex-col gap-4 border-t border-line pt-5 text-texto text-ink-2 md:flex-row md:items-center md:justify-between">
+  <div class="mt-bloque flex flex-col gap-4 border-t border-line pt-5 text-texto text-ink-2 md:flex-row md:items-center md:justify-between">
     <div class="flex flex-col gap-1">
       <p>{t.legal}</p>
       <p>{t.rights}</p>

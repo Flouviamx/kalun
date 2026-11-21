@@ -17,7 +17,7 @@ const { lang } = Astro.props;
 const t = home[lang].penthouse;
 ---
 
-<section id="penthouse" class="px-2.5 md:px-4" aria-labelledby="ph-title">
+<section id="penthouse" class="px-2.5 pt-seccion md:px-4" aria-labelledby="ph-title">
   <div class="relative isolate flex min-h-[94svh] flex-col overflow-hidden rounded-[1.5rem] bg-[#0d1424] text-white md:rounded-card" data-ph data-nav-dark>
     <div class="grain relative h-[62svh] overflow-hidden md:absolute md:inset-0 md:h-auto">
       <Image
@@ -45,7 +45,7 @@ const t = home[lang].penthouse;
           <p class="text-subtitulo">{t.price}</p>
           <a href={waUrl(site.whatsapp, interestMessage(lang, 'ph'))} target="_blank" rel="noopener" class="pill pill-light">
             {t.cta}
-            <Icon name="arrow-up-right" class="size-4" />
+            <Icon name="arrow-up-right" class="arrow-up size-4" />
           </a>
         </div>
       </div>

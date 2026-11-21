@@ -14,6 +14,20 @@ export function initMotion() {
   window.__kalunMotion = true;
   if (reducedMotion()) return;
 
+  // Las fotos entran con un fundido al terminar de cargar, sobre el color de su marco, en vez de aparecer de
+  // golpe. Las que están escondidas a propósito (la noche del roof, las del índice) se dejan como están.
+  document.querySelectorAll<HTMLImageElement>('main img').forEach((img) => {
+    if (img.complete && img.naturalWidth) return;
+    img.addEventListener(
+      'load',
+      () => {
+        if (getComputedStyle(img).opacity !== '1') return;
+        img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      },
+      { once: true },
+    );
+  });
+
   // Entradas: fade y subida leve, de a varias a la vez.
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 90%',

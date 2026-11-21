@@ -15,9 +15,9 @@ const { lang } = Astro.props;
 const t = home[lang].location;
 ---
 
-<section id="ubicacion" class="mx-auto max-w-[1600px] px-2.5 py-[14vh] md:px-4">
+<section id="ubicacion" class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4">
   <div class="grid gap-2.5 md:gap-4 lg:grid-cols-[1fr_1.08fr]">
-    <div class="flex flex-col justify-between gap-12 px-2.5 py-2 md:px-4 lg:pr-12">
+    <div class="flex flex-col justify-between gap-bloque px-2.5 py-2 md:px-4 lg:pr-12">
       <div>
         <Title a={t.a} b={t.b} />
         <p class="mt-6 max-w-[44ch] text-subtitulo text-ink-2" data-reveal>{t.lead}</p>
@@ -29,7 +29,7 @@ const t = home[lang].location;
         </address>
         <a href={site.mapsUrl} target="_blank" rel="noopener" class="pill pill-ink">
           {t.directions}
-          <Icon name="arrow-up-right" class="size-4" />
+          <Icon name="arrow-up-right" class="arrow-up size-4" />
         </a>
       </div>
     </div>

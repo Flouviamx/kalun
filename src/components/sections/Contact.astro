@@ -19,7 +19,7 @@ const choices = [...models.map((m) => ({ id: m.id, label: m.name[lang] })), { id
 const option = 'flex min-h-12 w-full items-center justify-between gap-4 rounded-[0.9rem] bg-white/[0.07] px-4 py-3 text-left text-texto text-white transition-colors duration-300 hover:bg-white/[0.13] aria-pressed:bg-white aria-pressed:text-ink';
 ---
 
-<section id="contacto" class="px-2.5 pb-[10vh] md:px-4">
+<section id="contacto" class="px-2.5 pt-seccion pb-seccion md:px-4">
   <div class="mx-auto grid max-w-[1600px] gap-10 rounded-[1.5rem] bg-green-night p-6 text-white md:rounded-card md:p-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:p-16" data-nav-dark>
     <div class="flex flex-col justify-between gap-10">
       <div>
@@ -50,7 +50,7 @@ const option = 'flex min-h-12 w-full items-center justify-between gap-4 rounded-
             choices.map((c) => (
               <button type="button" class={option} aria-pressed="false" data-choice-model={c.id}>
                 {c.label}
-                <Icon name="arrow-right" class="size-4 opacity-50" />
+                <Icon name="arrow-right" class="arrow-x size-4 opacity-50" />
               </button>
             ))
           }
@@ -71,7 +71,7 @@ const option = 'flex min-h-12 w-full items-center justify-between gap-4 rounded-
         />
         <div class="mt-8 flex gap-2">
           <button type="button" class="pill pill-sm bg-white/10 text-white hover:bg-white/20" data-back>{t.back}</button>
-          <button type="button" class="pill pill-light pill-sm" data-next>{t.next}<Icon name="arrow-right" class="size-4" /></button>
+          <button type="button" class="pill pill-light pill-sm" data-next>{t.next}<Icon name="arrow-right" class="arrow-x size-4" /></button>
         </div>
       </fieldset>
 
@@ -82,7 +82,7 @@ const option = 'flex min-h-12 w-full items-center justify-between gap-4 rounded-
             t.when.map((w) => (
               <button type="button" class={option} aria-pressed="false" data-choice-when={w.id}>
                 {w.label}
-                <Icon name="arrow-right" class="size-4 opacity-50" />
+                <Icon name="arrow-right" class="arrow-x size-4 opacity-50" />
               </button>
             ))
           }

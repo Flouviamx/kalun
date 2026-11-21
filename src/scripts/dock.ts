@@ -1,4 +1,5 @@
-// La pastilla fija del teléfono: aparece pasando la portada y se esconde en el contacto y el pie.
+// La pastilla fija del teléfono, como las barras de Safari: aparece pasando la portada, se esconde mientras
+// se baja (para no tapar lo que se lee) y vuelve en cuanto se sube. En el contacto y el pie no aparece.
 export function initDock() {
   const dock = document.querySelector<HTMLElement>('[data-dock]');
   const hero = document.querySelector('[data-hero]');
@@ -8,9 +9,26 @@ export function initDock() {
 
   let pastHero = false;
   let inEnd = false;
+  let goingDown = false;
   const update = () => {
-    dock.dataset.show = String(pastHero && !inEnd);
+    dock.dataset.show = String(pastHero && !inEnd && !goingDown);
   };
+
+  // La dirección del scroll, con un umbral para que un temblor del dedo no la haga parpadear.
+  let lastY = window.scrollY;
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      if (Math.abs(dy) < 8) return;
+      goingDown = dy > 0;
+      lastY = y;
+      update();
+    },
+    { passive: true },
+  );
+
   new IntersectionObserver(([en]) => {
     pastHero = !en.isIntersecting && en.boundingClientRect.top < 0;
     update();

@@ -13,9 +13,9 @@ const { lang } = Astro.props;
 const t = home[lang].steps;
 ---
 
-<section id="como-rentar" class="mx-auto max-w-[1600px] px-5 py-[12vh] md:px-8">
+<section id="como-rentar" class="mx-auto max-w-[1600px] px-5 pt-seccion md:px-8">
   <Title a={t.a} b={t.b} />
-  <ol class="relative mt-14 grid gap-10 md:mt-20 md:grid-cols-4 md:gap-8" data-steps>
+  <ol class="relative mt-bloque grid gap-pieza md:grid-cols-4 md:gap-8" data-steps>
     <span aria-hidden="true" class="absolute top-1.5 bottom-1.5 left-[5px] w-px bg-line md:top-[5px] md:right-0 md:bottom-auto md:left-0 md:h-px md:w-auto"></span>
     <span aria-hidden="true" class="absolute top-1.5 bottom-1.5 left-[5px] w-px origin-top bg-green md:top-[5px] md:right-0 md:bottom-auto md:left-0 md:h-px md:w-auto md:origin-left" data-steps-fill></span>
     {

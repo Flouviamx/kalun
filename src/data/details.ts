@@ -48,16 +48,18 @@ export const included: Included[] = [
 export interface Amenity {
   name: Localized;
   detail: Localized;
+  /** La foto que muestra el índice de amenidades al pasar por esta fila (Roof.astro). */
+  photo?: 'alberca' | 'caseta' | 'acceso';
 }
 
 export const amenities: Amenity[] = [
-  { name: { es: 'Alberca', en: 'Pool' }, detail: { es: 'En el roof, para el calor de Mérida', en: 'On the rooftop, for the Mérida heat' } },
+  { name: { es: 'Alberca', en: 'Pool' }, detail: { es: 'En el roof, para el calor de Mérida', en: 'On the rooftop, for the Mérida heat' }, photo: 'alberca' },
   { name: { es: 'Terraza con barra', en: 'Terrace and bar' }, detail: { es: 'Barra de mármol y deck de madera', en: 'Marble bar and wooden deck' } },
   { name: { es: 'Gimnasio', en: 'Gym' }, detail: { es: 'Sin membresía ni salir del edificio', en: 'No membership, no leaving the building' } },
   { name: { es: 'Coworking', en: 'Coworking' }, detail: { es: 'Para trabajar o tomar una llamada', en: 'To work or take a call' } },
   { name: { es: 'Elevador', en: 'Elevator' }, detail: { es: 'Del estacionamiento al roof', en: 'From the parking to the rooftop' } },
-  { name: { es: 'Seguridad 24 h', en: '24 h security' }, detail: { es: 'Caseta, pluma y control de visitas', en: 'Gatehouse, barrier and visitor control' } },
-  { name: { es: 'Estacionamiento', en: 'Parking' }, detail: { es: '1 o 2 cajones techados', en: '1 or 2 covered spaces' } },
+  { name: { es: 'Seguridad 24 h', en: '24 h security' }, detail: { es: 'Caseta, pluma y control de visitas', en: 'Gatehouse, barrier and visitor control' }, photo: 'caseta' },
+  { name: { es: 'Estacionamiento', en: 'Parking' }, detail: { es: '1 o 2 cajones techados', en: '1 or 2 covered spaces' }, photo: 'acceso' },
   { name: { es: 'Ducto de basura', en: 'Trash chute' }, detail: { es: 'Separado de las áreas comunes', en: 'Kept apart from common areas' } },
 ];
 

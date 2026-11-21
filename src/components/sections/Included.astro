@@ -16,8 +16,8 @@ const { lang } = Astro.props;
 const t = home[lang].included;
 ---
 
-<section id="incluido" class="mx-auto max-w-[1600px] px-2.5 py-[14vh] md:px-4">
-  <div class="mb-10 grid gap-6 px-2.5 md:mb-14 md:px-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+<section id="incluido" class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4">
+  <div class="mb-bloque grid gap-6 px-2.5 md:px-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
     <Title a={t.a} b={t.b} />
     <p class="max-w-[42ch] text-subtitulo text-ink-2 lg:justify-self-end" data-reveal>{t.lead}</p>
   </div>
