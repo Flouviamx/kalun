@@ -23,16 +23,16 @@ const t = home[lang].included;
   </div>
 
   <div class="grid gap-2.5 md:gap-4 lg:grid-cols-[1fr_1.08fr]">
-    <figure class="relative min-h-[420px] overflow-hidden rounded-[1.5rem] bg-paper-2 md:rounded-card" data-reveal>
+    <figure class="grain relative min-h-[420px] overflow-hidden rounded-[1.5rem] bg-paper-2 md:rounded-card" data-reveal>
       <Image
         src={estacionamiento}
         alt={lang === 'es' ? 'Estacionamiento techado con luz natural entre la celosía' : 'Covered parking with daylight through the lattice'}
         widths={[640, 1024, 1364]}
         sizes="(min-width: 1024px) 48vw, 100vw"
-        class="absolute inset-0 size-full object-cover"
+        class="graded absolute inset-0 size-full object-cover"
         data-parallax
       />
-      <figcaption class="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6">
+      <figcaption class="absolute bottom-4 left-4 right-4 z-10 md:bottom-6 md:left-6">
         <span class="caption"><b>{t.captionStrong}</b> {t.caption}</span>
       </figcaption>
     </figure>

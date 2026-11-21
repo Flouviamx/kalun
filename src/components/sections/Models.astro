@@ -75,13 +75,22 @@ const isOn = (f: (typeof floors)[number]) =>
       data-stage
       data-levels={JSON.stringify(levelInfo)}
       data-ready="false"
+      data-time="day"
       data-reveal
     >
       <canvas class="stage-canvas absolute inset-0 size-full touch-pan-y opacity-0 transition-opacity duration-1000" data-stage-canvas aria-hidden="true"></canvas>
       <div class="pointer-events-none absolute inset-0" data-stage-labels aria-hidden="true"></div>
-      <div class="absolute inset-x-5 top-5 flex items-baseline justify-between gap-4 md:inset-x-8 md:top-7">
-        <p class="text-texto text-ink">{t.schemeTitle}</p>
-        <p class="text-texto text-ink-2">{t.schemeNote}</p>
+      <div class="pointer-events-none absolute inset-x-5 top-5 flex items-start justify-between gap-4 md:inset-x-8 md:top-7">
+        <p class="pt-2 text-texto text-ink transition-colors duration-700 md:pt-0 [[data-time=night]_&]:text-white">
+          <span class="hidden md:block">{t.schemeTitle}</span>
+          <span class="block text-ink-2 transition-colors duration-700 [[data-time=night]_&]:text-white/55">{t.schemeNote}</span>
+        </p>
+        <!-- Día y noche: solo aparece con la maqueta lista (src/scripts/building/index.ts) -->
+        <div role="group" aria-label={t.stage.timeLabel} class="stage-time pointer-events-auto relative hidden shrink-0 rounded-full bg-ink/[0.06] p-1 backdrop-blur-md transition-colors duration-700 [[data-time=night]_&]:bg-white/15" data-stage-time>
+          <span aria-hidden="true" class="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_14px_-6px_rgb(0_0_0/0.18)] transition-transform duration-500 ease-[var(--ease-spring)] [[data-time=night]_&]:translate-x-full"></span>
+          <button type="button" class="relative h-9 min-w-[4.25rem] rounded-full px-3 text-texto md:min-w-[5.5rem] md:px-4 text-ink-2 transition-colors duration-500 aria-pressed:text-ink [[data-time=night]_&]:text-white/75 [[data-time=night]_&]:aria-pressed:text-ink" aria-pressed="true" data-time-set="day">{t.stage.day}</button>
+          <button type="button" class="relative h-9 min-w-[4.25rem] rounded-full px-3 text-texto md:min-w-[5.5rem] md:px-4 text-ink-2 transition-colors duration-500 aria-pressed:text-ink [[data-time=night]_&]:text-white/75 [[data-time=night]_&]:aria-pressed:text-ink" aria-pressed="false" data-time-set="night">{t.stage.night}</button>
+        </div>
       </div>
       <p class="pointer-events-none absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-auto md:max-w-[30rem]">
         <span class="caption-light" data-stage-caption aria-live="polite">{t.stage.hint}</span>
@@ -175,6 +184,9 @@ const isOn = (f: (typeof floors)[number]) =>
   /* Con la maqueta lista, el esquema en HTML se retira y entra el lienzo. */
   .stage[data-ready='true'] .stage-canvas {
     opacity: 1;
+  }
+  .stage[data-ready='true'] .stage-time {
+    display: inline-flex;
   }
   .stage[data-ready='true'] .stage-fallback {
     opacity: 0;

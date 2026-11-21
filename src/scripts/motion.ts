@@ -1,5 +1,5 @@
-// El movimiento de la página: entradas, la frase que se enciende, el zoom del penthouse, las tarjetas
-// apiladas, la línea de pasos, la cifra que cuenta y el logo del pie. Todo atado al scroll y suave.
+// El movimiento de la página: entradas, la frase que sube por renglones, el zoom del penthouse, el
+// paralaje de las fotos, la línea de pasos, la cifra que cuenta y el logo del pie. Todo atado al scroll.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { reducedMotion } from './smooth';
@@ -62,31 +62,6 @@ export function initMotion() {
         scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
       },
     );
-  });
-
-  // Tarjetas apiladas (el «doorway»): la de abajo sube y la de arriba se recoge y se oscurece.
-  const doors = [...document.querySelectorAll<HTMLElement>('[data-door]')];
-  doors.forEach((card, i) => {
-    const next = doors[i + 1];
-    const media = card.querySelector<HTMLElement>('[data-door-media]');
-    if (media) {
-      gsap.fromTo(
-        media,
-        { scale: 1.14 },
-        { scale: 1, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 20%', scrub: true } },
-      );
-    }
-    if (!next) return;
-    const shade = card.querySelector<HTMLElement>('[data-door-shade]');
-    gsap.to(card, {
-      scale: 0.93,
-      transformOrigin: '50% 0%',
-      ease: 'none',
-      scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 15%', scrub: true },
-    });
-    if (shade) {
-      gsap.to(shade, { opacity: 0.5, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 15%', scrub: true } });
-    }
   });
 
   // Cómo rentar: la línea se llena y cada punto se enciende al pasar.

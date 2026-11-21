@@ -1,5 +1,11 @@
 # Historial
 
+## 21 nov 2026 · Ritmo, fotos y noche
+
+- Las tres tarjetas apiladas de las amenidades se cambiaron por una composición editorial (una foto grande y dos chicas a contratiempo, con su pie abajo): ya no hay cinco pantallas seguidas de fotos. El tramo fijo del roof es más corto.
+- Todas las fotos llevan la misma gradación y un grano finísimo: los renders se leen como una serie de fotos.
+- La maqueta tiene modo noche (botón Día/Noche): fondo azul profundo, luz tenue en los departamentos y los niveles del modelo elegido en dorado.
+
 ## 20 nov 2026 · Presentación más premium
 
 - La frase con fichas de imagen se cambió por una presentación editorial: el monograma, una frase corta y grande en peso ligero que entra línea por línea y un párrafo a contratiempo. Sin la fila de cifras, que repetía la frase.

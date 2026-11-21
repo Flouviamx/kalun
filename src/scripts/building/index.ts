@@ -19,11 +19,23 @@ export function initBuilding() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = document.querySelector<HTMLElement>('[data-panel]:not([hidden])')?.dataset.levels ?? '';
 
-  let stage: { setLit: (levels: string) => void } | null = null;
+  let stage: { setLit: (levels: string) => void; setTime: (mode: 'day' | 'night') => void } | null = null;
   document.addEventListener('kalun:model', (e) => {
     current = (e as CustomEvent<{ levels: string }>).detail.levels;
     stage?.setLit(current);
   });
+
+  // Día y noche: el control de la esquina cambia la luz de la maqueta y el tono de los textos encima.
+  const timeButtons = [...host.querySelectorAll<HTMLButtonElement>('[data-time-set]')];
+  for (const b of timeButtons) {
+    b.addEventListener('click', () => {
+      const mode = b.dataset.timeSet === 'night' ? 'night' : 'day';
+      if (host.dataset.time === mode) return;
+      host.dataset.time = mode;
+      for (const x of timeButtons) x.setAttribute('aria-pressed', String(x === b));
+      stage?.setTime(mode);
+    });
+  }
 
   const start = async () => {
     try {

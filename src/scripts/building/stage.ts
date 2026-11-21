@@ -30,23 +30,55 @@ const LIT = 2.2;
 const HOVER = 0.7;
 const BG = '#e9e4dd';
 
-/** Fondo de estudio: un degradado vertical, más claro arriba, como el ciclorama de una foto de maqueta. */
-function studioBackdrop() {
+/** De día y de noche: cada valor de la escena tiene su par, y `n` (0 = día, 1 = noche) los mezcla. */
+const DAY = {
+  sky: ['#f3f0ec', '#e9e4dd', '#ddd6cd'],
+  fog: '#e9e4dd',
+  hemiSky: '#e9eef3',
+  hemiGround: '#b0a493',
+  hemi: 0.7,
+  sun: 3.3,
+  sunColor: '#fff0dc',
+  env: 0.38,
+  bloom: 0.28,
+  threshold: 1.45,
+};
+const NIGHT = {
+  sky: ['#25314d', '#141c30', '#0b101c'],
+  fog: '#121a2c',
+  hemiSky: '#7487b0',
+  hemiGround: '#1a1f2b',
+  hemi: 0.24,
+  sun: 0.4,
+  sunColor: '#a9b9ff',
+  env: 0.08,
+  bloom: 0.36,
+  threshold: 1.3,
+};
+/** Lo que brilla de noche aunque no esté elegido: alguna luz tenue en los departamentos, la recepción y el roof. */
+const NIGHT_REST: Partial<Record<LevelKey, number>> = { pb: 0.7, roof: 0.8 };
+const NIGHT_REST_DEFAULT = 0.14;
+
+const mixHex = (a: string, b: string, n: number) => new THREE.Color(a).lerp(new THREE.Color(b), n);
+
+/** Fondo de estudio: un degradado vertical (el ciclorama de una foto de maqueta) que se repinta al anochecer. */
+function backdrop() {
   const c = document.createElement('canvas');
   c.width = 4;
   c.height = 256;
   const ctx = c.getContext('2d');
-  if (ctx) {
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const paint = (n: number) => {
+    if (!ctx) return;
     const g = ctx.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, '#f3f0ec');
-    g.addColorStop(0.62, '#e9e4dd');
-    g.addColorStop(1, '#ddd6cd');
+    [0, 0.62, 1].forEach((stop, i) => g.addColorStop(stop, `#${mixHex(DAY.sky[i], NIGHT.sky[i], n).getHexString()}`));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 4, 256);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+    texture.needsUpdate = true;
+  };
+  paint(0);
+  return { texture, paint };
 }
 
 export function createStage(opts: StageOptions) {
@@ -61,16 +93,20 @@ export function createStage(opts: StageOptions) {
   renderer.toneMappingExposure = 1.0;
 
   const scene = new THREE.Scene();
-  scene.background = studioBackdrop();
-  scene.fog = new THREE.Fog(BG, 130, 230);
+  const sky = backdrop();
+  scene.background = sky.texture;
+  const fog = new THREE.Fog(BG, 130, 230);
+  scene.fog = fog;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.38;
+  scene.environmentIntensity = DAY.env;
 
   // Luz de foto de arquitectura: el sol de tarde entra por el frente derecho, así el frente queda al sol,
   // el costado largo en sombra (con un relleno frío) y la sombra cae sobre la tornamesa a la vista.
-  scene.add(new THREE.HemisphereLight('#e9eef3', '#b0a493', 0.7));
-  const sun = new THREE.DirectionalLight('#fff0dc', 3.3);
+  // De noche, el mismo sol se vuelve una luna fría y tenue.
+  const hemi = new THREE.HemisphereLight(DAY.hemiSky, DAY.hemiGround, DAY.hemi);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(DAY.sunColor, DAY.sun);
   sun.position.set(34, 36, 32);
   sun.castShadow = true;
   sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
@@ -107,7 +143,7 @@ export function createStage(opts: StageOptions) {
     composer.addPass(gtao);
   }
   // Umbral alto: solo florecen las ventanas encendidas, no la piedra al sol.
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.32, 1.45);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), DAY.bloom, 0.32, DAY.threshold);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -143,6 +179,46 @@ export function createStage(opts: StageOptions) {
   const setLit = (levels: string) => {
     lit = new Set(levels.split(',').filter(Boolean) as LevelKey[]);
     dirty = true;
+  };
+
+  // Día y noche: `night` va de 0 a 1 y mezcla cielo, niebla, luces, reflejos y resplandor.
+  let night = 0;
+  const applyTime = () => {
+    const n = night;
+    sky.paint(n);
+    fog.color.copy(mixHex(DAY.fog, NIGHT.fog, n));
+    hemi.color.copy(mixHex(DAY.hemiSky, NIGHT.hemiSky, n));
+    hemi.groundColor.copy(mixHex(DAY.hemiGround, NIGHT.hemiGround, n));
+    hemi.intensity = THREE.MathUtils.lerp(DAY.hemi, NIGHT.hemi, n);
+    sun.color.copy(mixHex(DAY.sunColor, NIGHT.sunColor, n));
+    sun.intensity = THREE.MathUtils.lerp(DAY.sun, NIGHT.sun, n);
+    scene.environmentIntensity = THREE.MathUtils.lerp(DAY.env, NIGHT.env, n);
+    bloom.strength = THREE.MathUtils.lerp(DAY.bloom, NIGHT.bloom, n);
+    bloom.threshold = THREE.MathUtils.lerp(DAY.threshold, NIGHT.threshold, n);
+    for (const p of building.pools) p.emissiveIntensity = 0.2 + n * 1.1;
+    dirty = true;
+  };
+  const time = { n: 0 };
+  const setTime = (mode: 'day' | 'night') => {
+    const to = mode === 'night' ? 1 : 0;
+    gsap.killTweensOf(time);
+    if (reduced) {
+      time.n = to;
+      night = to;
+      applyTime();
+      run();
+      return;
+    }
+    gsap.to(time, {
+      n: to,
+      duration: 1.6,
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        night = time.n;
+        applyTime();
+        run();
+      },
+    });
   };
 
   // Etiquetas HTML de los niveles, pegadas a la esquina del frente.
@@ -282,7 +358,8 @@ export function createStage(opts: StageOptions) {
     if (Math.abs(rot - prev) > 1e-5 || !reduced) dirty = true;
 
     for (const l of building.levels) {
-      const want = l.rest + (lit.has(l.key) ? LIT : 0) + (hover === l.key ? HOVER : 0);
+      const rest = l.rest + night * (NIGHT_REST[l.key] ?? NIGHT_REST_DEFAULT);
+      const want = rest + (lit.has(l.key) ? LIT + night * 0.15 : 0) + (hover === l.key ? HOVER : 0);
       const cur = l.glow.emissiveIntensity;
       const next = reduced ? want : cur + (want - cur) * Math.min(1, dt * 7);
       if (Math.abs(next - cur) > 0.002) {
@@ -326,6 +403,7 @@ export function createStage(opts: StageOptions) {
 
   return {
     setLit,
+    setTime,
     render: () => {
       dirty = true;
       run();

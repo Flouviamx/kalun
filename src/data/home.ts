@@ -28,7 +28,7 @@ export interface HomeCopy {
     schemeNote: string;
     levelsLabel: { roof: string; ph: string; level: (n: number) => string; ground: string; basement: string };
     /** La maqueta 3D: la indicación y lo que dicen la planta baja, el penthouse y el roof al tocarlos. */
-    stage: { hint: string; pb: string; ph: string; roof: string };
+    stage: { hint: string; pb: string; ph: string; roof: string; day: string; night: string; timeLabel: string };
   };
   penthouse: { kicker: string; text: string; price: string; cta: string; facts: string[] };
   included: { a: string; b: string; lead: string; totalLabel: string; total: string; caption: string; captionStrong: string };
@@ -134,6 +134,9 @@ export const home: Record<Lang, HomeCopy> = {
         pb: '<b>Planta baja.</b> Acceso controlado y estacionamiento techado; el sótano también es estacionamiento.',
         ph: '<b>Penthouse.</b> Dos niveles en lo más alto, con alberca privada y terraza.',
         roof: '<b>Roof.</b> La alberca y la terraza con barra de todo el edificio.',
+        day: 'Día',
+        night: 'Noche',
+        timeLabel: 'Ver la maqueta de día o de noche',
       },
     },
     penthouse: {
@@ -285,6 +288,9 @@ export const home: Record<Lang, HomeCopy> = {
         pb: '<b>Ground floor.</b> Controlled access and covered parking; the basement is parking too.',
         ph: '<b>Penthouse.</b> Two floors at the very top, with a private pool and terrace.',
         roof: '<b>Rooftop.</b> The building’s pool and terrace bar.',
+        day: 'Day',
+        night: 'Night',
+        timeLabel: 'See the model by day or by night',
       },
     },
     penthouse: {

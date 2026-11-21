@@ -263,6 +263,8 @@ export interface Building {
   turntable: THREE.Group;
   levels: Level[];
   trees: THREE.Object3D[];
+  /** Las albercas (la privada del penthouse y la del roof): se encienden de noche. */
+  pools: THREE.MeshStandardMaterial[];
   height: number;
 }
 
@@ -368,5 +370,5 @@ export function buildKalun(): Building {
   tree(1.5, -17.5, 2.2, 7);
   tree(15.5, 13.5, 2, 8);
 
-  return { root, turntable, levels, trees, height: y };
+  return { root, turntable, levels, trees, pools: [phPool, roofPool], height: y };
 }
