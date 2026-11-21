@@ -2,7 +2,7 @@
 
 ## Concepto
 
-Kalún se presenta como un producto bien hecho y no como un anuncio de renta: calma, mucho aire, fotos grandes en tarjetas y un recorrido que se siente como una app. Mezcla dos referencias: la gramática de app de Samara (navbar segmentada, tarjetas redondeadas, pastillas) y la estructura y el oficio de Horizonte (pantalla de carga con dibujo, palabra gigante, galería con contador, titulares de tamaños mezclados, anillos). La pieza de marca es **la fachada en línea** (`components/ui/sketch.ts`): se dibuja mientras carga la página y otra vez al bajar por el concepto.
+Kalún se presenta como un producto bien hecho y no como un anuncio de renta: calma, mucho aire, fotos grandes en tarjetas y un recorrido que se siente como una app. Mezcla dos referencias: la gramática de app de Samara (navbar segmentada, tarjetas redondeadas, pastillas) y la estructura y el oficio de Horizonte (pantalla de carga con dibujo, palabra gigante, galería con contador, titulares de tamaños mezclados, anillos). La pieza de marca es **la fachada en línea** (`components/ui/sketch.ts`): un croquis de arquitecto trazado sobre el render frontal, con tres grosores de línea, trazos que se pasan de las esquinas como a mano, sombras con achurado bajo las losas, reflejos en los vidrios, duelas, juntas de piedra, palmeras con foliolos, árboles con volumen, cipreses y una persona a escala. Es determinista (semilla fija) y sus bordes se desvanecen: nada termina en un corte. Se dibuja mientras carga la página y otra vez al bajar por el concepto (ahí, el encuadre de la torre con un árbol entero a cada lado).
 
 ## Referencia: samara.com (idea, nunca copia)
 

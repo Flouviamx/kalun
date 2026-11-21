@@ -20,7 +20,8 @@ export function initPreloader() {
 
   const inner = el.querySelector<HTMLElement>('[data-preloader-inner]');
   const percent = el.querySelector<HTMLElement>('[data-preloader-percent]');
-  const paths = [...el.querySelectorAll<SVGPathElement>('.sketch-line')];
+  // Cada dibujo (el de la computadora y el del teléfono) se anima con su propia lista de trazos.
+  const sketches = [...el.querySelectorAll('svg.sketch')].map((svg) => [...svg.querySelectorAll<SVGPathElement>('.sketch-line')]);
 
   let seen = false;
   try {
@@ -57,7 +58,9 @@ export function initPreloader() {
   let shown = 0;
   let leaving = false;
 
-  const draw = (p: number) => drawSketch(paths, p);
+  const draw = (p: number) => {
+    for (const paths of sketches) drawSketch(paths, p);
+  };
 
   const tick = () => {
     const time = ease(Math.min(1, (performance.now() - t0) / 1000 / ENTRY)) * 100;

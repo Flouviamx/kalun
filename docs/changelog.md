@@ -1,5 +1,10 @@
 # Historial
 
+## 21 nov 2026 · El croquis y la galería
+
+- La fachada en línea se rehízo como croquis de arquitecto: tres grosores, trazos a mano, sombras, reflejos, palmeras con foliolos, árboles con volumen y una persona a escala; ningún árbol queda cortado y los bordes se desvanecen.
+- La galería se atoraba en la cuarta foto (la foto nueva tapaba las flechas): las fotos van en su propia capa.
+
 ## 21 nov 2026 · Estructura de Horizonte
 
 - Pantalla de carga de la página: la fachada de Kalún se dibuja en línea con el porcentaje y sube como telón.

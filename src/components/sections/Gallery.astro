@@ -35,13 +35,16 @@ const ringBtn =
     data-nav-dark
     data-reveal
   >
-    {
-      t.items.map((it, i) => (
-        <figure class="grain absolute inset-0" style={i === 0 ? 'z-index:1' : 'opacity:0'} aria-hidden={i === 0 ? 'false' : 'true'} data-slide>
-          <Image src={photo(it.photo)} alt={it.caption} widths={[640, 1024, 1364]} sizes="100vw" class="graded size-full object-cover" />
-        </figure>
-      ))
-    }
+    <!-- Las fotos en su propia capa: su z-index crece con cada cambio y nunca debe tapar las flechas -->
+    <div class="absolute inset-0 isolate">
+      {
+        t.items.map((it, i) => (
+          <figure class="grain absolute inset-0" style={i === 0 ? 'z-index:1' : 'opacity:0'} aria-hidden={i === 0 ? 'false' : 'true'} data-slide>
+            <Image src={photo(it.photo)} alt={it.caption} widths={[640, 1024, 1364]} sizes="100vw" class="graded size-full object-cover" />
+          </figure>
+        ))
+      }
+    </div>
     <div class="pointer-events-none absolute inset-0 z-[2] bg-[linear-gradient(180deg,rgb(14_12_8/0.3)_0%,rgb(14_12_8/0)_26%,rgb(14_12_8/0)_55%,rgb(14_12_8/0.62)_100%)]"></div>
 
     <p class="absolute top-4 left-4 z-[3] md:top-6 md:left-6"><span class="caption"><b>Kalún</b> {t.label}</span></p>
