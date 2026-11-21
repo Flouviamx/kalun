@@ -14,6 +14,8 @@ import { buildKalun, type LevelKey } from './model';
 export interface LevelInfo {
   key: LevelKey;
   label: string;
+  /** Lo que dice su marcador redondo: el número del nivel o su sigla (PB, PH, Roof). */
+  tag: string;
   caption: string;
 }
 
@@ -221,15 +223,30 @@ export function createStage(opts: StageOptions) {
     });
   };
 
-  // Etiquetas HTML de los niveles, pegadas a la esquina del frente.
-  const tags = new Map<LevelKey, HTMLElement>();
+  // Los marcadores de los niveles, pegados a la esquina del frente: botones redondos con anillos (la idea del
+  // plano general de Horizonte). Pasar o enfocar uno lo señala en la maqueta y cuenta qué hay en ese nivel.
+  const tags = new Map<LevelKey, HTMLButtonElement>();
   for (const l of info) {
-    const el = document.createElement('span');
-    el.className = 'level-tag';
-    el.textContent = l.label;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'level-tag ring';
+    el.textContent = l.tag;
+    el.setAttribute('aria-label', l.label);
+    el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') setHover(l.key);
+    });
+    el.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') setHover(null);
+    });
+    el.addEventListener('click', () => setHover(l.key));
+    el.addEventListener('focus', () => setHover(l.key));
+    el.addEventListener('blur', () => setHover(null));
     labels.append(el);
     tags.set(l.key, el);
   }
+  // En la computadora se ven todos los marcadores; en el teléfono los niveles quedan muy juntos y solo se ven
+  // los que enciende el modelo y el que se toca.
+  const wide = window.matchMedia('(min-width: 768px)');
   const anchor = new THREE.Vector3();
   const placeTags = () => {
     const w = host.clientWidth;
@@ -237,14 +254,17 @@ export function createStage(opts: StageOptions) {
     for (const l of building.levels) {
       const el = tags.get(l.key);
       if (!el) continue;
-      const on = lit.has(l.key) || hover === l.key;
+      const isLit = lit.has(l.key);
+      const on = l.group.visible && (wide.matches || isLit || hover === l.key);
       el.dataset.on = String(on);
-      el.dataset.lit = String(lit.has(l.key));
+      el.dataset.lit = String(isLit);
+      el.dataset.hover = String(hover === l.key);
+      el.tabIndex = on ? 0 : -1;
       if (!on) continue;
       anchor.set(-7.9, l.height * 0.5, 12.4);
       l.group.localToWorld(anchor);
       anchor.project(camera);
-      el.style.transform = `translate3d(${((anchor.x + 1) / 2) * w}px, ${((1 - anchor.y) / 2) * h}px, 0) translate(-100%, -50%)`;
+      el.style.transform = `translate3d(${((anchor.x + 1) / 2) * w}px, ${((1 - anchor.y) / 2) * h}px, 0) translate(calc(-100% - 1.1rem), -50%)`;
     }
   };
 

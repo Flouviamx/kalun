@@ -12,11 +12,12 @@ Todo el contenido sale del sitio actual de Kalún (kalunmerida.com, revisado el 
 | Penthouse | `sections/Penthouse.astro` | `home.ts › penthouse` |
 | Lo incluido | `sections/Included.astro` | `details.ts › included` |
 | Roof y amenidades | `sections/Roof.astro` | `home.ts › roof`, `details.ts › amenities` |
-| Ubicación | `sections/Location.astro` | `site.ts`, `details.ts › destinations` |
+| Ubicación (tarjetas de tiempo) | `sections/Location.astro` | `site.ts`, `details.ts › destinations` |
 | Cómo rentar | `sections/Steps.astro` | `details.ts › steps` |
 | Preguntas | `sections/Faq.astro` | `details.ts › faqs` |
 | Agenda tu visita | `sections/Contact.astro` | `home.ts › contact`, `lib/whatsapp.ts` |
 | Pie | `layout/Footer.astro` | `home.ts › footer`, `site.ts` |
+| Buscador (diálogo) | `layout/Finder.astro` | `home.ts › finder` y `contact`, `models.ts`, `src/assets/maqueta/` |
 
 ## La maqueta y el esquema del edificio
 
@@ -28,13 +29,18 @@ La maqueta 3D de Departamentos (y su respaldo en HTML) enciende los niveles que 
 - La imagen para compartir (`public/og.jpg`, 1200 × 630) es la fachada dorada con su gradación, el logo y «Departamentos amueblados en renta · Campestre, Mérida».
 - `src/pages/404.astro`: la página que no existe, con la marca y el camino de vuelta en los dos idiomas.
 
-## Agenda tu visita
+## Agenda tu visita y el buscador
 
-Tres preguntas (modelo, nombre y si visita esta semana, la próxima o por videollamada) arman el mensaje; se muestra como burbuja y se envía desde el WhatsApp de la persona. El sitio no guarda nada.
+Tres preguntas (modelo, nombre y si visita esta semana, la próxima o por videollamada) arman el mensaje; se muestra como burbuja y se envía desde el WhatsApp de la persona. El sitio no guarda nada. El buscador «Encuentra tu departamento» hace lo mismo a pantalla completa, con una toma de la maqueta por modelo (`src/assets/maqueta/`, sacadas de la maqueta de noche con cada modelo encendido). Los dos usan `src/scripts/contact.ts`.
+
+## Las cifras de cada modelo
+
+La ficha y el buscador muestran cifras grandes (`models.ts › figures`): recámaras, baños, balcón y, en el penthouse, sus dos niveles. Son las que publica Kalún. Faltan los metros cuadrados, que serían la cifra principal si el cliente los da.
 
 ## Por confirmar con el cliente
 
-- Fotos reales, planos de cada modelo y el número de unidades por nivel.
+- Fotos reales, planos de cada modelo y el número de unidades por nivel. Con los planos, la ficha de cada modelo puede llevar su plano con el cambio de nivel y pantalla completa (como la ficha de villa de Horizonte).
+- Los metros cuadrados de cada modelo.
 - Si el roof y el penthouse comparten el último nivel (la maqueta los dibuja por separado).
 - Precios por modelo, si los quieren publicar.
 - Instagram y demás redes, para el pie.

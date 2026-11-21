@@ -1,5 +1,6 @@
-// Agenda tu visita: tres preguntas (modelo, nombre, cómo conocerlo) arman el mensaje de WhatsApp y lo
-// muestran como burbuja. Nada sale del navegador hasta que la persona lo envía desde su WhatsApp.
+// Agenda tu visita y el buscador: tres preguntas (modelo, nombre, cómo conocerlo) arman el mensaje de WhatsApp
+// y lo muestran como burbuja. Cada [data-composer] de la página (el de Contacto y el del buscador) tiene su
+// propio estado. Nada sale del navegador hasta que la persona lo envía desde su WhatsApp.
 import { gsap } from 'gsap';
 import { site } from '../data/site';
 import type { Lang } from '../i18n';
@@ -9,13 +10,19 @@ import { reducedMotion } from './smooth';
 export function initContact() {
   initCopy();
   initFaqLinks();
+  document.querySelectorAll<HTMLFormElement>('[data-composer]').forEach(initComposer);
+}
 
-  const form = document.querySelector<HTMLFormElement>('[data-composer]');
-  if (!form) return;
+function initComposer(form: HTMLFormElement) {
   const lang = (form.dataset.lang as Lang) ?? 'es';
   const state: { model: MessageKey; name: string; when: string } = { model: 'general', name: '', when: '' };
   const panes = [...form.querySelectorAll<HTMLElement>('[data-pane]')];
   const bars = [...form.querySelectorAll<HTMLElement>('[data-bar]')];
+  // El buscador lleva además su contador («Paso 2 / 4»), una línea de progreso y un cuerpo con scroll propio.
+  const count = form.querySelector<HTMLElement>('[data-count]');
+  const progress = form.querySelector<HTMLElement>('[data-progress]');
+  const body = form.querySelector<HTMLElement>('[data-finder-body]');
+  const asides = [...form.querySelectorAll<HTMLElement>('[data-aside]')];
   const input = form.querySelector<HTMLInputElement>('[data-name]');
   const preview = form.querySelector<HTMLElement>('[data-preview]');
   const time = form.querySelector<HTMLElement>('[data-preview-time]');
@@ -26,6 +33,9 @@ export function initContact() {
     bars.forEach((b, i) => {
       b.style.width = step > i + 1 ? '100%' : '0%';
     });
+    if (count) count.textContent = String(step);
+    if (progress) progress.style.width = `${(step / panes.length) * 100}%`;
+    body?.scrollTo({ top: 0 });
     for (const p of panes) {
       const on = p.dataset.pane === String(step);
       p.hidden = !on;
@@ -49,6 +59,8 @@ export function initContact() {
     b.addEventListener('click', () => {
       state.model = (b.dataset.choiceModel as MessageKey) ?? 'general';
       press(modelButtons, b);
+      // El buscador muestra a un lado el modelo elegido.
+      for (const el of asides) el.hidden = el.dataset.aside !== state.model;
       setTimeout(() => go(2), 220);
     });
   }

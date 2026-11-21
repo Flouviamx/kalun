@@ -2,6 +2,7 @@
 // La portada completa, compartida por / y /en/: cada sección recibe `lang`.
 import type { Lang } from '../i18n';
 import Dock from './layout/Dock.astro';
+import Finder from './layout/Finder.astro';
 import Footer from './layout/Footer.astro';
 import Nav from './layout/Nav.astro';
 import Contact from './sections/Contact.astro';
@@ -37,6 +38,7 @@ const { lang } = Astro.props;
 </main>
 <Footer lang={lang} />
 <Dock lang={lang} />
+<Finder lang={lang} />
 
 <script>
   import { initSite } from '../scripts/main';

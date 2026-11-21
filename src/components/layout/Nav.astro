@@ -52,6 +52,9 @@ const other = otherLang(lang);
       <a href={pathFor(other)} hreflang={other} class="hidden h-10 items-center rounded-full px-3 text-texto text-ink-2 transition-colors duration-300 hover:text-ink md:flex group-data-[tone=dark]/nav:text-white/75 group-data-[tone=dark]/nav:hover:text-white" lang={other}>
         {other.toUpperCase()}
       </a>
+      <button type="button" class="pill pill-quiet pill-sm hidden min-[1400px]:inline-flex group-data-[tone=dark]/nav:bg-white/15 group-data-[tone=dark]/nav:text-white group-data-[tone=dark]/nav:hover:bg-white/25" data-finder-open>
+        {t.finder}
+      </button>
       <a href="#contacto" class="pill pill-green pill-sm hidden sm:inline-flex">
         {t.cta}
       </a>
@@ -99,6 +102,7 @@ const other = otherLang(lang);
       <Icon name="brand-whatsapp" class="size-5" />
       {t.cta}
     </a>
+    <button type="button" class="pill pill-quiet h-14 w-full text-texto" data-finder-open data-menu-link>{t.finder}</button>
     <a href={pathFor(other)} hreflang={other} lang={other} class="pill pill-quiet h-14 w-full text-texto">{t.lang}</a>
   </div>
 </div>

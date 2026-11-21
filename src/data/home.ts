@@ -3,8 +3,8 @@ import type { Lang } from '../i18n';
 // La copy de la portada en sus dos idiomas. Los titulares van a dos tonos: `a` en tinta y `b` atenuado.
 export interface HomeCopy {
   meta: { title: string; description: string };
-  nav: { items: { id: string; label: string }[]; cta: string; menu: string; close: string; lang: string };
-  hero: { tagline: string; captionStrong: string; caption: string; cta: string; scroll: string };
+  nav: { items: { id: string; label: string }[]; cta: string; finder: string; menu: string; close: string; lang: string };
+  hero: { tagline: string; captionStrong: string; caption: string; finder: string };
   statement: {
     /** La frase grande, que entra línea por línea. */
     title: string;
@@ -24,11 +24,33 @@ export interface HomeCopy {
     priceAsk: string;
     pricePh: string;
     cta: string;
+    /** El enlace al buscador bajo el titular. */
+    finderLink: string;
     schemeTitle: string;
     schemeNote: string;
-    levelsLabel: { roof: string; ph: string; level: (n: number) => string; ground: string; basement: string };
-    /** La maqueta 3D: la indicación y lo que dicen la planta baja, el penthouse y el roof al tocarlos. */
-    stage: { hint: string; pb: string; ph: string; roof: string; day: string; night: string; timeLabel: string };
+    levelsLabel: {
+      roof: string;
+      ph: string;
+      level: (n: number) => string;
+      ground: string;
+      basement: string;
+      /** Lo que dicen los marcadores redondos de la maqueta (los niveles 1 a 5 llevan su número). */
+      tags: { ground: string; ph: string; roof: string };
+    };
+    /** La maqueta 3D: la indicación, lo que dicen la planta baja, el penthouse y el roof al tocarlos, y sus controles. */
+    stage: {
+      hint: string;
+      pb: string;
+      ph: string;
+      roof: string;
+      day: string;
+      night: string;
+      timeLabel: string;
+      loading: string;
+      levels: string;
+      fullscreen: string;
+      exitFullscreen: string;
+    };
   };
   penthouse: { kicker: string; text: string; price: string; cta: string; facts: string[] };
   included: { a: string; b: string; lead: string; totalLabel: string; total: string; caption: string; captionStrong: string };
@@ -43,7 +65,7 @@ export interface HomeCopy {
     cards: { strong: string; text: string }[];
     disclaimer: string;
   };
-  location: { a: string; b: string; lead: string; directions: string; note: string };
+  location: { a: string; b: string; lead: string; directions: string; note: string; prev: string; next: string };
   steps: { a: string; b: string };
   faq: { a: string };
   contact: {
@@ -73,7 +95,11 @@ export interface HomeCopy {
     rights: string;
     langLabel: string;
   };
+  /** El buscador «Encuentra tu departamento» (src/components/layout/Finder.astro); sus preguntas 2 y 3 son las del contacto. */
+  finder: { title: string; q1: string; unsure: string; units: (n: number) => string; back: string; close: string; step: string };
   dock: string;
+  /** El botón redondo de WhatsApp que flota en la computadora. */
+  whatsapp: string;
 }
 
 export const home: Record<Lang, HomeCopy> = {
@@ -91,6 +117,7 @@ export const home: Record<Lang, HomeCopy> = {
         { id: 'ubicacion', label: 'Ubicación' },
       ],
       cta: 'Agenda tu visita',
+      finder: 'Encuentra tu departamento',
       menu: 'Menú',
       close: 'Cerrar',
       lang: 'English',
@@ -99,8 +126,7 @@ export const home: Record<Lang, HomeCopy> = {
       tagline: 'Departamentos amueblados en renta',
       captionStrong: 'Campestre, Mérida.',
       caption: 'Lofts, 1 y 2 recámaras y penthouse.',
-      cta: 'Agenda tu visita',
-      scroll: 'Descubre',
+      finder: 'Encuentra tu departamento',
     },
     statement: {
       title: 'Veinte departamentos en Campestre, amueblados y listos para vivir desde el primer día.',
@@ -120,6 +146,7 @@ export const home: Record<Lang, HomeCopy> = {
       priceAsk: 'Pregúntanos por el precio de tu piso',
       pricePh: 'Precio por solicitud',
       cta: 'Me interesa este',
+      finderLink: '¿No sabes cuál? Encuéntralo en cuatro pasos',
       schemeTitle: 'Dónde está en el edificio',
       schemeNote: 'Maqueta ilustrativa',
       levelsLabel: {
@@ -128,6 +155,7 @@ export const home: Record<Lang, HomeCopy> = {
         level: (n) => `Nivel ${n}`,
         ground: 'Planta baja',
         basement: 'Sótano',
+        tags: { ground: 'PB', ph: 'PH', roof: 'Roof' },
       },
       stage: {
         hint: 'Arrastra para girar el edificio y toca un nivel para ver qué hay en él.',
@@ -137,6 +165,10 @@ export const home: Record<Lang, HomeCopy> = {
         day: 'Día',
         night: 'Noche',
         timeLabel: 'Ver la maqueta de día o de noche',
+        loading: 'Armando la maqueta',
+        levels: 'Niveles del edificio',
+        fullscreen: 'Ver la maqueta en pantalla completa',
+        exitFullscreen: 'Salir de pantalla completa',
       },
     },
     penthouse: {
@@ -176,6 +208,8 @@ export const home: Record<Lang, HomeCopy> = {
       lead: 'Campestre es una colonia consolidada al norte de Mérida: hospitales, universidades y plazas cerca, sin vivir en una zona a medio construir.',
       directions: 'Cómo llegar',
       note: 'Tiempos aproximados en auto.',
+      prev: 'Anterior',
+      next: 'Siguiente',
     },
     steps: { a: 'De la visita a las llaves', b: 'en una semana.' },
     faq: { a: 'Preguntas frecuentes.' },
@@ -229,7 +263,17 @@ export const home: Record<Lang, HomeCopy> = {
       rights: 'Comercializa y administra ALTHER Property · © 2026 Kalún Apartments',
       langLabel: 'Idioma',
     },
+    finder: {
+      title: 'Encuentra tu departamento',
+      q1: '¿Qué departamento buscas?',
+      unsure: 'Todavía no lo sé',
+      units: (n) => (n === 1 ? 'Pieza única' : `${n} unidades`),
+      back: 'Anterior',
+      close: 'Cerrar',
+      step: 'Paso',
+    },
     dock: 'Agenda tu visita',
+    whatsapp: 'Escríbenos por WhatsApp',
   },
   en: {
     meta: {
@@ -245,6 +289,7 @@ export const home: Record<Lang, HomeCopy> = {
         { id: 'ubicacion', label: 'Location' },
       ],
       cta: 'Book a visit',
+      finder: 'Find your apartment',
       menu: 'Menu',
       close: 'Close',
       lang: 'Español',
@@ -253,8 +298,7 @@ export const home: Record<Lang, HomeCopy> = {
       tagline: 'Furnished apartments for rent',
       captionStrong: 'Campestre, Mérida.',
       caption: 'Lofts, 1 and 2 bedrooms and a penthouse.',
-      cta: 'Book a visit',
-      scroll: 'Discover',
+      finder: 'Find your apartment',
     },
     statement: {
       title: 'Twenty apartments in Campestre, furnished and ready to live in from day one.',
@@ -274,6 +318,7 @@ export const home: Record<Lang, HomeCopy> = {
       priceAsk: 'Ask us for your floor’s price',
       pricePh: 'Price on request',
       cta: "I'm interested",
+      finderLink: 'Not sure which? Find it in four steps',
       schemeTitle: 'Where it sits in the building',
       schemeNote: 'Illustrative model',
       levelsLabel: {
@@ -282,6 +327,7 @@ export const home: Record<Lang, HomeCopy> = {
         level: (n) => `Floor ${n}`,
         ground: 'Ground floor',
         basement: 'Basement',
+        tags: { ground: 'G', ph: 'PH', roof: 'Roof' },
       },
       stage: {
         hint: 'Drag to turn the building and tap a floor to see what’s on it.',
@@ -291,6 +337,10 @@ export const home: Record<Lang, HomeCopy> = {
         day: 'Day',
         night: 'Night',
         timeLabel: 'See the model by day or by night',
+        loading: 'Building the model',
+        levels: 'Building floors',
+        fullscreen: 'View the model full screen',
+        exitFullscreen: 'Exit full screen',
       },
     },
     penthouse: {
@@ -330,6 +380,8 @@ export const home: Record<Lang, HomeCopy> = {
       lead: 'Campestre is an established neighborhood in north Mérida: hospitals, universities and malls nearby, without living in a half-built area.',
       directions: 'Directions',
       note: 'Approximate driving times.',
+      prev: 'Previous',
+      next: 'Next',
     },
     steps: { a: 'From the visit to the keys', b: 'in a week.' },
     faq: { a: 'Questions.' },
@@ -383,6 +435,16 @@ export const home: Record<Lang, HomeCopy> = {
       rights: 'Leased and managed by ALTHER Property · © 2026 Kalún Apartments',
       langLabel: 'Language',
     },
+    finder: {
+      title: 'Find your apartment',
+      q1: 'Which apartment are you looking for?',
+      unsure: 'Not sure yet',
+      units: (n) => (n === 1 ? 'One of a kind' : `${n} units`),
+      back: 'Back',
+      close: 'Close',
+      step: 'Step',
+    },
     dock: 'Book a visit',
+    whatsapp: 'Message us on WhatsApp',
   },
 };

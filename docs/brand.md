@@ -18,6 +18,21 @@ Lo que se toma de Samara y cómo se volvió de Kalún:
 | Configurador de modelos | El selector de modelos enciende sus niveles en la maqueta 3D del edificio |
 | Pie de columnas con encabezado gris | Igual, rematado con el logo de Kalún a todo lo ancho (la única palabra gigante del sitio) |
 
+## Referencia: horizonte-village.com (idea, nunca copia)
+
+Lo que se tomó del sitio de Horizonte (un desarrollo de villas en Málaga) el 21 nov y cómo quedó en Kalún:
+
+| En Horizonte | En Kalún |
+|---|---|
+| Buscador guiado a pantalla completa («1/4», línea de progreso, «Anterior») | «Encuentra tu departamento» (`layout/Finder.astro` + `scripts/finder.ts`): modelo con la toma de la maqueta de noche, nombre, cómo conocerlo y el mensaje de WhatsApp. Desde el paso 2, el modelo elegido acompaña a la derecha con sus cifras. Lo abren la portada, la navbar (desde 1400 px), Departamentos y el menú del teléfono |
+| Plano general con marcadores numerados y anillos | Los marcadores de la maqueta: un círculo por nivel (1 a 5, PB, PH, Roof) con dos aros finos; verdes los del modelo elegido. Se tocan y se enfocan con teclado |
+| Ficha de villa con cifras grandes («4 dormitorios, 4 baños») | La ficha de cada modelo: el número en peso ligero a escala de título y su palabra chica en versalitas. Solo lo publicado (recámaras, baños, balcón, niveles); sin metros, porque no están publicados |
+| Tarjetas de tiempo arrastrables con la cifra grande | Ubicación: una fila de tarjetas con el lugar arriba y los minutos abajo; con el mouse se arrastra con inercia, con el dedo se desliza con imán, y tiene flechas (`scripts/drag.ts`) |
+| Botón redondo de WhatsApp con anillos | En la computadora, abajo a la derecha (`layout/Dock.astro`), con la misma regla que la pastilla del teléfono: aparece pasando la portada, se esconde al bajar y en el contacto |
+| Pantalla de carga con porcentaje | Solo en la maqueta: el monograma se dibuja y el porcentaje avanza con cada paso real de la carga |
+
+El anillo (`.ring` en `global.css`) es la pieza que une los tres: marcadores, botón de WhatsApp y su hover que abre los aros.
+
 ## Paleta
 
 | Token | Valor | Uso |
@@ -62,7 +77,8 @@ La pieza firma de Departamentos. Es una maqueta de arquitecto del edificio en ti
 
 - **Modelo** (`src/scripts/building/model.ts`): hecho por código a partir de los renders. Planta baja con acceso y recepción, niveles 1 a 5 con las bandas de madera del frente, balcones con barandal de vidrio y el costado con ventanas verticales y celosía, el penthouse de dos niveles con pérgola y alberca privada, y el roof con su alberca, barra y jardineras. Son proporciones y carácter, no un levantamiento: por eso dice «Maqueta ilustrativa».
 - **Escenario** (`stage.ts`): sol de tarde por el frente derecho (frente al sol, costado en sombra), relleno frío, oclusión ambiental (GTAO, solo en pantallas grandes), resplandor leve de las ventanas encendidas y un fondo de estudio en degradado. Lente de 24° a la altura de un fotógrafo de arquitectura.
-- **Interacción**: el selector de modelos enciende en dorado los niveles del modelo (y les pega su etiqueta); al pasar o tocar un nivel brilla y la leyenda dice qué modelos hay en él, según los rangos publicados. Arrastrar gira la tornamesa con inercia.
+- **Interacción**: el selector de modelos enciende en dorado los niveles del modelo; cada nivel lleva su marcador redondo con anillos (verde si el modelo lo enciende; en el teléfono solo se ven los encendidos y el que se toca, porque los niveles quedan muy juntos). Al pasar, tocar o enfocar un nivel o su marcador brilla y la leyenda dice qué modelos hay en él, según los rangos publicados. Arrastrar gira la tornamesa con inercia.
+- **Carga y pantalla completa**: mientras se descarga three.js, en lugar del esquema se ve el monograma dibujándose con el porcentaje (avanza con cada paso real: el código, la escena y el primer cuadro). El botón de la esquina pone la maqueta en pantalla completa donde el navegador lo permite (el iPhone no lo da a un elemento, así que ahí no aparece).
 - **Día y noche**: el control de la esquina cambia la escena en 1.6 s. De noche el fondo pasa a azul profundo, el sol se vuelve una luna fría, los departamentos tienen una luz tenue, la recepción y las albercas se encienden, y los niveles del modelo elegido brillan en dorado con un halo leve. Los textos de encima pasan a claros (`data-time` en el escenario).
 - **Movimiento**: al entrar, los pisos caen a su lugar de abajo arriba y brotan los árboles; luego un vaivén muy lento. Con reduced motion no hay armado ni vaivén.
 - **Rendimiento**: three.js se descarga solo cuando la sección se acerca (~150 KB gzip), solo con WebGL2 y sin ahorro de datos; dibuja solo a la vista y con la pestaña activa, DPR ≤ 2 (1.5 en teléfono). Si no se puede, queda el esquema de niveles en HTML.

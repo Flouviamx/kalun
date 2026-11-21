@@ -9,6 +9,12 @@ export interface Spec {
   value: Localized;
 }
 
+/** Una cifra de la ficha, a la manera de las fichas de Horizonte: el número grande y su palabra chica. */
+export interface Figure {
+  n: string;
+  label: Localized;
+}
+
 export interface Model {
   id: ModelId;
   name: Localized;
@@ -17,6 +23,8 @@ export interface Model {
   units: number;
   /** Niveles que ocupa (1 a 5); el penthouse usa 'ph'. */
   levels: readonly number[] | 'ph';
+  /** Las cifras grandes de la ficha: solo lo que publica Kalún (recámaras, baños, niveles). Sin metros: no están publicados. */
+  figures: Figure[];
   specs: Spec[];
   note: Localized;
 }
@@ -31,8 +39,9 @@ export const models: Model[] = [
     short: { es: 'Loft', en: 'Loft' },
     units: 7,
     levels: [1, 2, 3, 4, 5],
+    figures: [{ n: '1', label: { es: 'baño', en: 'bath' } }, { n: '1', label: { es: 'balcón', en: 'balcony' } }],
     specs: [
-      { label: { es: 'Distribución', en: 'Layout' }, value: { es: 'Espacio abierto · 1 baño', en: 'Open plan · 1 bath' } },
+      { label: { es: 'Distribución', en: 'Layout' }, value: { es: 'Espacio abierto', en: 'Open plan' } },
       { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: 'Balcón privado', en: 'Private balcony' } },
       parking1,
       { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Lado jardín · niveles 1 a 5', en: 'Garden side · floors 1–5' } },
@@ -45,8 +54,8 @@ export const models: Model[] = [
     short: { es: '1 recámara', en: '1 bedroom' },
     units: 4,
     levels: [1, 2, 3, 4],
+    figures: [{ n: '1', label: { es: 'recámara', en: 'bedroom' } }, { n: '1', label: { es: 'baño', en: 'bath' } }],
     specs: [
-      { label: { es: 'Recámaras · baños', en: 'Bedrooms · baths' }, value: { es: '1 · 1', en: '1 · 1' } },
       { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: 'Balcón privado', en: 'Private balcony' } },
       parking1,
       { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Lado calle · niveles 1 a 4', en: 'Street side · floors 1–4' } },
@@ -59,8 +68,8 @@ export const models: Model[] = [
     short: { es: '2 recámaras', en: '2 bedrooms' },
     units: 6,
     levels: [2, 3, 4, 5],
+    figures: [{ n: '2', label: { es: 'recámaras', en: 'bedrooms' } }, { n: '2', label: { es: 'baños', en: 'baths' } }],
     specs: [
-      { label: { es: 'Recámaras · baños', en: 'Bedrooms · baths' }, value: { es: '2 · 2', en: '2 · 2' } },
       { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: '2 balcones privados', en: '2 private balconies' } },
       parking2,
       { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Niveles 2 a 5', en: 'Floors 2–5' } },
@@ -73,8 +82,8 @@ export const models: Model[] = [
     short: { es: 'Con terraza', en: 'With terrace' },
     units: 2,
     levels: [1],
+    figures: [{ n: '2', label: { es: 'recámaras', en: 'bedrooms' } }, { n: '2', label: { es: 'baños', en: 'baths' } }],
     specs: [
-      { label: { es: 'Recámaras · baños', en: 'Bedrooms · baths' }, value: { es: '2 · 2', en: '2 · 2' } },
       { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: 'Terraza privada al jardín y balcón', en: 'Private garden terrace and balcony' } },
       parking2,
       { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Nivel 1, terraza al jardín', en: 'Floor 1, garden terrace' } },
@@ -87,8 +96,9 @@ export const models: Model[] = [
     short: { es: 'Penthouse', en: 'Penthouse' },
     units: 1,
     levels: 'ph',
+    figures: [{ n: '3', label: { es: 'recámaras', en: 'bedrooms' } }, { n: '2', label: { es: 'niveles', en: 'floors' } }],
     specs: [
-      { label: { es: 'Niveles', en: 'Floors' }, value: { es: 'Dos, en lo más alto', en: 'Two, at the very top' } },
+      { label: { es: 'Niveles', en: 'Floors' }, value: { es: 'En lo más alto del edificio', en: 'At the very top of the building' } },
       { label: { es: 'Exterior', en: 'Outdoor' }, value: { es: 'Alberca privada y terraza', en: 'Private pool and terrace' } },
       { label: { es: 'Recámaras', en: 'Bedrooms' }, value: { es: 'Principal con vestidor y 2 más', en: 'Main with walk-in closet, plus 2' } },
       parking2,

@@ -155,6 +155,46 @@
     background: rgb(29 29 26 / 0.11);
   }
 
+  /* El anillo (la idea de los marcadores de Horizonte): una pieza redonda con dos aros finos alrededor que se
+     abren al pasar el cursor. Lo usan los marcadores de la maqueta y el botón de WhatsApp; los aros toman
+     `--ring` (por omisión, el color del texto). */
+  .ring {
+    --ring: currentColor;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+  }
+  .ring::before,
+  .ring::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    border: 1px solid var(--ring);
+    pointer-events: none;
+    transition:
+      transform 0.7s var(--ease-spring),
+      opacity 0.7s var(--ease-out-soft);
+  }
+  .ring::before {
+    inset: -6px;
+    opacity: 0.4;
+  }
+  .ring::after {
+    inset: -12px;
+    opacity: 0.2;
+  }
+  @media (hover: hover) {
+    .ring:hover::before {
+      transform: scale(1.05);
+      opacity: 0.6;
+    }
+    .ring:hover::after {
+      transform: scale(1.09);
+      opacity: 0.32;
+    }
+  }
+
   /* La flecha de un botón se desliza hacia donde lleva al pasar el cursor. */
   .arrow-x,
   .arrow-y,

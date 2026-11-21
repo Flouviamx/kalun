@@ -1,5 +1,7 @@
 // «Elige tu piso»: carga la maqueta 3D tarde (cuando Departamentos se acerca), solo con WebGL2 y sin ahorro
-// de datos. Mientras tanto, y si no se puede, queda el esquema de niveles en HTML.
+// de datos. Mientras carga se ve el monograma dibujándose con el porcentaje (que avanza con cada paso real:
+// pedir el código, armar la escena, el primer cuadro); si no se puede, queda el esquema de niveles en HTML.
+import { gsap } from 'gsap';
 import type { LevelInfo } from './stage';
 
 export function initBuilding() {
@@ -13,6 +15,21 @@ export function initBuilding() {
   const gl = document.createElement('canvas').getContext('webgl2');
   if (!gl || saveData) return;
   gl.getExtension('WEBGL_lose_context')?.loseContext();
+
+  // Desde ya, la pantalla de carga en lugar del esquema: así no se ve el esquema un instante antes de la maqueta.
+  host.dataset.ready = 'loading';
+  const percent = host.querySelector<HTMLElement>('[data-stage-percent]');
+  const progress = { v: 0 };
+  const advance = (to: number, duration: number, ease = 'power2.out') =>
+    gsap.to(progress, {
+      v: to,
+      duration: reduced ? 0 : duration,
+      ease,
+      overwrite: true,
+      onUpdate: () => {
+        if (percent) percent.textContent = String(Math.round(progress.v));
+      },
+    });
 
   const info = JSON.parse(host.dataset.levels ?? '[]') as LevelInfo[];
   const hint = caption.innerHTML;
@@ -37,9 +54,14 @@ export function initBuilding() {
     });
   }
 
+  initFullscreen(host);
+
   const start = async () => {
     try {
+      // Rápido al principio y cada vez más lento: con una red lenta sigue avanzando mientras llega el código.
+      advance(86, 9, 'power4.out');
       const { createStage } = await import('./stage');
+      advance(90, 0.5);
       stage = createStage({
         canvas,
         host,
@@ -52,9 +74,15 @@ export function initBuilding() {
         },
       });
       stage.setLit(current);
-      host.dataset.ready = 'true';
+      // El primer cuadro ya está dibujado en el siguiente frame: ahí llega a 100 y se descubre la maqueta.
+      requestAnimationFrame(() => {
+        advance(100, 0.35).then(() => {
+          host.dataset.ready = 'true';
+        });
+      });
     } catch (err) {
-      // Sin la maqueta, el esquema en HTML sigue ahí.
+      // Sin la maqueta, el esquema en HTML vuelve.
+      host.dataset.ready = 'false';
       console.warn('Maqueta 3D no disponible', err);
     }
   };
@@ -68,4 +96,20 @@ export function initBuilding() {
     { rootMargin: '900px 0px' },
   );
   io.observe(host);
+}
+
+/** Pantalla completa para la maqueta, donde el navegador la permite (el iPhone no la da a un elemento). */
+function initFullscreen(host: HTMLElement) {
+  const btn = host.querySelector<HTMLButtonElement>('[data-stage-full]');
+  if (!btn || !document.fullscreenEnabled) return;
+  host.dataset.fullOk = 'true';
+  const enter = btn.getAttribute('aria-label') ?? '';
+  const exit = btn.dataset.labelExit ?? enter;
+  btn.addEventListener('click', () => {
+    if (document.fullscreenElement === host) void document.exitFullscreen();
+    else void host.requestFullscreen().catch(() => undefined);
+  });
+  document.addEventListener('fullscreenchange', () => {
+    btn.setAttribute('aria-label', document.fullscreenElement === host ? exit : enter);
+  });
 }

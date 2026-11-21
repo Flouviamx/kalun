@@ -1,0 +1,212 @@
+---
+// «Encuentra tu departamento»: el buscador guiado a pantalla completa (la idea del de Horizonte). Cuatro pasos
+// con su contador y su línea de progreso: el modelo (con la toma de la maqueta de noche, sus niveles
+// encendidos), el nombre, cómo conocerlo y el mensaje de WhatsApp listo. Desde el segundo paso, el modelo
+// elegido acompaña a la derecha con sus cifras, como la ficha de una villa en Horizonte. Usa la misma lógica que Agenda tu
+// visita (src/scripts/contact.ts); src/scripts/finder.ts lo abre desde cualquier [data-finder-open].
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { home } from '../../data/home';
+import { type ModelId, models } from '../../data/models';
+import { site } from '../../data/site';
+import type { Lang } from '../../i18n';
+import { interestMessage, waUrl } from '../../lib/whatsapp';
+import Icon from '../ui/Icon.astro';
+import Logo from '../ui/Logo.astro';
+import { monoPaths, monoViewBox } from '../ui/logo-paths';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].finder;
+const c = home[lang].contact;
+const stills = import.meta.glob<{ default: ImageMetadata }>('../../assets/maqueta/*.jpg', { eager: true });
+const still = (id: ModelId) => {
+  const img = stills[`../../assets/maqueta/${id}.jpg`];
+  if (!img) throw new Error(`Falta la toma de la maqueta: ${id}`);
+  return img.default;
+};
+const row =
+  'flex min-h-14 w-full items-center justify-between gap-4 rounded-[1rem] bg-white px-5 py-3.5 text-left text-texto text-ink transition-colors duration-300 hover:bg-coffee aria-pressed:bg-green aria-pressed:text-white';
+---
+
+<dialog id="buscador" class="finder m-0 h-dvh max-h-none w-screen max-w-none bg-paper p-0 text-ink" aria-labelledby="finder-title" data-finder>
+  <form class="flex h-full flex-col" data-composer data-step="1" data-lang={lang} novalidate>
+    <h2 id="finder-title" class="sr-only">{t.title}</h2>
+
+    <header class="relative flex h-[4.5rem] shrink-0 items-center justify-between gap-4 px-4 pt-[env(safe-area-inset-top)] md:px-6">
+      <Logo class="text-[1.3rem]" ruleClass="opacity-35" />
+      <p class="mr-auto ml-5 text-texto text-ink-2 tabular-nums sm:absolute sm:left-1/2 sm:m-0 sm:-translate-x-1/2" aria-live="polite">
+        <span class="hidden sm:inline">{t.step} </span><span class="text-ink" data-count>1</span> / 4
+      </p>
+      <button type="button" class="pill pill-quiet pill-sm size-10 !px-0" aria-label={t.close} data-finder-close>
+        <Icon name="close" class="size-5" />
+      </button>
+    </header>
+    <div class="h-px shrink-0 bg-line" aria-hidden="true">
+      <span class="block h-full w-1/4 bg-green transition-[width] duration-700 ease-[var(--ease-spring)]" data-progress></span>
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-lenis-prevent data-finder-body>
+      <div class="finder-grid mx-auto w-full max-w-[1180px] px-4 py-bloque md:px-6">
+        <div class="min-w-0">
+        <fieldset data-pane="1">
+          <legend class="text-titulo">{t.q1}</legend>
+          <div class="mt-bloque grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-3">
+            {
+              models.map((m) => (
+                <button type="button" class="finder-card group text-left" aria-pressed="false" data-choice-model={m.id}>
+                  <span class="finder-media relative block overflow-hidden rounded-[1.25rem] bg-[#141d33]">
+                    <Image
+                      src={still(m.id)}
+                      alt=""
+                      widths={[420, 835]}
+                      sizes="(min-width: 1024px) 380px, 50vw"
+                      class="aspect-[6/5] w-full object-cover transition-transform duration-1000 ease-[var(--ease-out-soft)] group-hover:scale-[1.035]"
+                    />
+                    <span class="absolute inset-x-3.5 bottom-3.5 hidden md:block">
+                      <span class="caption"><b>{m.name[lang]}</b> {t.units(m.units)}</span>
+                    </span>
+                  </span>
+                  <span class="mt-2.5 block px-1 text-texto leading-snug text-ink md:hidden">{m.name[lang]}</span>
+                </button>
+              ))
+            }
+            <button type="button" class="finder-card group text-left" aria-pressed="false" data-choice-model="general">
+              <span class="finder-media relative grid aspect-[6/5] place-items-center overflow-hidden rounded-[1.25rem] bg-coffee">
+                <svg viewBox={monoViewBox} class="h-auto w-[30%] text-green/80 transition-transform duration-1000 ease-[var(--ease-out-soft)] group-hover:scale-[1.06]" fill="currentColor" aria-hidden="true">
+                  {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
+                </svg>
+                <span class="absolute inset-x-3.5 bottom-3.5 hidden md:block"><span class="caption"><b>{t.unsure}</b></span></span>
+              </span>
+              <span class="mt-2.5 block px-1 text-texto leading-snug text-ink md:hidden">{t.unsure}</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset data-pane="2" hidden>
+          <legend class="text-titulo"><label for="f-name">{c.q2}</label></legend>
+          <input
+            id="f-name"
+            name="name"
+            type="text"
+            autocomplete="given-name"
+            maxlength="60"
+            placeholder={c.q2Placeholder}
+            class="mt-bloque w-full max-w-[36rem] border-b border-ink/25 bg-transparent pb-3 text-subtitulo text-ink placeholder:text-mute focus:border-green focus:outline-none"
+            data-name
+          />
+          <div class="mt-bloque">
+            <button type="button" class="pill pill-green" data-next>{c.next}<Icon name="arrow-right" class="arrow-x size-4" /></button>
+          </div>
+        </fieldset>
+
+        <fieldset data-pane="3" hidden>
+          <legend class="text-titulo">{c.q3}</legend>
+          <div class="mt-bloque grid max-w-[36rem] gap-2">
+            {
+              c.when.map((w) => (
+                <button type="button" class={row} aria-pressed="false" data-choice-when={w.id}>
+                  {w.label}
+                  <Icon name="arrow-right" class="arrow-x size-4 opacity-50" />
+                </button>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div data-pane="4" hidden>
+          <p class="text-titulo">{c.previewLabel}</p>
+          <div class="mt-bloque max-w-[32rem] rounded-[1.25rem] rounded-bl-[0.35rem] bg-white px-5 py-4 text-texto text-ink shadow-[0_18px_40px_-24px_rgb(0_0_0/0.35)]">
+            <p data-preview></p>
+            <p class="mt-2 flex items-center justify-end gap-1 text-texto text-ink-2"><span data-preview-time></span><Icon name="check" class="size-3.5 text-[#4aa3df]" /></p>
+          </div>
+          <div class="mt-bloque flex flex-wrap items-center gap-2">
+            <a href={waUrl(site.whatsapp, interestMessage(lang, 'general'))} target="_blank" rel="noopener" class="pill pill-green" data-send>
+              <Icon name="brand-whatsapp" class="size-[1.15rem]" />
+              {c.send}
+            </a>
+            <button type="button" class="pill pill-quiet" data-restart>{c.restart}</button>
+          </div>
+        </div>
+        </div>
+
+        <!-- El modelo elegido, del paso 2 en adelante (contact.ts muestra el que toca) -->
+        <aside class="finder-aside hidden" aria-hidden="true">
+          {
+            models.map((m) => (
+              <div data-aside={m.id} hidden>
+                <Image src={still(m.id)} alt="" widths={[520, 835]} sizes="440px" class="aspect-[6/5] w-full rounded-[1.25rem] object-cover" />
+                <p class="mt-pieza text-subtitulo text-ink">{m.name[lang]}</p>
+                <p class="mt-2 flex flex-wrap items-baseline gap-x-7 gap-y-1">
+                  {m.figures.map((f) => (
+                    <span class="inline-flex items-baseline gap-2.5">
+                      <span class="text-titulo font-light text-ink tabular-nums">{f.n}</span>
+                      <span class="text-texto tracking-[0.14em] text-ink-2 uppercase">{f.label[lang]}</span>
+                    </span>
+                  ))}
+                </p>
+              </div>
+            ))
+          }
+          <div data-aside="general" hidden>
+            <div class="grid aspect-[6/5] w-full place-items-center rounded-[1.25rem] bg-coffee">
+              <svg viewBox={monoViewBox} class="h-auto w-[30%] text-green/80" fill="currentColor">
+                {monoPaths.map((d) => <path d={d} fill-rule="evenodd" />)}
+              </svg>
+            </div>
+            <p class="mt-pieza text-subtitulo text-ink">{t.unsure}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer class="finder-foot flex shrink-0 items-center justify-between gap-4 border-t border-line px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
+      <button type="button" class="finder-back pill pill-quiet pill-sm" data-back>
+        <Icon name="arrow-left" class="size-4" />
+        {t.back}
+      </button>
+      <p class="hidden text-texto text-ink-2 sm:block">{c.privacy}</p>
+    </footer>
+  </form>
+</dialog>
+
+<style>
+  /* El fondo de la página se oscurece apenas mientras el buscador entra. */
+  .finder::backdrop {
+    background: rgb(23 26 13 / 0.35);
+  }
+  /* Del paso 2 en adelante, en la computadora: la pregunta a la izquierda y el modelo elegido a la derecha. */
+  @media (min-width: 1024px) {
+    form:not([data-step='1']) .finder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem);
+      gap: 4rem;
+      align-items: start;
+    }
+    form:not([data-step='1']) .finder-aside {
+      display: block;
+    }
+  }
+  /* En el primer paso no hay a dónde regresar. */
+  [data-step='1'] .finder-back {
+    visibility: hidden;
+  }
+  /* En el teléfono, el primer paso no lleva barra de abajo (no hay a dónde regresar y el aviso va al final). */
+  @media (max-width: 639px) {
+    [data-step='1'] .finder-foot {
+      display: none;
+    }
+  }
+  /* La tarjeta elegida queda marcada con el aro verde. */
+  .finder-media {
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition: outline-color 0.35s var(--ease-out-soft);
+  }
+  .finder-card[aria-pressed='true'] .finder-media {
+    outline-color: var(--color-green);
+  }
+</style>

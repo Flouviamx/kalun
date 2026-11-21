@@ -1,5 +1,13 @@
 # Historial
 
+## 21 nov 2026 · Lo de Horizonte
+
+- Buscador «Encuentra tu departamento» a pantalla completa: cuatro pasos con contador y línea de progreso, tarjetas con la toma de la maqueta de cada modelo y, desde el segundo paso, el modelo elegido a un lado con sus cifras. Lo abre el botón de la portada (antes «Agenda tu visita»), la navbar, Departamentos y el menú.
+- La ficha de cada modelo lleva sus cifras grandes (recámaras, baños, balcón o niveles).
+- La maqueta tiene marcadores redondos con anillos por nivel, pantalla de carga con el monograma y porcentaje, y pantalla completa.
+- Ubicación: los tiempos son tarjetas con la cifra grande que se arrastran.
+- En la computadora, el botón redondo de WhatsApp con anillos flota abajo a la derecha.
+
 ## 21 nov 2026 · Índice de amenidades y acabados
 
 - Las amenidades pasan a un índice de hotel de lujo: la lista a la izquierda y un marco fijo que cambia de foto al pasar por Alberca, Seguridad o Estacionamiento; en el teléfono, un carrusel. Reemplaza la composición de tres fotos y la lista aparte.

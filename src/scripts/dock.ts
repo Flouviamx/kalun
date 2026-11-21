@@ -1,17 +1,19 @@
-// La pastilla fija del teléfono, como las barras de Safari: aparece pasando la portada, se esconde mientras
-// se baja (para no tapar lo que se lee) y vuelve en cuanto se sube. En el contacto y el pie no aparece.
+// Lo que flota abajo (la pastilla del teléfono y el WhatsApp redondo de la computadora), como las barras de
+// Safari: aparece pasando la portada, se esconde mientras se baja (para no tapar lo que se lee) y vuelve en
+// cuanto se sube. En el contacto y el pie no aparece.
 export function initDock() {
-  const dock = document.querySelector<HTMLElement>('[data-dock]');
+  const docks = [...document.querySelectorAll<HTMLElement>('[data-dock]')];
   const hero = document.querySelector('[data-hero]');
   const contact = document.getElementById('contacto');
   const footer = document.querySelector('footer');
-  if (!dock || !hero) return;
+  if (!docks.length || !hero) return;
 
   let pastHero = false;
   let inEnd = false;
   let goingDown = false;
   const update = () => {
-    dock.dataset.show = String(pastHero && !inEnd && !goingDown);
+    const show = String(pastHero && !inEnd && !goingDown);
+    for (const d of docks) d.dataset.show = show;
   };
 
   // La dirección del scroll, con un umbral para que un temblor del dedo no la haga parpadear.

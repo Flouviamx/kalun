@@ -1,5 +1,7 @@
 ---
-// Ubicación: tiempos en auto a lo que importa en el norte de Mérida, con la dirección y el camino en Maps.
+// Ubicación: la dirección y el camino en Maps, y los tiempos en auto a lo que importa en el norte de Mérida
+// como tarjetas con la cifra grande (la idea de las de Horizonte), en una fila que se arrastra con el mouse y
+// se desliza con el dedo (src/scripts/drag.ts).
 import { destinations } from '../../data/details';
 import { home } from '../../data/home';
 import { site } from '../../data/site';
@@ -13,39 +15,61 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = home[lang].location;
+// «5–10 min» se lee como la cifra («5–10») y su unidad chica («min»).
+const split = (time: string) => {
+  const m = time.match(/^(.*?)\s*(min)$/);
+  return m ? { n: m[1], unit: m[2] } : { n: time, unit: '' };
+};
 ---
 
 <section id="ubicacion" class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4">
-  <div class="grid gap-2.5 md:gap-4 lg:grid-cols-[1fr_1.08fr]">
-    <div class="flex flex-col justify-between gap-bloque px-2.5 py-2 md:px-4 lg:pr-12">
-      <div>
-        <Title a={t.a} b={t.b} />
-        <p class="mt-6 max-w-[44ch] text-subtitulo text-ink-2" data-reveal>{t.lead}</p>
-      </div>
-      <div class="flex flex-col items-start gap-4" data-reveal>
-        <address class="flex items-start gap-3 not-italic text-subtitulo text-ink">
-          <Icon name="map-pin" class="mt-0.5 size-5 text-green" />
-          <span>{site.address.street}<br />{site.address.area}, {site.address.city}</span>
-        </address>
-        <a href={site.mapsUrl} target="_blank" rel="noopener" class="pill pill-ink">
-          {t.directions}
-          <Icon name="arrow-up-right" class="arrow-up size-4" />
-        </a>
-      </div>
+  <div class="mb-bloque grid gap-8 px-2.5 md:px-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+    <div>
+      <Title a={t.a} b={t.b} />
+      <p class="mt-6 max-w-[44ch] text-subtitulo text-ink-2" data-reveal>{t.lead}</p>
     </div>
+    <div class="flex flex-col items-start gap-4 lg:justify-self-end" data-reveal>
+      <address class="flex items-start gap-3 not-italic text-subtitulo text-ink">
+        <Icon name="map-pin" class="mt-0.5 size-5 text-green" />
+        <span>{site.address.street}<br />{site.address.area}, {site.address.city}</span>
+      </address>
+      <a href={site.mapsUrl} target="_blank" rel="noopener" class="pill pill-ink">
+        {t.directions}
+        <Icon name="arrow-up-right" class="arrow-up size-4" />
+      </a>
+    </div>
+  </div>
 
-    <div class="rounded-[1.5rem] bg-white p-6 md:rounded-card md:p-10" data-reveal>
-      <ul>
-        {
-          destinations.map((d) => (
-            <li class="flex items-baseline justify-between gap-6 border-b border-line py-5 first:pt-0">
-              <span class="max-w-[30ch] text-texto text-ink">{d.place[lang]}</span>
-              <span class="shrink-0 text-subtitulo text-ink tabular-nums">{d.time}</span>
+  <div data-reveal>
+    <ul
+      class="-mx-2.5 flex snap-x snap-mandatory scroll-px-2.5 gap-2.5 overflow-x-auto px-2.5 [scrollbar-width:none] md:-mx-4 md:scroll-px-4 md:gap-4 md:snap-none md:px-4 [&::-webkit-scrollbar]:hidden"
+      data-drag
+    >
+      {
+        destinations.map((d) => {
+          const { n, unit } = split(d.time);
+          return (
+            <li class="flex h-[15rem] w-[min(76vw,19rem)] shrink-0 snap-start flex-col justify-between rounded-[1.5rem] bg-white p-6 select-none md:h-[17rem] md:w-[21rem] md:rounded-card md:p-8">
+              <p class="max-w-[24ch] text-texto text-ink-2">{d.place[lang]}</p>
+              <p class="flex items-baseline gap-2.5">
+                <span class="text-titulo font-light text-ink tabular-nums">{n}</span>
+                {unit && <span class="text-texto tracking-[0.14em] text-ink-2 uppercase">{unit}</span>}
+              </p>
             </li>
-          ))
-        }
-      </ul>
-      <p class="pt-5 text-texto text-ink-2">{t.note}</p>
+          );
+        })
+      }
+    </ul>
+    <div class="mt-pieza flex items-center justify-between gap-4 px-2.5 md:px-4">
+      <p class="text-texto text-ink-2">{t.note}</p>
+      <div class="hidden gap-2 md:flex">
+        <button type="button" class="pill pill-quiet size-11 !px-0 disabled:opacity-35" aria-label={t.prev} data-drag-prev>
+          <Icon name="arrow-left" class="size-4" />
+        </button>
+        <button type="button" class="pill pill-quiet size-11 !px-0 disabled:opacity-35" aria-label={t.next} data-drag-next>
+          <Icon name="arrow-right" class="size-4" />
+        </button>
+      </div>
     </div>
   </div>
 </section>
