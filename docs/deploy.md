@@ -4,7 +4,7 @@
 
 - Proyecto `kalun` en el Vercel de Flouvia (equipo `flouvia`). La URL para el cliente es **https://kalunmerida.vercel.app**: la de producción, pública. `kalun.vercel.app` no se pudo usar porque es de otra cuenta.
 - Las demás URLs del proyecto (`kalun-flouvia.vercel.app` y las de cada deployment) piden sesión de Vercel: es la protección del equipo, que deja fuera solo el dominio de producción.
-- Hoy se publica desde esta carpeta con `vercel deploy --prod --scope flouvia`. Cuando exista el repo privado `Flouviamx/kalun`, se conecta con `vercel git connect` y cada push a `main` publica solo.
+- El código vive en el repo privado `Flouviamx/kalun` (GitHub), conectado al proyecto de Vercel desde el 12 dic: cada push a `main` publica solo. Así lo clona también la PC de render.
 - `noindex` en tres lugares: `site.indexable = false` (meta robots), `public/robots.txt` y la URL `*.vercel.app` sin dominio propio.
 - El sitio es 100 % estático (`dist/`), sin adaptador. Preset de Astro y Node 24. La única variable es `SITE_URL=https://kalunmerida.vercel.app` en Production: sin ella, el canonical, la imagen para compartir y los datos estructurados saldrían con el dominio interno `kalun-six.vercel.app`.
 
