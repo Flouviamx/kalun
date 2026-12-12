@@ -5,3 +5,7 @@ node_modules/
 .env.*
 .DS_Store
 .vercel
+
+# Render: lo convertido y lo descargado se regenera (render/README.md)
+render/build/
+render/assets/
