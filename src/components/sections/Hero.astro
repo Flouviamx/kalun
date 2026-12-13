@@ -3,7 +3,7 @@
 // de Horizonte), la bienvenida abajo a la izquierda y el buscador a la derecha. Entra cuando sube el telón de la
 // pantalla de carga (src/scripts/hero.ts).
 import { Image } from 'astro:assets';
-import fachada from '../../assets/fotos/fachada-34.webp';
+import fachada from '../../assets/fotos/fachada-dorada.webp';
 import { home } from '../../data/home';
 import type { Lang } from '../../i18n';
 import Icon from '../ui/Icon.astro';
@@ -23,12 +23,12 @@ const t = home[lang].hero;
     <div class="grain absolute inset-0 will-change-transform" data-hero-media>
       <Image
         src={fachada}
-        alt={lang === 'es' ? 'Fachada de Kalún al atardecer entre palmeras, en Campestre' : 'Kalún’s façade at sunset among palm trees, in Campestre'}
-        widths={[640, 1024, 1364]}
-        sizes="100vw"
+        alt={lang === 'es' ? 'Kalún a la hora dorada, con su celosía de madera y los árboles de Campestre' : 'Kalún at golden hour, with its wooden screens and the trees of Campestre'}
+        widths={[640, 1024, 1600, 2560]}
+        sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
         loading="eager"
         fetchpriority="high"
-        class="graded size-full object-cover object-[38%_50%] md:object-center"
+        class="graded size-full object-cover object-[70%_50%] md:object-center"
       />
     </div>
     <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(14_12_8/0.42)_0%,rgb(14_12_8/0.06)_34%,rgb(14_12_8/0)_52%,rgb(14_12_8/0.6)_100%)]"></div>

@@ -1,0 +1,40 @@
+---
+// El patio central: el jardín entre las dos alas, abierto a todos los pisos, con su celosía de madera (de los
+// planos y del modelo del arquitecto). La foto es nuestro render desde el jardín (render/build/patio-dia.png),
+// recortada en vertical para que la celosía suba por toda la tarjeta.
+import { Image } from 'astro:assets';
+import patio from '../../assets/fotos/patio.webp';
+import { home } from '../../data/home';
+import type { Lang } from '../../i18n';
+import Title from '../ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].patio;
+---
+
+<section id="patio" class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4" aria-labelledby="patio-title">
+  <div class="grid gap-bloque lg:grid-cols-[1fr_1.1fr] lg:gap-4">
+    <div class="flex flex-col justify-between gap-bloque px-2.5 md:px-4 lg:py-4">
+      <Title id="patio-title" a={t.a} b={t.b} />
+      <p class="max-w-[40ch] text-subtitulo text-ink-2" data-reveal>{t.lead}</p>
+    </div>
+
+    <figure class="grain relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-paper-2 md:rounded-card lg:aspect-auto lg:h-[92svh] lg:max-h-[1000px]" data-reveal>
+      <Image
+        src={patio}
+        alt={t.alt}
+        widths={[640, 1024, 1600, 2560]}
+        sizes="(min-width: 1024px) 165vh, 240vw"
+        class="graded absolute inset-0 size-full object-cover"
+        data-parallax
+      />
+      <figcaption class="absolute bottom-4 left-4 right-4 z-10 md:bottom-6 md:left-6">
+        <span class="caption"><b>{t.captionStrong}</b> {t.caption}</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>

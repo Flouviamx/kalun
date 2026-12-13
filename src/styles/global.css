@@ -234,7 +234,7 @@
 
 /* Las fotos como una sola serie: los renders vienen de distintos momentos y con tonos de CG. `.graded` les da
    la misma gradación (un poco menos de saturación, más contraste y un punto cálido) y `.grain` les pone un grano
-   finísimo encima, que las acerca a una foto y disimula su resolución (1364 px). El contenedor ya va posicionado. */
+   finísimo encima, que las acerca a una foto y disimula la resolución de las del arquitecto (1364 px). El contenedor ya va posicionado. */
 .graded {
   filter: saturate(0.88) contrast(1.06) brightness(0.98) sepia(0.06);
 }

@@ -1,8 +1,8 @@
 ---
-// El penthouse: la fachada en hora azul. Arranca cerca de los dos últimos niveles y, con el scroll, se
+// El penthouse: la fachada en hora azul (nuestro render). Arranca cerca de la esquina de los dos últimos niveles y, con el scroll, se
 // aleja hasta mostrar el edificio entero: «en lo más alto» (src/scripts/motion.ts).
 import { Image } from 'astro:assets';
-import noche from '../../assets/fotos/fachada-noche.webp';
+import azul from '../../assets/fotos/fachada-azul.webp';
 import { home } from '../../data/home';
 import { site } from '../../data/site';
 import type { Lang } from '../../i18n';
@@ -21,11 +21,11 @@ const t = home[lang].penthouse;
   <div class="relative isolate flex min-h-[94svh] flex-col overflow-hidden rounded-[1.5rem] bg-[#0d1424] text-white md:rounded-card" data-ph data-nav-dark>
     <div class="grain relative h-[62svh] overflow-hidden md:absolute md:inset-0 md:h-auto">
       <Image
-        src={noche}
-        alt={lang === 'es' ? 'Fachada de Kalún en hora azul; el penthouse ocupa los dos últimos niveles' : 'Kalún’s façade at blue hour; the penthouse takes the top two floors'}
-        widths={[640, 1024, 1364]}
-        sizes="100vw"
-        class="graded size-full origin-[46%_30%] object-cover object-[46%_50%] will-change-transform"
+        src={azul}
+        alt={lang === 'es' ? 'Kalún en hora azul, con las ventanas encendidas; el penthouse ocupa la esquina de los dos últimos niveles' : 'Kalún at blue hour with its windows lit; the penthouse takes the corner of the top two floors'}
+        widths={[640, 1024, 1600, 2560]}
+        sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+        class="graded size-full origin-[70%_20%] object-cover object-[68%_50%] will-change-transform"
         data-ph-media
       />
       <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(10_14_28/0)_55%,rgb(13_20_36/1)_100%)] md:bg-[linear-gradient(90deg,rgb(10_14_28/0.55)_0%,rgb(10_14_28/0)_34%,rgb(10_14_28/0)_66%,rgb(10_14_28/0.6)_100%)]"></div>

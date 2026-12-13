@@ -144,7 +144,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 | 1 | ~~Aprobar la luz del hero~~ (13 dic) | listo |
 | 2 | Exteriores: el hero en las cuatro horas, aérea, patio y roof | 2–3 días |
 | 3 | ~~Datos reales: m² de los planos y las 20 unidades numeradas por nivel~~ (13 dic, sin publicar hasta que el cliente confirme; falta medir el penthouse) | listo |
-| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada | 3–4 días |
+| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio) | 3–4 días |
 | 5 | Interiores y cortes isométricos de los cinco modelos | ~1 semana |
 | 6 | El edificio 3D interactivo con las 20 unidades | 3–4 días |
 | 7 | Videos (tres formatos) y giro fotorrealista | 2–3 días de armado, más horas de render |

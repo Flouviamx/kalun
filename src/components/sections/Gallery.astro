@@ -20,6 +20,8 @@ const photo = (key: string) => {
   if (!img) throw new Error(`Falta la foto de la galería: ${key}`);
   return img.default;
 };
+// Nuestros renders miden 2560 px de ancho y los del arquitecto 1364: cada foto pide solo los anchos que tiene.
+const widths = (img: ImageMetadata) => [...[640, 1024, 1600, 2560].filter((w) => w < img.width), img.width];
 const pad = (n: number) => String(n).padStart(2, '0');
 const ringBtn =
   'ring size-12 bg-white/12 text-white backdrop-blur-md transition-colors duration-300 [--ring:rgb(255_255_255/0.55)] hover:bg-white/25';
@@ -40,7 +42,13 @@ const ringBtn =
       {
         t.items.map((it, i) => (
           <figure class="grain absolute inset-0" style={i === 0 ? 'z-index:1' : 'opacity:0'} aria-hidden={i === 0 ? 'false' : 'true'} data-slide>
-            <Image src={photo(it.photo)} alt={it.caption} widths={[640, 1024, 1364]} sizes="100vw" class="graded size-full object-cover" />
+            <Image
+              src={photo(it.photo)}
+              alt={it.caption}
+              widths={widths(photo(it.photo))}
+              sizes="(max-aspect-ratio: 4/3) 130vh, min(100vw, 1600px)"
+              class="graded size-full object-cover"
+            />
           </figure>
         ))
       }

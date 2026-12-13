@@ -12,6 +12,7 @@ Todo el contenido sale del sitio actual de Kalún (kalunmerida.com, revisado el 
 | Galería | `sections/Gallery.astro` | `home.ts › gallery` |
 | Departamentos | `sections/Models.astro` | `models.ts` |
 | Penthouse | `sections/Penthouse.astro` | `home.ts › penthouse` |
+| Patio central | `sections/Patio.astro` | `home.ts › patio` |
 | Lo incluido | `sections/Included.astro` | `details.ts › included` |
 | Roof y amenidades | `sections/Roof.astro` | `home.ts › roof`, `details.ts › amenities` |
 | Ubicación (tarjetas de tiempo) | `sections/Location.astro` | `site.ts`, `details.ts › destinations` |
@@ -28,12 +29,18 @@ La maqueta 3D de Departamentos (y su respaldo en HTML) enciende los niveles que 
 ## Para Google y para compartir
 
 - Las dos portadas llevan datos estructurados (`ApartmentComplex`, `src/lib/schema.ts`): nombre, dirección, teléfono, número de departamentos y amenidades, todo de `src/data/`.
-- La imagen para compartir (`public/og.jpg`, 1200 × 630) es la fachada dorada con su gradación, el logo y «Departamentos amueblados en renta · Campestre, Mérida».
+- La imagen para compartir (`public/og.jpg`, 1200 × 630) es nuestra fachada a la hora dorada (`render/build/hero-dorada-v3.png`) con la gradación de las fotos (`.graded`), una sombra abajo a la izquierda, el logo y «Departamentos amueblados en renta · Campestre, Mérida».
 - `src/pages/404.astro`: la página que no existe, con la marca y el camino de vuelta en los dos idiomas.
 
 ## Agenda tu visita y el buscador
 
 Tres preguntas (modelo, nombre y si visita esta semana, la próxima o por videollamada) arman el mensaje; se muestra como burbuja y se envía desde el WhatsApp de la persona. El sitio no guarda nada. El buscador «Encuentra tu departamento» hace lo mismo a pantalla completa, con una toma de la maqueta por modelo (`src/assets/maqueta/`, sacadas de la maqueta de noche con cada modelo encendido). Los dos usan `src/scripts/contact.ts`.
+
+## Las fotos y el patio central
+
+La portada, el penthouse, el patio y la galería usan nuestros renders aprobados (`render/build/`, convertidos a WebP de 2560 px en `src/assets/fotos/`): la fachada dorada (`fachada-dorada`), la de hora azul (`fachada-azul`), el patio (`patio`) y el roof (`roof-azul`). Los del arquitecto (1364 px) siguen en el roof, lo incluido, el contacto y la galería mientras llegan los demás. Solo se publican las tomas que André aprobó: la mañana, el día y la aérea esperan su visto bueno.
+
+La sección del patio central no estaba en el sitio actual: sale de los planos y del modelo del arquitecto (un patio-jardín entre las dos alas, junto a la escalera y el elevador, abierto a todos los pisos y con una celosía de madera de abajo arriba). Va a confirmarse con el cliente junto con lo demás.
 
 ## Las cifras de cada modelo
 

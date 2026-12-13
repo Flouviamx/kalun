@@ -60,9 +60,11 @@ export interface HomeCopy {
     prev: string;
     next: string;
     note: string;
-    items: { photo: 'fachada-34' | 'fachada-noche' | 'roof-atardecer' | 'roof-noche' | 'alberca' | 'caseta' | 'acceso-suv' | 'estacionamiento'; caption: string }[];
+    items: { photo: GalleryPhoto; caption: string }[];
   };
   penthouse: { kicker: string; text: string; price: string; cta: string; facts: string[] };
+  /** El patio central: el jardín entre las dos alas, con su celosía (sections/Patio.astro). */
+  patio: { a: string; b: string; lead: string; alt: string; captionStrong: string; caption: string };
   included: { a: string; b: string; lead: string; totalLabel: string; total: string; caption: string; captionStrong: string };
   roof: {
     a: string;
@@ -116,6 +118,9 @@ export interface HomeCopy {
   /** La pantalla de carga de la página. */
   loading: string;
 }
+
+/** Las fotos de la galería: las de src/assets/fotos. Las nuestras (render/) primero; las del arquitecto, mientras llegan las demás. */
+type GalleryPhoto = 'fachada-azul' | 'fachada-dorada' | 'patio' | 'roof-azul' | 'roof-atardecer' | 'alberca' | 'caseta' | 'estacionamiento';
 
 export const home: Record<Lang, HomeCopy> = {
   es: {
@@ -193,14 +198,14 @@ export const home: Record<Lang, HomeCopy> = {
       next: 'Foto siguiente',
       note: 'Imágenes ilustrativas del proyecto.',
       items: [
-        { photo: 'fachada-noche', caption: 'La fachada de noche' },
-        { photo: 'roof-atardecer', caption: 'El roof al atardecer' },
-        { photo: 'roof-noche', caption: 'El roof de noche' },
+        { photo: 'roof-azul', caption: 'La barra del roof en hora azul' },
+        { photo: 'patio', caption: 'El patio central, desde el jardín' },
         { photo: 'alberca', caption: 'La alberca del roof' },
+        { photo: 'roof-atardecer', caption: 'El roof al atardecer' },
         { photo: 'caseta', caption: 'La caseta de vigilancia' },
-        { photo: 'acceso-suv', caption: 'El acceso controlado' },
         { photo: 'estacionamiento', caption: 'El estacionamiento techado' },
-        { photo: 'fachada-34', caption: 'La fachada al atardecer' },
+        { photo: 'fachada-azul', caption: 'La fachada en hora azul' },
+        { photo: 'fachada-dorada', caption: 'La fachada a la hora dorada' },
       ],
     },
     penthouse: {
@@ -209,6 +214,14 @@ export const home: Record<Lang, HomeCopy> = {
       price: 'Precio por solicitud',
       cta: 'Quiero verlo',
       facts: ['2 niveles', 'Alberca privada', '3 recámaras', '2 cajones'],
+    },
+    patio: {
+      a: 'Un jardín en el centro.',
+      b: 'Abierto a todos los pisos.',
+      lead: 'Entre las dos alas de Kalún hay un patio con jardín, junto a la escalera y el elevador. Una celosía de madera lo recorre de abajo arriba y la luz del día baja por ella hasta las plantas.',
+      alt: 'El patio central de Kalún visto desde el jardín: plantas tropicales al pie de una celosía de madera que sube entre los pisos',
+      captionStrong: 'Patio central.',
+      caption: 'Desde el jardín, al mediodía.',
     },
     included: {
       a: 'Todo lo que necesitas',
@@ -383,14 +396,14 @@ export const home: Record<Lang, HomeCopy> = {
       next: 'Next photo',
       note: 'Illustrative images of the project.',
       items: [
-        { photo: 'fachada-noche', caption: 'The façade at night' },
-        { photo: 'roof-atardecer', caption: 'The rooftop at sunset' },
-        { photo: 'roof-noche', caption: 'The rooftop at night' },
+        { photo: 'roof-azul', caption: 'The rooftop bar at blue hour' },
+        { photo: 'patio', caption: 'The central courtyard, from the garden' },
         { photo: 'alberca', caption: 'The rooftop pool' },
+        { photo: 'roof-atardecer', caption: 'The rooftop at sunset' },
         { photo: 'caseta', caption: 'The gatehouse' },
-        { photo: 'acceso-suv', caption: 'The controlled access' },
         { photo: 'estacionamiento', caption: 'The covered parking' },
-        { photo: 'fachada-34', caption: 'The façade at sunset' },
+        { photo: 'fachada-azul', caption: 'The façade at blue hour' },
+        { photo: 'fachada-dorada', caption: 'The façade at golden hour' },
       ],
     },
     penthouse: {
@@ -399,6 +412,14 @@ export const home: Record<Lang, HomeCopy> = {
       price: 'Price on request',
       cta: 'I want to see it',
       facts: ['2 floors', 'Private pool', '3 bedrooms', '2 spaces'],
+    },
+    patio: {
+      a: 'A garden at the center.',
+      b: 'Open to every floor.',
+      lead: 'Between Kalún’s two wings there’s a courtyard garden, next to the stairs and the elevator. A wooden screen runs up its full height, and daylight falls through it to the plants.',
+      alt: 'Kalún’s central courtyard from the garden: tropical plants at the foot of a wooden screen that rises between the floors',
+      captionStrong: 'Central courtyard.',
+      caption: 'From the garden, at midday.',
     },
     included: {
       a: 'Everything you need',
