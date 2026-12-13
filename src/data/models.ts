@@ -27,7 +27,18 @@ export interface Model {
   figures: Figure[];
   specs: Spec[];
   note: Localized;
+  /** Superficie de los planos, a ejes (m²): POR CONFIRMAR, no se publica mientras `areasConfirmed` sea false. */
+  area: Area;
 }
+
+/** Lo techado y, si lo tiene, lo exterior (terraza). `null`: falta medirlo en los planos. */
+export interface Area {
+  interior: number | null;
+  outdoor?: number;
+}
+
+/** Las superficies salen de los planos (12.80 × 3.975 m y 12.00 × 8.025 m a ejes); el cliente no las ha confirmado. */
+export const areasConfirmed = false;
 
 const parking1: Spec = { label: { es: 'Estacionamiento', en: 'Parking' }, value: { es: '1 cajón techado', en: '1 covered space' } };
 const parking2: Spec = { label: { es: 'Estacionamiento', en: 'Parking' }, value: { es: '2 cajones techados', en: '2 covered spaces' } };
@@ -47,6 +58,7 @@ export const models: Model[] = [
       { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Lado jardín · niveles 1 a 5', en: 'Garden side · floors 1–5' } },
     ],
     note: { es: 'Ideal para una persona o pareja.', en: 'Ideal for one person or a couple.' },
+    area: { interior: 51 },
   },
   {
     id: 't02',
@@ -61,6 +73,7 @@ export const models: Model[] = [
       { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Lado calle · niveles 1 a 4', en: 'Street side · floors 1–4' } },
     ],
     note: { es: 'Sala-comedor más amplia y recámara con mayor privacidad.', en: 'Larger living-dining area and a more private bedroom.' },
+    area: { interior: 51 },
   },
   {
     id: 't04',
@@ -75,6 +88,7 @@ export const models: Model[] = [
       { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Niveles 2 a 5', en: 'Floors 2–5' } },
     ],
     note: { es: 'Recámaras separadas por el área social; cocina con lavandería.', en: 'Bedrooms separated by the living area; kitchen with laundry.' },
+    area: { interior: 96 },
   },
   {
     id: 't03',
@@ -89,6 +103,7 @@ export const models: Model[] = [
       { label: { es: 'Ubicación', en: 'Position' }, value: { es: 'Nivel 1, terraza al jardín', en: 'Floor 1, garden terrace' } },
     ],
     note: { es: 'Jardín sin mantenerlo, dentro de la ciudad.', en: 'A garden without the upkeep, inside the city.' },
+    area: { interior: 96, outdoor: 15 },
   },
   {
     id: 'ph',
@@ -104,6 +119,7 @@ export const models: Model[] = [
       parking2,
     ],
     note: { es: 'Con sala de TV. Precio por solicitud.', en: 'With a TV room. Price on request.' },
+    area: { interior: null },
   },
 ];
 

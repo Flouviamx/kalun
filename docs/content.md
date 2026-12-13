@@ -37,11 +37,15 @@ Tres preguntas (modelo, nombre y si visita esta semana, la próxima o por videol
 
 ## Las cifras de cada modelo
 
-La ficha y el buscador muestran cifras grandes (`models.ts › figures`): recámaras, baños, balcón y, en el penthouse, sus dos niveles. Son las que publica Kalún. Faltan los metros cuadrados, que serían la cifra principal si el cliente los da.
+La ficha y el buscador muestran cifras grandes (`models.ts › figures`): recámaras, baños, balcón y, en el penthouse, sus dos niveles. Son las que publica Kalún. Los metros cuadrados serían la cifra principal: ya salieron de los planos (`models.ts › area`, a ejes: ~51 m² el loft y el de 1 recámara, ~96 m² los de 2 recámaras y ~15 m² la terraza; el penthouse falta medirlo), pero no se publican mientras `areasConfirmed` sea false.
+
+## Las 20 unidades (sin publicar)
+
+`src/data/units.ts` dice qué modelo va en cada lugar de cada nivel, según las plantas de los planos (DEM-ARQ-104 a 109): 4 unidades en los niveles 1, 2 y 4, 5 en el 3 (tres lofts en el ala del jardín) y en el 5 un loft, uno de 2 recámaras y el penthouse, que sube al 6. Cuadra con lo que publica Kalún: 7 lofts, 4 de 1 recámara, 6 de 2 recámaras con balcón, 2 con terraza y el penthouse (`tests/units.test.ts`). El número de cada una (101 a 502) es propuesta nuestra: en los planos no tienen número. No se publica mientras `unitsConfirmed` sea false; es la base del edificio 3D con las 20 unidades.
 
 ## Por confirmar con el cliente
 
-- Fotos reales, planos de cada modelo y el número de unidades por nivel. Con los planos, la ficha de cada modelo puede llevar su plano con el cambio de nivel y pantalla completa (como la ficha de villa de Horizonte).
+- Fotos reales. Que confirme las superficies de los planos y la posición de cada unidad (ya en `src/data/`, sin publicar) y si quiere numerarlas como proponemos. Con los planos, la ficha de cada modelo puede llevar su plano con el cambio de nivel y pantalla completa (como la ficha de villa de Horizonte).
 - Los metros cuadrados de cada modelo.
 - Si el roof y el penthouse comparten el último nivel (la maqueta los dibuja por separado).
 - Precios por modelo, si los quieren publicar.
