@@ -7,7 +7,8 @@ El modelo («departamentos campestre MOD 3D6.dwg») son sólidos ACIS ordenados 
 1. LibreDWG (dwg2dxf) pasa el DWG a DXF, con los sólidos dentro.
 2. ezdxf lee cada sólido ACIS y lo vuelve malla (son poliédricos: caras planas y aristas rectas).
    LibreDWG parte los registros largos del ACIS en pedazos cortados en cualquier punto («coe» + «dge»);
-   fix_sat los vuelve a pegar antes de leerlos.
+   fix_sat los vuelve a pegar antes de leerlos. Las caras se leen con todos sus contornos: el mayor es el borde
+   y los demás son huecos (las ventanas y puertas de un muro), que ezdxf por sí solo rellena.
    También lee caras 3D, mallas y polifaces, y entra a los bloques (los árboles) con su transformación.
 3. Escribe un OBJ con un objeto y un material por capa, y un resumen JSON (capas, caras, medidas).
 
@@ -28,7 +29,9 @@ from pathlib import Path
 
 import ezdxf
 from ezdxf.acis import api as acis
-from ezdxf.math import Matrix44
+from ezdxf.math import Matrix44, Vec3
+from ezdxf.math.triangulation import mapbox_earcut_3d
+from ezdxf.render import MeshVertexMerger
 
 DWG2DXF = shutil.which("dwg2dxf") or str(Path.home() / ".local/opt/libredwg/bin/dwg2dxf")
 SOLIDS = {"3DSOLID", "REGION", "BODY", "SURFACE", "EXTRUDEDSURFACE", "LOFTEDSURFACE", "REVOLVEDSURFACE", "SWEPTSURFACE", "PLANESURFACE"}
@@ -67,6 +70,53 @@ def fix_sat(lines) -> list[str]:
     return out
 
 
+def _loop_points(loop) -> list[Vec3]:
+    """Los vértices de un contorno en orden; un arco queda como su cuerda (en este modelo casi no hay)."""
+    pts = []
+    for coedge in loop.coedges():
+        edge = coedge.edge
+        vertex = edge.end_vertex if coedge.sense else edge.start_vertex
+        pts.append(Vec3(vertex.point.location))
+    return pts
+
+
+def _area(pts: list[Vec3]) -> float:
+    n = Vec3()
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        n += a.cross(b)
+    return n.magnitude / 2
+
+
+def body_mesh(body, stats) -> MeshVertexMerger:
+    """Malla de un sólido ACIS poliédrico, con los huecos de cada cara (ventanas, puertas) respetados."""
+    m = None if body.transform.is_none else body.transform.matrix
+    mesh = MeshVertexMerger()
+    lump = body.lump
+    while not lump.is_none:
+        shell = lump.shell
+        while not shell.is_none:
+            face = shell.face
+            while not face.is_none:
+                if face.surface.type != "plane-surface":
+                    stats[f"cara curva:{face.surface.type}"] += 1
+                else:
+                    loops = [pts for pts in (_loop_points(lp) for lp in face.loops()) if len(pts) >= 3]
+                    if loops:
+                        loops.sort(key=_area, reverse=True)
+                        if m is not None:
+                            loops = [list(m.transform_vertices(pts)) for pts in loops]
+                        outer, holes = loops[0], loops[1:]
+                        polys = [list(t) for t in mapbox_earcut_3d(outer, holes)] if holes else [outer]
+                        if holes:
+                            stats["caras con hueco"] += 1
+                        for poly in polys:
+                            mesh.add_face(poly[::-1] if face.sense else poly)
+                face = face.next_face
+            shell = shell.next_shell
+        lump = lump.next_lump
+    return mesh
+
+
 def to_dxf(src: Path, out_dir: Path) -> Path:
     if src.suffix.lower() == ".dxf":
         return src
@@ -89,11 +139,11 @@ def walk(entities, matrix: Matrix44 | None, layer_of_insert: str | None, out: Co
                 sat = getattr(e, "sat", None)
                 bodies = acis.load(fix_sat(sat)) if sat else acis.load_dxf(e)
                 for body in bodies:
-                    for mesh in acis.mesh_from_body(body):
-                        if matrix is not None:
-                            mesh.transform(matrix)
-                        out.add(layer, mesh.vertices, mesh.faces)
-                        out.stats["acis"] += 1
+                    mesh = body_mesh(body, out.stats)
+                    if matrix is not None:
+                        mesh.transform(matrix)
+                    out.add(layer, mesh.vertices, mesh.faces)
+                    out.stats["acis"] += 1
             elif kind == "3DFACE":
                 pts = [e.dxf.vtx0, e.dxf.vtx1, e.dxf.vtx2, e.dxf.vtx3]
                 if pts[3].isclose(pts[2]):

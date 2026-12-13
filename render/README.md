@@ -28,3 +28,21 @@ ACIS en pedazos y `fix_sat` los vuelve a pegar antes de leerlos.
 - **Blender 5.2** con Cycles en GPU (Metal en la Mac; OptiX o CUDA en la PC de render).
 
 Las pruebas y el look se hacen en la Mac; los finales en alta y los videos, en la PC de render.
+
+## Recursos (Poly Haven, CC0)
+
+`python render/assets.py` baja a `render/assets/` (fuera de git, ~1 GB) los cielos de las cuatro horas, las
+texturas de los acabados y la vegetación. La lista de `assets.py` es la fuente de verdad: lo que pida una escena
+se agrega ahí, y cada máquina baja lo mismo. No hay palmeras en Poly Haven: se hacen por código en `scene.py`.
+
+## La escena
+
+```bash
+blender -b -P render/scene.py -- --shot hero --time golden --res 1600x900 --samples 128 --out render/build/hero.png
+```
+
+`scene.py` importa el OBJ (con su giro pasado a la malla: z arriba, en metros), asigna un material por capa
+(chukum, celosía de madera, cristal, aluminio, veneciano…), pone el cielo de la hora con su sol alineado a la
+toma, planta (árboles y matas de Poly Haven, palmeras y setos por código, pasto cerca de la cámara) y encuadra
+con verticales rectas (la cámara va nivelada y el encuadre se corre, como en fotografía de arquitectura).
+Las tomas viven en `SHOTS` y las horas en `HDRI`.
