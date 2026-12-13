@@ -18,6 +18,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
+from bmesh.geometry import intersect_face_point
 from mathutils import Euler, Vector
 
 HERE = Path(__file__).resolve().parent
@@ -150,15 +151,15 @@ def water(name: str):
     return mat
 
 
-def lawn(name: str):
+def lawn(name: str, dark=(0.065, 0.1, 0.028), light=(0.13, 0.17, 0.055)):
     """El pasto de los jardines visto de lejos: verde con manchas suaves (de cerca lo cubren las matas)."""
     mat, nt, bsdf = _nodes(name)
     noise = nt.nodes.new("ShaderNodeTexNoise")
     noise.inputs["Scale"].default_value = 0.35
     noise.inputs["Detail"].default_value = 8.0
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.065, 0.1, 0.028, 1)
-    ramp.color_ramp.elements[1].color = (0.13, 0.17, 0.055, 1)
+    ramp.color_ramp.elements[0].color = (*dark, 1)
+    ramp.color_ramp.elements[1].color = (*light, 1)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.9
@@ -268,11 +269,59 @@ def load_model(obj_path: Path) -> list[bpy.types.Object]:
         bm.free()
         for p in o.data.polygons:
             p.use_smooth = False
+    drop_doubled_walls(objs)
     mats = build_materials()
     for o in objs:
         o.data.materials.clear()
         o.data.materials.append(mats.get(o.name) or mats["0"])
     return objs
+
+
+def _plane_key(f: bmesh.types.BMFace) -> tuple[int, int] | None:
+    """El plano de una cara alineada a un eje, redondeado a 4 mm (las inclinadas no cuentan)."""
+    axis = max(range(3), key=lambda i: abs(f.normal[i]))
+    if abs(f.normal[axis]) < 0.999:
+        return None
+    return axis, round(f.calc_center_median()[axis] / 0.004)
+
+
+def drop_doubled_walls(objs: list[bpy.types.Object]) -> None:
+    """En el modelo, algunos muros del patio están dibujados dos veces en el mismo plano: el acabado exterior
+    (3D-MURO) y el interior (3d-muros_int). Dos caras en el mismo plano se tapan la luz una a la otra y el muro sale
+    negro (13 dic). Se borra la cara interior cuando una exterior la cubre entera; las que solo se tocan se quedan."""
+    outer = next((o for o in objs if o.name == "3D-MURO"), None)
+    inner = next((o for o in objs if o.name == "3d-muros_int"), None)
+    if outer is None or inner is None:
+        return
+    ob = bmesh.new()
+    ob.from_mesh(outer.data)
+    ob.normal_update()
+    planes: dict[tuple[int, int], list[bmesh.types.BMFace]] = {}
+    for f in ob.faces:
+        k = _plane_key(f)
+        if k:
+            planes.setdefault(k, []).append(f)
+    ib = bmesh.new()
+    ib.from_mesh(inner.data)
+    ib.normal_update()
+    gone = []
+    for f in ib.faces:
+        k = _plane_key(f)
+        if not k:
+            continue
+        near = [g for dk in (-1, 0, 1) for g in planes.get((k[0], k[1] + dk), [])]
+        if not near:
+            continue
+        c = f.calc_center_median()
+        # Cada esquina, 1 cm hacia el centro (en el borde, la prueba de "dentro" es ambigua), y el centro.
+        pts = [c] + [v.co + (c - v.co).normalized() * min(0.01, (c - v.co).length / 2) for v in f.verts]
+        if all(any(intersect_face_point(g, q) for g in near) for q in pts):
+            gone.append(f)
+    bmesh.ops.delete(ib, geom=gone, context="FACES")
+    ib.to_mesh(inner.data)
+    ib.free()
+    ob.free()
+    print(f"muros dobles: {len(gone)} caras interiores borradas")
 
 
 # ── Ventanas habitadas: cortinas y luces ────────────────────────────────────────────────────────────────────
@@ -660,7 +709,8 @@ GRASS_SCALE = (0.18, 0.3)
 GRASS_DENSITY = 450.0
 
 
-def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], center: Vector, radius: float) -> None:
+def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], center: Vector, radius: float,
+                  density: float = GRASS_DENSITY, scale: tuple[float, float] = GRASS_SCALE) -> None:
     """Matas de pasto sobre el jardín, solo cerca de la cámara (más lejos basta el color del pasto)."""
     if not grass:
         return
@@ -690,7 +740,7 @@ def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], c
     both = n.new("FunctionNodeBooleanMath")
     both.operation = "AND"
     dist_pts = n.new("GeometryNodeDistributePointsOnFaces")
-    dist_pts.inputs["Density"].default_value = GRASS_DENSITY
+    dist_pts.inputs["Density"].default_value = density
     info = n.new("GeometryNodeCollectionInfo")
     info.inputs["Separate Children"].default_value = True
     info.inputs["Reset Children"].default_value = True
@@ -703,7 +753,7 @@ def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], c
     rnd_rot.inputs["Max"].default_value = (0, 0, math.tau)
     rnd_scale = n.new("FunctionNodeRandomValue")
     rnd_scale.data_type = "FLOAT"
-    rnd_scale.inputs["Min"].default_value, rnd_scale.inputs["Max"].default_value = GRASS_SCALE
+    rnd_scale.inputs["Min"].default_value, rnd_scale.inputs["Max"].default_value = scale
     rnd_pick = n.new("FunctionNodeRandomValue")
     rnd_pick.data_type = "INT"
     rnd_pick.inputs["Min"].default_value = 0
@@ -967,10 +1017,227 @@ def plant(objs: list[bpy.types.Object], seed: int = 7) -> None:
     hedge("seto calle sur", Vector((83.2, 3.0, 0)), Vector((83.2, 10.6, 0)), 1.1, 0.8)
     hedge("seto calle norte", Vector((83.2, 29.8, 0)), Vector((83.2, 37.0, 0)), 1.1, 0.8)
     far_sidewalk()
-    scatter_grass(garden, grass, Vector(SHOTS.get(_CURRENT_SHOT, SHOTS["hero"])["loc"]), 34.0)
+    shot = SHOTS.get(_CURRENT_SHOT, SHOTS["hero"])
+    lawn = shot.get("grass", {})  # cuánto pasto y de qué tamaño, si la toma lo pide
+    scatter_grass(garden, grass, Vector(shot["loc"]), lawn.get("radius", 34.0), lawn.get("density", GRASS_DENSITY),
+                  lawn.get("scale", GRASS_SCALE))
     # Palmeras junto a las esquinas de la torre, como en el proyecto.
     for i, (x, y) in enumerate([(46.0, 29.5), (83.5, 29.8), (45.6, 10.4), (83.8, 10.6)]):
         instance(palms[i % len(palms)], Vector((x, y, 0)), 1.0)
+
+
+# ── El patio central ────────────────────────────────────────────────────────────────────────────────────────
+
+# El jardín del patio, en el nivel 01 (+2.85): de x 62.2 a 66.6 y de y 17.2 a 21.5, al pie de la celosía (y 21.6) y
+# abierto al cielo 18 m arriba. Las plantas son las de los renders del arquitecto: plataneras altas contra la celosía,
+# hoja ancha (anturio y calatea) y helechos abajo, y el pasto abierto al frente.
+PATIO_Z = 2.85
+# (planta, x, y, escala o altura en m, giro en grados)
+PATIO_PLANTS = [
+    ("platanera", 63.2, 20.8, 3.4, 20),
+    ("platanera", 65.9, 21.0, 2.6, 200),
+    ("platanera", 62.75, 18.3, 1.7, 110),
+    ("anturio", 64.5, 20.9, 1.7, 0),
+    ("anturio", 66.0, 19.5, 1.5, 140),
+    ("anturio", 62.9, 19.6, 1.4, 260),
+    ("calatea", 64.0, 19.9, 2.2, 30),
+    ("calatea", 66.1, 18.0, 1.9, 300),
+    ("calatea", 65.2, 20.3, 1.8, 90),
+    ("helecho", 62.7, 17.6, 1.2, 0),
+    ("helecho", 66.2, 17.4, 1.3, 120),
+    ("helecho", 63.6, 21.1, 1.4, 200),
+    ("helecho", 65.4, 21.2, 1.3, 60),
+]
+
+
+def append_plants(name: str) -> list[bpy.types.Collection]:
+    """Las plantas de Poly Haven que no traen niveles de detalle: cada variante (la letra al final del nombre) es una
+    colección, con todas sus piezas (tallo y hojas) juntas y centrada en el origen."""
+    path = ASSETS / "models" / name / f"{name}_2k.blend"
+    if not path.exists():
+        print(f"falta {name}")
+        return []
+    with bpy.data.libraries.load(str(path), link=False) as (src, dst):
+        dst.objects = [n for n in src.objects if "LOD" not in n]
+    groups: dict[str, bpy.types.Collection] = {}
+    for o in dst.objects:
+        if o is None or o.type != "MESH":
+            continue
+        variant = o.name.rsplit("_", 1)[-1]
+        coll = groups.get(variant) or groups.setdefault(variant, bpy.data.collections.new(f"{name}.{variant}"))
+        coll.objects.link(o)
+    for coll in groups.values():
+        xs = [o.location.x for o in coll.objects]
+        ys = [o.location.y for o in coll.objects]
+        cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
+        for o in coll.objects:
+            o.location = (o.location.x - cx, o.location.y - cy, o.location.z)
+    return [groups[k] for k in sorted(groups)]
+
+
+def banana_material():
+    """La hoja de la platanera: verde claro y algo encerado, con la nervadura central más clara, las venas paralelas en
+    relieve y luz que la atraviesa (a contraluz se enciende)."""
+    mat = bpy.data.materials.get("hoja de platanera")
+    if mat:
+        return mat
+    mat, nt, bsdf = _nodes("hoja de platanera")
+    n, links = nt.nodes, nt.links
+    tone = n.new("ShaderNodeAttribute")
+    tone.attribute_name = "tono"
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.055, 0.13, 0.022, 1)
+    ramp.color_ramp.elements[1].color = (0.12, 0.22, 0.045, 1)
+    links.new(tone.outputs["Fac"], ramp.inputs["Fac"])
+    uv = n.new("ShaderNodeUVMap")
+    sep = n.new("ShaderNodeSeparateXYZ")
+    links.new(uv.outputs["UV"], sep.inputs["Vector"])
+    off = n.new("ShaderNodeMath")
+    off.operation = "SUBTRACT"
+    off.inputs[1].default_value = 0.5
+    off.use_clamp = False
+    links.new(sep.outputs["X"], off.inputs[0])
+    dist = n.new("ShaderNodeMath")
+    dist.operation = "ABSOLUTE"
+    links.new(off.outputs[0], dist.inputs[0])
+    # La nervadura: una franja clara de un 3 % del ancho a cada lado del centro.
+    rib = n.new("ShaderNodeMapRange")
+    rib.inputs["From Min"].default_value = 0.0
+    rib.inputs["From Max"].default_value = 0.03
+    rib.inputs["To Min"].default_value = 1.0
+    rib.inputs["To Max"].default_value = 0.0
+    links.new(dist.outputs[0], rib.inputs["Value"])
+    mix = n.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs["B"].default_value = (0.34, 0.4, 0.14, 1)
+    links.new(rib.outputs["Result"], mix.inputs["Factor"])
+    links.new(ramp.outputs["Color"], mix.inputs["A"])
+    links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    # Las venas: salen de la nervadura hacia el borde, un poco inclinadas hacia la punta.
+    slant = n.new("ShaderNodeMath")
+    slant.operation = "MULTIPLY_ADD"
+    slant.inputs[1].default_value = 0.35
+    links.new(dist.outputs[0], slant.inputs[0])
+    links.new(sep.outputs["Y"], slant.inputs[2])
+    vec = n.new("ShaderNodeCombineXYZ")
+    links.new(slant.outputs[0], vec.inputs["X"])
+    wave = n.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "X"
+    wave.inputs["Scale"].default_value = 70.0
+    links.new(vec.outputs["Vector"], wave.inputs["Vector"])
+    bump = n.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.12
+    links.new(wave.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Roughness"].default_value = 0.38
+    bsdf.inputs["Specular IOR Level"].default_value = 0.55
+    trans = n.new("ShaderNodeBsdfTranslucent")
+    links.new(mix.outputs["Result"], trans.inputs["Color"])
+    shade = n.new("ShaderNodeMixShader")
+    shade.inputs["Fac"].default_value = 0.35
+    links.new(bsdf.outputs["BSDF"], shade.inputs[1])
+    links.new(trans.outputs["BSDF"], shade.inputs[2])
+    links.new(shade.outputs["Shader"], n["Material Output"].inputs["Surface"])
+    mat.use_backface_culling = False
+    return mat
+
+
+def make_banana(seed: int, height: float) -> bpy.types.Collection:
+    """Una platanera de jardín, como las de los renders del arquitecto (Poly Haven no tiene): una mata de la que salen
+    en abanico tallos largos, cada uno con una hoja ancha de bordes paralelos, doblada sobre su nervadura y arqueada por
+    su peso; las de afuera, más abiertas y caídas, las nuevas casi derechas."""
+    rnd = random.Random(seed)
+    coll = bpy.data.collections.new(f"platanera.{seed}")
+    me = bpy.data.meshes.new("hojas de platanera")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    tone_layer = bm.verts.layers.float.new("tono")
+    stems = bpy.data.curves.new("tallos de platanera", "CURVE")
+    stems.dimensions = "3D"
+    stems.bevel_depth = 1.0
+    stems.bevel_resolution = 2
+    n = rnd.randint(8, 11)
+    for i in range(n):
+        az = i * 2.39996 + rnd.uniform(-0.25, 0.25)
+        d = Vector((math.cos(az), math.sin(az), 0))
+        side = Vector((-d.y, d.x, 0))
+        age = rnd.random()  # 0 = la hoja nueva, derecha; 1 = la vieja, abierta y caída
+        tilt = 0.08 + 0.5 * age + rnd.uniform(0, 0.1)
+        stem_len = height * rnd.uniform(0.4, 0.52) * (1 - 0.25 * age)
+        blade = height * rnd.uniform(0.42, 0.55)
+        width = blade * rnd.uniform(0.27, 0.33)
+        curl = rnd.uniform(0.3, 0.7) + 1.2 * age
+        roll = rnd.uniform(-0.6, 0.6)
+        base = Vector((rnd.uniform(-0.15, 0.15), rnd.uniform(-0.15, 0.15), 0))
+        start = base + Vector((d.x * math.sin(tilt), d.y * math.sin(tilt), math.cos(tilt))) * stem_len
+        spl = stems.splines.new("POLY")
+        spl.points.add(1)
+        spl.points[0].co = (*base, 1)
+        spl.points[0].radius = 0.045 * height / 3
+        spl.points[1].co = (*start, 1)
+        spl.points[1].radius = 0.016 * height / 3
+        tone = rnd.random()
+        steps = 20
+        p = start.copy()
+        rows = []
+        for s in range(steps + 1):
+            t = s / steps
+            ang = tilt + curl * t * t
+            dirv = Vector((d.x * math.sin(ang), d.y * math.sin(ang), math.cos(ang)))
+            if s:
+                p = p + dirv * (blade / steps)
+            w = width * 0.5 * max(0.0, 1 - abs(2 * t - 1) ** 4) ** 0.5
+            r = roll * t
+            sd = side * math.cos(r) + dirv.cross(side) * math.sin(r)
+            up = dirv.cross(sd)  # la cara de arriba de la hoja
+            fold = 0.28 * w
+            row = []
+            for u, sign in ((0.0, -1), (0.5, 0), (1.0, 1)):
+                v = bm.verts.new(p + sd * (sign * w) - up * (fold if sign else 0.0))
+                v[tone_layer] = tone
+                row.append((v, (u, t)))
+            rows.append(row)
+        for a, b in zip(rows, rows[1:]):
+            for k in (0, 1):
+                quad = [a[k], a[k + 1], b[k + 1], b[k]]
+                face = bm.faces.new([q[0] for q in quad])
+                for loop, (_, uv) in zip(face.loops, quad):
+                    loop[uv_layer].uv = uv
+    bm.to_mesh(me)
+    bm.free()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    leaves = bpy.data.objects.new("hojas de platanera", me)
+    leaves.data.materials.append(banana_material())
+    coll.objects.link(leaves)
+    stem_ob = bpy.data.objects.new("tallos de platanera", stems)
+    stem_ob.data.materials.append(flat_cached("tallo de platanera", (0.075, 0.12, 0.035), 0.5))
+    coll.objects.link(stem_ob)
+    return coll
+
+
+def plant_patio(objs: list[bpy.types.Object]) -> None:
+    """Siembra el jardín del patio central (PATIO_PLANTS). Su pasto se ve de cerca: entre las matas se asoma el suelo, y
+    con el verde oscuro de los jardines de lejos se leía como grava; el del patio es más claro."""
+    garden = next((o for o in objs if o.name == "3D-JARDIN"), None)
+    if garden is not None:
+        garden.data.materials.append(lawn("pasto del patio", (0.1, 0.16, 0.04), (0.17, 0.25, 0.07)))
+        for poly in garden.data.polygons:
+            if poly.center.z > PATIO_Z - 0.5:
+                poly.material_index = len(garden.data.materials) - 1
+    kinds = {
+        "anturio": [c for c in append_plants("anthurium_botany_01") if c.name.endswith((".a", ".b", ".c"))],
+        "calatea": [c for c in append_plants("calathea_orbifolia_01") if c.name.endswith((".a", ".b", ".c"))],
+        "helecho": append_plants("fern_02"),
+    }
+    rnd = random.Random(5)
+    for i, (kind, x, y, size, rot) in enumerate(PATIO_PLANTS):
+        loc = Vector((x, y, PATIO_Z))
+        if kind == "platanera":
+            instance(make_banana(40 + i, size), loc, 1.0, math.radians(rot))
+        elif kinds.get(kind):
+            instance(rnd.choice(kinds[kind]), loc, size, math.radians(rot))
 
 
 # ── Personas ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1056,6 +1323,16 @@ SHOTS = {
     "frente": dict(loc=(64.5, 70.0, 6.0), target=(64.5, 20.0, 10.0), lens=32, sun=110),
     "aerea": dict(loc=(10.0, 75.0, 42.0), target=(60.0, 20.0, 6.0), lens=30, sun=130),
     "acceso": dict(loc=(25.0, 20.0, 1.6), target=(55.0, 20.0, 6.5), lens=24, sun=150),
+    # El patio central, desde el jardín (nivel 01) a la altura de los ojos, de frente a la celosía. El sol alto (71°,
+    # el de mediodía en primavera o verano) baja por la celosía hasta las plataneras: la madera se enciende y el
+    # jardín queda en sombra suave. Con el sol más alto el pasto salía blanco y su rebote verdeaba los muros; con el
+    # de lado (el pozo mide 4.4 m de ancho) no entraba. La exposición, para la sombra, como haría el fotógrafo; el
+    # tinte quita lo verde que el jardín le da a los muros, y el pasto, de cerca, va fino y tupido (13 dic).
+    "patio": dict(
+        loc=(64.4, 15.6, 4.45), target=(64.4, 21.6, 6.0), lens=14, sun=270, sun_el=71, exposure=3.6,
+        look="Base Contrast", white=(6500.0, 10.0),
+        grass=dict(radius=7.0, density=5000.0, scale=(0.08, 0.13)),
+    ),
 }
 
 
@@ -1080,7 +1357,7 @@ def setup_camera(shot: str) -> None:
 # ── Render ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def setup_render(res: str, samples: int, out: str, exposure: float = 0.0, look: str = "Medium High Contrast") -> None:
+def setup_render(res: str, samples: int, out: str, exposure: float = 0.0, look: str = "Medium High Contrast", white=None) -> None:
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -1107,6 +1384,9 @@ def setup_render(res: str, samples: int, out: str, exposure: float = 0.0, look: 
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = f"AgX - {look}"
     sc.view_settings.exposure = exposure
+    if white:  # el blanco de la escena (temperatura, tinte): lo que se corrige a neutro
+        sc.view_settings.use_white_balance = True
+        sc.view_settings.white_balance_temperature, sc.view_settings.white_balance_tint = white
     sc.render.filepath = out
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_depth = "16"
@@ -1167,8 +1447,9 @@ def main() -> None:
     ap.add_argument("--sun", type=float, help="azimut del sol en grados (por defecto, el de la toma)")
     ap.add_argument("--sun-el", type=float, help="altura mínima del sol en grados (por defecto, la de la toma o 9)")
     ap.add_argument("--sky", type=float, default=1.0, help="multiplica la luz del cielo (el relleno de las sombras)")
-    ap.add_argument("--exposure", type=float, default=0.0)
-    ap.add_argument("--look", default="Medium High Contrast", help="look de AgX: Punchy, High Contrast…")
+    ap.add_argument("--exposure", type=float, help="exposición (por defecto, la de la toma o 0)")
+    ap.add_argument("--look", help="look de AgX: Punchy, High Contrast… (por defecto, el de la toma o Medium High Contrast)")
+    ap.add_argument("--white", help="balance de blancos, temperatura,tinte (por defecto, el de la toma o ninguno)")
     ap.add_argument("--warm", type=float, help="cuánto se satura lo naranja (1 = nada; por defecto, el de la hora)")
     ap.add_argument("--cool", type=float, help="cuánto se satura lo azul (1 = nada; por defecto, el de la hora)")
     args = ap.parse_args(argv)
@@ -1187,10 +1468,14 @@ def main() -> None:
     setup_world(args.time, sun_az, args.sky, sun_el)
     if not args.no_plants:
         plant(objs)
+        plant_patio(objs)
     if not args.no_people:
         place_people(args.shot)
     setup_camera(args.shot)
-    setup_render(args.res, args.samples, args.out, args.exposure, args.look)
+    exposure = args.exposure if args.exposure is not None else shot.get("exposure", 0.0)
+    look = args.look or shot.get("look", "Medium High Contrast")
+    white = tuple(float(v) for v in args.white.split(",")) if args.white else shot.get("white")
+    setup_render(args.res, args.samples, args.out, exposure, look, white)
     warm, cool = GRADE.get(args.time, (1.0, 1.0))
     setup_grade(args.warm if args.warm is not None else warm, args.cool if args.cool is not None else cool)
     if args.save:

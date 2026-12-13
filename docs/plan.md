@@ -114,7 +114,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 - **Los exteriores, en curso.** Lo que André decidió el 13 dic:
   - **La noche es hora azul:** el cielo todavía azul y casi todos los cuartos encendidos.
   - **La aérea, con el entorno real:** la traza de la manzana alrededor de Calle 1-A Bis #324 (calles y lotes de OpenStreetMap), las casas vecinas como volúmenes claros y sencillos, y sus árboles.
-  - **El patio, desde el jardín:** en planta baja, a la altura de los ojos, con la celosía y los pisos subiendo y las verticales rectas.
+  - **El patio, desde el jardín:** en el nivel 01, a la altura de los ojos, con la celosía y los pisos subiendo y las verticales rectas.
   - **El roof, en hora azul:** la alberca encendida y la barra con luz cálida.
 
   El orden: el hero en hora azul (la primera toma, para aprobar), luego en la mañana y de día; el patio, el roof y al final la aérea, que pide armar el entorno. De cada toma nueva se enseña la primera antes de seguir.
@@ -123,6 +123,8 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
   - **Hora azul, aprobada:** el cielo con el sol abajo del horizonte, bajo para que ganen los cuartos, y el grado de la hora. El tercio de abajo queda oscuro y la planta baja sin luz (en el modelo no hay vidrio ahí): André lo aprobó así, sin luces inventadas.
   - **Mañana, en aprobación:** el sol entra por la calle (340°), la fachada de la calle al sol y el costado con luz rasante y la sombra de la palmera; el cielo visto más claro, de mañana.
   - **Día, en aprobación:** el sol alto casi de frente al costado (285°), blanco y nítido contra el azul con nubes.
+
+  **El patio, primera toma, en aprobación** (`render/build/patio-dia.png`): de frente a la celosía desde el jardín, a 1.6 m, con lente de 14 mm. El sol de mediodía (71°) baja por la celosía hasta las plataneras; el jardín queda en sombra suave y los muros, neutros. Las plantas son las de los renders del arquitecto: plataneras, anturios, calateas, helechos y pasto. Sin personas.
 
 ## Lo que sigue
 

@@ -53,6 +53,7 @@ MODELS = {
     "grass_medium_02": "pasto",
     "fern_02": "helecho",
     "calathea_orbifolia_01": "planta de interior",
+    "anthurium_botany_01": "anturio: hoja ancha y brillante, para el jardín del patio",
     "potted_plant_02": "planta en maceta",
 }
 MAPS = {"Diffuse": "diff", "Rough": "rough", "nor_gl": "nor_gl", "Displacement": "disp"}

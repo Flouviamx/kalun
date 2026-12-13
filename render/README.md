@@ -59,7 +59,8 @@ Montada así el 13 dic (RTX 3060 de 12 GB, en `Desktop\kalun`):
 
 `python render/assets.py` baja a `render/assets/` (fuera de git, ~1 GB) los cielos de las cuatro horas, las
 texturas de los acabados y la vegetación. La lista de `assets.py` es la fuente de verdad: lo que pida una escena
-se agrega ahí, y cada máquina baja lo mismo. No hay palmeras en Poly Haven: se hacen por código en `scene.py`.
+se agrega ahí, y cada máquina baja lo mismo. No hay palmeras ni plataneras en Poly Haven: se hacen por código en
+`scene.py`.
 
 ## La escena
 
@@ -72,7 +73,9 @@ blender -b -P render/scene.py -- --shot hero --time golden --res 1600x900 --samp
 hora, plafones encendidos), pone el cielo de la hora, planta (ficus y palmeras por código, árboles de isla de Poly
 Haven, setos y pasto cerca de la cámara), pone a las personas y encuadra con verticales rectas (la cámara va
 nivelada y el encuadre se corre, como en fotografía de arquitectura). Las tomas viven en `SHOTS` (con el azimut
-del sol que les conviene), las horas en `HDRI` y quién sale en cada toma en `PEOPLE`.
+del sol que les conviene), las horas en `HDRI` y quién sale en cada toma en `PEOPLE`. Una toma puede pedir además su
+exposición (`exposure`), su look de AgX (`look`), su balance de blancos (`white`: temperatura y tinte) y cuánto pasto
+y de qué tamaño (`grass`). El jardín del patio central se siembra siempre, con lo que dice `PATIO_PLANTS`.
 
 El sol lo pone una lámpara: el cielo se gira para que su sol caiga en el azimut de la toma y se topa en su brillo
 normal (un solo sol, sin un segundo disco reflejado en los vidrios); la lámpara va al menos a 9° (o a lo que pida
@@ -82,6 +85,7 @@ solo en esa toma.
 
 - `--sun <grados>` cambia el azimut del sol de la toma (0 = +x), para probar la luz.
 - `--sun-el <grados>` cambia su altura mínima.
+- `--exposure`, `--look` y `--white <temperatura,tinte>` cambian los de la toma.
 - `--warm <factor>` y `--cool <factor>` cambian cuánto se satura lo naranja y lo azul antes de AgX (1 = nada; los
   de cada hora están en `GRADE`).
 - `--no-plants` y `--no-people` quitan la vegetación o las personas (pruebas rápidas de luz y materiales).
@@ -129,6 +133,18 @@ datos; en la PC de render se instalan igual y se corre el mismo comando, con la 
   se ve pálido.
 - **Luces de los cuartos:** plafones al fondo, pegados al techo. Un foco cerca de la cortina deja un disco blanco
   en la tela.
+- **Muros dibujados dos veces:** en el modelo, algunos muros del patio tienen el acabado exterior (`3D-MURO`) y el
+  interior (`3d-muros_int`) en el mismo plano. Dos caras en el mismo plano se tapan la luz una a la otra y el muro
+  sale negro (el denoiser lo disfraza de verde oscuro). `drop_doubled_walls` borra la cara interior cuando una
+  exterior la cubre entera (110 caras); el hero no cambia. Para buscar algo así: un render en crudo, sin denoiser, y
+  pintar de un color de emisión cada capa sospechosa.
+- **El patio (13 dic):** el pozo mide 4.4 m de ancho y 18 m de alto, así que el sol solo entra alto y casi de frente
+  a la celosía (71°, el de mediodía en primavera o verano); de lado no entra. A 76° el pasto al sol salía blanco y su
+  rebote verdeaba los muros; a 71° baja por la celosía hasta las plataneras y el jardín queda en sombra suave. La
+  exposición va para la sombra (3.6, `Base Contrast`) y el tinte (10) quita lo verde de los muros: más tinte (15 o
+  35) vuelve salmón la madera y apaga las plantas. El pasto, de cerca, fino y tupido sobre un suelo más claro: con el
+  verde oscuro de los jardines de lejos, los huecos entre las matas se leían como grava. El bermuda de Poly Haven
+  sale café fuera de su sistema de nodos.
 - **Albedos reales:** asfalto de 0.075 a 0.13 y pasto un poco más claro; más oscuros, el suelo sale negro.
 - **Hojas comparativas:** al apilar renders en Blender, cada PNG de 16 bits se lee y se escribe como `Non-Color`.
   Si no, la gamma se aplica dos veces y la hoja se ve más oscura y dramática que el render (pasó el 13 dic).
