@@ -103,23 +103,27 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
   - la escena con materiales, cielo, vegetación, cortinas y plafones, y personas (`render/scene.py`, `render/people.py`);
   - los recursos de Poly Haven (`render/assets.py`);
   - la PC de render, montada el 13 dic (`render/README.md`).
-- **El hero, en aprobación:**
+- **El hero, aprobado (13 dic):** `render/build/hero-dorada-v3.png` (2560 × 1440).
   - hora dorada con `kloppenheim_06_puresky` y el sol de lado por la izquierda (215°, a 17° de altura);
   - el costado largo dorado y la fachada de la calle en sombra fresca con los cuartos encendidos;
   - el pasto de jardín corto y tupido, al sol entre las sombras de los árboles;
   - el grado de la hora dorada: lo naranja, más saturado antes de AgX, para que el costado al sol se vea dorado y no crema;
   - cuatro personas en la banqueta, de ropa clara (lino y gris piedra).
 
-  André eligió la luz base (13 dic; `Punchy` oscurecía más el primer plano) y cuatro arreglos: el sol al frente, la gente en el sol, la luz más cálida y el pasto más fino. La toma con todos es `render/build/hero-dorada-v3.png` (2560 × 1440; la anterior, `-v2`); falta que la apruebe.
-- **Lo que queda del hero** (visto en esa toma):
-  - el costado perdió la sombra del árbol en su base que tenía con el sol a 9°;
-  - el asfalto ocupa la esquina de abajo a la derecha, cruzado por las sombras de los árboles.
+  André eligió la luz base (`Punchy` oscurecía más el primer plano) y cuatro arreglos: el sol al frente, la gente en el sol, la luz más cálida y el pasto más fino. Quedan dos detalles que no pidió cambiar: el costado perdió la sombra del árbol en su base que tenía con el sol a 9°, y el asfalto ocupa la esquina de abajo a la derecha.
+- **Los exteriores, en curso.** Lo que André decidió el 13 dic:
+  - **La noche es hora azul:** el cielo todavía azul y casi todos los cuartos encendidos.
+  - **La aérea, con el entorno real:** la traza de la manzana alrededor de Calle 1-A Bis #324 (calles y lotes de OpenStreetMap), las casas vecinas como volúmenes claros y sencillos, y sus árboles.
+  - **El patio, desde el jardín:** en planta baja, a la altura de los ojos, con la celosía y los pisos subiendo y las verticales rectas.
+  - **El roof, en hora azul:** la alberca encendida y la barra con luz cálida.
+
+  El orden: el hero en hora azul (la primera toma, para aprobar), luego en la mañana y de día; el patio, el roof y al final la aérea, que pide armar el entorno. De cada toma nueva se enseña la primera antes de seguir.
 
 ## Lo que sigue
 
 | # | Qué | Estimado |
 |---|---|---|
-| 1 | Aprobar la luz del hero | lo primero en la PC |
+| 1 | ~~Aprobar la luz del hero~~ (13 dic) | listo |
 | 2 | Exteriores: el hero en las cuatro horas, aérea, patio y roof | 2–3 días |
 | 3 | Datos reales: m² de los planos y las 20 unidades numeradas por nivel | 1 día, en paralelo |
 | 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada | 3–4 días |
