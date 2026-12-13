@@ -101,14 +101,19 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 - **Listo:**
   - el modelo convertido (`render/convert_dwg.py`: los 1,690 sólidos, sin pérdida);
   - la escena con materiales, cielo, vegetación, cortinas y plafones, y personas (`render/scene.py`, `render/people.py`);
-  - los recursos de Poly Haven (`render/assets.py`).
+  - los recursos de Poly Haven (`render/assets.py`);
+  - la PC de render, montada el 13 dic (`render/README.md`).
 - **El hero, en aprobación:**
   - hora dorada con `kloppenheim_06_puresky` y el sol de lado por la izquierda (215°);
   - el costado largo dorado y la fachada de la calle en sombra fresca con los cuartos encendidos;
   - cuatro personas en la banqueta.
 
-  La luz base ya está en la escena; la alternativa más saturada es `--look Punchy`. Lo siguiente es renderizar las dos en alta en la PC y que André elija.
-- **Lo que falta mejorar del hero:** el primer plano (calle y pasto) queda oscuro y las personas se leen apenas.
+  La luz base ya está en la escena; la alternativa más saturada es `--look Punchy`. Las dos ya salieron en alta en la PC (13 dic, 2560 × 1440, `render/build/hero-dorada-base.png` y `-punchy.png`); falta que André elija. `Punchy` oscurece más el primer plano.
+- **Lo que falta mejorar del hero** (visto en los finales del 13 dic):
+  - el primer plano (calle y pasto) queda oscuro;
+  - las personas se leen apenas: la pareja que camina viste oscuro sobre pasto en sombra;
+  - el costado largo sale más crema que dorado;
+  - el asfalto vacío ocupa la esquina de abajo a la derecha.
 
 ## Lo que sigue
 

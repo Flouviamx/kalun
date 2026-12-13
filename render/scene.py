@@ -1080,6 +1080,9 @@ def main() -> None:
     ap.add_argument("--exposure", type=float, default=0.0)
     ap.add_argument("--look", default="Medium High Contrast", help="look de AgX: Punchy, High Contrast…")
     args = ap.parse_args(argv)
+    # Blender resuelve una ruta relativa desde la raíz del disco (en Windows, C:\render\…): se resuelve aquí,
+    # desde la carpeta de trabajo, igual en todas las máquinas.
+    args.out = str(Path(args.out).resolve())
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     global _CURRENT_SHOT

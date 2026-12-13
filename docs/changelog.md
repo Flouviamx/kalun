@@ -6,6 +6,8 @@
 - El modelo del arquitecto se convierte sin pérdida (`render/convert_dwg.py`) y se arma en Blender con materiales, cielo, vegetación y personas de MakeHuman (`render/scene.py`, `render/people.py`).
 - El hero, en hora dorada con el sol de lado: en aprobación.
 - El trabajo de render sigue en la PC de render; cómo montarla, en `render/README.md`.
+- La PC de render quedó montada: el material del cliente fuera del repo, LibreDWG para Windows sin compilar, el modelo convertido (los 1,690 sólidos), Poly Haven, MPFB y las ocho personas. Con la RTX 3060 en OptiX, el hero a 2560 × 1440 y 128 muestras tarda menos de un minuto (en la Mac, ~14).
+- `scene.py` resuelve `--out` desde la carpeta de trabajo: con una ruta relativa, Blender en Windows guardaba en la raíz del disco.
 - `CLAUDE.md` ya no es un symlink: importa `AGENTS.md` (`@AGENTS.md`), así la guía se lee igual en Windows.
 
 ## 21 nov 2026 · El croquis y la galería
@@ -70,5 +72,5 @@
 
 ## Pendientes
 
-- Crear el repo privado `Flouviamx/kalun`, subir este código y conectarlo al proyecto de Vercel (`vercel git connect`), para no volver a perder el trabajo y publicar con cada push.
+- Hacer privado el repo `Flouviamx/kalun`: ya existe y publica con cada push desde el 12 dic, pero hoy es público en GitHub.
 - Lo que falta confirmar con el cliente: ver `docs/content.md › Por confirmar`.

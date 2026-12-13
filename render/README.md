@@ -31,17 +31,28 @@ Desde el 13 dic todo el trabajo de render sigue en la PC de render (la Mac se su
 
 ### En la PC de render (Windows), una vez
 
-1. `git clone https://github.com/Flouviamx/kalun.git` y `npm ci` (Node 24). El plan completo está en
-   `docs/plan.md`.
+Montada así el 13 dic (RTX 3060 de 12 GB, en `Desktop\kalun`):
+
+1. `git clone https://github.com/Flouviamx/kalun.git` y `npm ci` con Node 24 (con fnm: `fnm exec --using=24
+   npm.cmd ci`). El plan completo está en `docs/plan.md`.
 2. Blender 5.2 con Cycles en OptiX. Mientras renderiza, Windows no debe suspenderse (Energía → Suspender: Nunca).
-3. `python render/assets.py` (Python 3; usa el `curl` de Windows): ~1 GB de Poly Haven.
-4. El modelo: la carpeta «kalun material» (no va al repo) y el modelo ya convertido, `kalun.obj`, `.mtl` y
-   `.json`, en `render/build/`. Para convertirlo ahí, `convert_dwg.py` pide `dwg2dxf` (LibreDWG) en el PATH y
-   `ezdxf` y `numpy`.
-5. Las personas: la extensión MPFB 2.0.18 (extensions.blender.org/add-ons/mpfb, o
+3. Python 3 se llama con `py` (en Windows, `python` abre la Microsoft Store). `py render/assets.py` baja ~1 GB de
+   Poly Haven con el `curl` de Windows.
+4. El material del cliente, de la carpeta «Kalun» de Drive, en `Desktop\kalun material` (no va al repo). El
+   modelo pesa más de 10 MB y se baja con el navegador.
+5. La conversión, sin compilar nada:
+   - LibreDWG: el `libredwg-0.15.*-win64.zip` oficial de github.com/LibreDWG/libredwg/releases (se coteja con el
+     `digest` de la release). Los archivos de su raíz (los `.exe` y las `.dll`) van en
+     `%USERPROFILE%\.local\opt\libredwg\bin`, que es donde `convert_dwg.py` lo busca.
+   - `ezdxf` y `numpy` en un entorno propio: `py -m venv %LOCALAPPDATA%\kalun-venv` y su `pip install ezdxf numpy`.
+   - Con el `python.exe` de ese entorno, `render/convert_dwg.py` como arriba (~16 s). Deben salir 1,690 sólidos;
+     las líneas «Overlong SAT line» de LibreDWG son los registros partidos que `fix_sat` vuelve a pegar.
+6. Las personas: la extensión MPFB 2.0.18 (extensions.blender.org/add-ons/mpfb, o
    `blender --command extension install-file --repo user_default --enable add-on-mpfb-v2.0.18.zip`) y los assets
-   de sistema de MakeHuman (`makehuman_system_assets_cc0.zip`, de static.makehumancommunity.org), descomprimidos
-   en la carpeta `data` de la extensión (`%APPDATA%\Blender Foundation\Blender\5.2\extensions\.user\user_default\mpfb\data`).
+   de sistema de MakeHuman
+   (files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip, 281 MB),
+   descomprimidos en la carpeta `data` de la extensión
+   (`%APPDATA%\Blender Foundation\Blender\5.2\extensions\.user\user_default\mpfb\data`).
    Después, `blender -b -P render/people.py -- --count 8`.
 
 ## Recursos (Poly Haven, CC0)
