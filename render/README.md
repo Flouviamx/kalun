@@ -27,7 +27,22 @@ ACIS en pedazos y `fix_sat` los vuelve a pegar antes de leerlos.
   (`python3 -m venv … && pip install ezdxf numpy`).
 - **Blender 5.2** con Cycles en GPU (Metal en la Mac; OptiX o CUDA en la PC de render).
 
-Las pruebas y el look se hacen en la Mac; los finales en alta y los videos, en la PC de render.
+Desde el 13 dic todo el trabajo de render sigue en la PC de render (la Mac se suspende y tarda ~14 min por final).
+
+### En la PC de render (Windows), una vez
+
+1. `git clone https://github.com/Flouviamx/kalun.git` y `npm ci` (Node 24). En Windows, `CLAUDE.md` llega como
+   un archivo con el texto `AGENTS.md`: la guía es `AGENTS.md`, y el plan, `docs/plan.md`.
+2. Blender 5.2 con Cycles en OptiX. Mientras renderiza, Windows no debe suspenderse (Energía → Suspender: Nunca).
+3. `python render/assets.py` (Python 3; usa el `curl` de Windows): ~1 GB de Poly Haven.
+4. El modelo: la carpeta «kalun material» (no va al repo) y el modelo ya convertido, `kalun.obj`, `.mtl` y
+   `.json`, en `render/build/`. Para convertirlo ahí, `convert_dwg.py` pide `dwg2dxf` (LibreDWG) en el PATH y
+   `ezdxf` y `numpy`.
+5. Las personas: la extensión MPFB 2.0.18 (extensions.blender.org/add-ons/mpfb, o
+   `blender --command extension install-file --repo user_default --enable add-on-mpfb-v2.0.18.zip`) y los assets
+   de sistema de MakeHuman (`makehuman_system_assets_cc0.zip`, de static.makehumancommunity.org), descomprimidos
+   en la carpeta `data` de la extensión (`%APPDATA%\Blender Foundation\Blender\5.2\extensions\.user\user_default\mpfb\data`).
+   Después, `blender -b -P render/people.py -- --count 8`.
 
 ## Recursos (Poly Haven, CC0)
 

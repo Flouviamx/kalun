@@ -1,5 +1,12 @@
 # Historial
 
+## 13 dic 2026 · Renders nuevos y la PC de render
+
+- Con el material del cliente (planos, modelo 3D y renders de Cabrera Arqs) empezó el rediseño con renders propios: lo decidido, los datos de los planos y lo que sigue, en [`plan.md`](./plan.md).
+- El modelo del arquitecto se convierte sin pérdida (`render/convert_dwg.py`) y se arma en Blender con materiales, cielo, vegetación y personas de MakeHuman (`render/scene.py`, `render/people.py`).
+- El hero, en hora dorada con el sol de lado: en aprobación.
+- El trabajo de render sigue en la PC de render; cómo montarla, en `render/README.md`.
+
 ## 21 nov 2026 · El croquis y la galería
 
 - La fachada en línea se rehízo como croquis de arquitecto: tres grosores, trazos a mano, sombras, reflejos, palmeras con foliolos, árboles con volumen y una persona a escala; ningún árbol queda cortado y los bordes se desvanecen.

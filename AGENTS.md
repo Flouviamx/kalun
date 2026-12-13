@@ -6,7 +6,7 @@ Este archivo es el **índice**. `CLAUDE.md` es un symlink a este mismo archivo. 
 
 ## Inicio obligatorio
 
-1. `git status --short`: conserva cualquier trabajo local ajeno.
+1. `git pull --rebase` y `git status --short`: conserva cualquier trabajo local ajeno.
 2. Abre el documento de `docs/` que corresponde a la tarea.
 3. Verifica el dato en `src/data/` antes de cambiarlo.
 4. Al terminar, anota el cambio en [`docs/changelog.md`](./docs/changelog.md), corre `npm run verify` y haz commit.
@@ -47,7 +47,7 @@ Runtime: Node 24 (`.nvmrc` y `engines`).
 - **Código por capas.** Datos en `src/data/`, lógica pura y probada en `src/lib/`, scripts del navegador en `src/scripts/`, secciones en `components/sections/`, layout en `components/layout/`, primitivas en `components/ui/`.
 - **Movimiento contenido:** fade con subida leve, resortes suaves y todo atado al scroll. Con reduced motion no hay animación ni Lenis y todo se ve; si el JS no llega en 3 s, el `<head>` muestra todo.
 - **Mientras sea mockup no se indexa:** `site.indexable = false` (meta robots) y `public/robots.txt` con `Disallow: /`. Se cambian juntos al entregar.
-- **Respaldo:** el repo todavía no está en GitHub; si se pierde la carpeta, se pierde el código (pasó el 13 nov 2026). Falta crear el repo privado `Flouviamx/kalun` y conectarlo a Vercel ([`docs/deploy.md`](./docs/deploy.md)).
+- **Varias computadoras:** el repo `Flouviamx/kalun` (GitHub) es la única fuente de verdad desde el 12 dic y cada push a `main` publica la vista previa ([`docs/deploy.md`](./docs/deploy.md)). Se trabaja en la Mac y en la PC de render: al empezar, `git pull --rebase`; al terminar, commit y push. El material del cliente (planos, modelo y renders) no va al repo.
 - Validar siempre en el teléfono (390 px): sin scroll horizontal ni texto cortado.
 
 ## Directorio de documentación
@@ -58,6 +58,8 @@ Runtime: Node 24 (`.nvmrc` y `engines`).
 | Secciones, datos y de dónde sale cada uno | [`docs/content.md`](./docs/content.md) |
 | Vista previa en Vercel y entrega al cliente | [`docs/deploy.md`](./docs/deploy.md) |
 | Historial de cambios y pendientes | [`docs/changelog.md`](./docs/changelog.md) |
+| El rediseño con renders nuevos: lo decidido, los datos de los planos y lo que sigue | [`docs/plan.md`](./docs/plan.md) |
+| Renders: del modelo del arquitecto a la escena, las personas y la PC de render | [`render/README.md`](./render/README.md) |
 
 ## Fuentes de verdad
 

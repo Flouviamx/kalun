@@ -29,7 +29,7 @@ SITE = {"x": (-12.0, 110.0), "y": (-22.0, 64.0)}
 TOWER = {"x": (47.3, 82.3), "y": (12.6, 27.6)}
 
 HDRI = {
-    "golden": ("kloppenheim_06_puresky", 0.9),
+    "golden": ("kloppenheim_06_puresky", 0.36),  # relleno bajo: sombra fresca y fachada dorada (13 dic)
     "morning": ("qwantani_morning_puresky", 1.0),
     "day": ("kloofendal_48d_partly_cloudy_puresky", 1.0),
     "blue": ("qwantani_dusk_2_puresky", 1.6),
@@ -406,8 +406,9 @@ def sun_in_hdri(img: bpy.types.Image) -> tuple[float, float, float]:
     return azimuth, elevation, cap
 
 
-def setup_world(time_of_day: str, sun_azimuth_deg: float) -> None:
+def setup_world(time_of_day: str, sun_azimuth_deg: float, sky: float = 1.0) -> None:
     name, strength = HDRI[time_of_day]
+    strength *= sky
     world = bpy.data.worlds.new(time_of_day)
     bpy.context.scene.world = world
     world.use_nodes = True
@@ -1030,7 +1031,7 @@ def setup_camera(shot: str) -> None:
 # ── Render ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def setup_render(res: str, samples: int, out: str) -> None:
+def setup_render(res: str, samples: int, out: str, exposure: float = 0.0, look: str = "Medium High Contrast") -> None:
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -1055,8 +1056,8 @@ def setup_render(res: str, samples: int, out: str) -> None:
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.resolution_percentage = 100
     sc.view_settings.view_transform = "AgX"
-    sc.view_settings.look = "AgX - Medium High Contrast"
-    sc.view_settings.exposure = 0.0
+    sc.view_settings.look = f"AgX - {look}"
+    sc.view_settings.exposure = exposure
     sc.render.filepath = out
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_depth = "16"
@@ -1075,6 +1076,9 @@ def main() -> None:
     ap.add_argument("--no-plants", action="store_true")
     ap.add_argument("--no-people", action="store_true")
     ap.add_argument("--sun", type=float, help="azimut del sol en grados (por defecto, el de la toma)")
+    ap.add_argument("--sky", type=float, default=1.0, help="multiplica la luz del cielo (el relleno de las sombras)")
+    ap.add_argument("--exposure", type=float, default=0.0)
+    ap.add_argument("--look", default="Medium High Contrast", help="look de AgX: Punchy, High Contrast…")
     args = ap.parse_args(argv)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1082,13 +1086,13 @@ def main() -> None:
     _CURRENT_SHOT = args.shot
     objs = load_model(Path(args.obj))
     dress_windows(objs, args.time)
-    setup_world(args.time, args.sun if args.sun is not None else SHOTS[args.shot]["sun"])
+    setup_world(args.time, args.sun if args.sun is not None else SHOTS[args.shot]["sun"], args.sky)
     if not args.no_plants:
         plant(objs)
     if not args.no_people:
         place_people(args.shot)
     setup_camera(args.shot)
-    setup_render(args.res, args.samples, args.out)
+    setup_render(args.res, args.samples, args.out, args.exposure, args.look)
     if args.save:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args.out).with_suffix(".blend")))
     bpy.ops.render.render(write_still=True)
