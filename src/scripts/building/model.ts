@@ -1,7 +1,8 @@
 // La maqueta de Kalún, hecha por código a partir de sus renders y sus planos: la torre con las bandas de
 // madera al frente, los balcones con barandal de vidrio y el costado con ventanas verticales y celosías.
 // Como en los planos, son planta baja y seis niveles: en el 5 y el 6, el ala de la calle (al frente) es el
-// penthouse, con su terraza, su alberca privada y su pérgola en el 6; el ala del jardín (al fondo) tiene
+// penthouse, con su terraza y su alberca privada en el 5, abiertas a doble altura bajo un marco con pérgola;
+// el ala del jardín (al fondo) tiene
 // departamentos en el 5 y las amenidades en el 6 (la terraza con alberca y barra, y el gimnasio y el
 // coworking). Nada va encima del penthouse. Es una maqueta de estudio: proporciones y carácter, no un
 // levantamiento. Cada nivel (o medio nivel) es un grupo con su vidrio, que se enciende.
@@ -188,41 +189,96 @@ function seam(b: Builder, h: number, side: 'calle' | 'jardin') {
   b.box(mat.stone, -W / 2, W / 2, SLAB, h, z0, z1);
 }
 
-/** El nivel alto del penthouse (ala de la calle): un volumen a la izquierda y la terraza con alberca privada y pérgola. */
-function penthouseUpper(b: Builder, g: THREE.Material, pool: THREE.Material, h: number) {
+/**
+ * El penthouse, como en sus planos (DEM-ARQ-114 y 115): el frente de las láminas es el lado derecho. En la esquina
+ * del costado largo, la recámara con su balcón en los dos niveles; el resto del frente es la terraza con la alberca
+ * privada en el nivel 5 (N.P.T. +15.40), abierta a doble altura bajo un marco que remata con la pérgola arriba del 6.
+ */
+const PH_XT = -3.0; // donde empieza la terraza, desde el costado largo
+const PH_ZT = 7.3; // el ventanal de la sala hacia la terraza
+/** La sala es de doble altura: en el 6 no hay losa sobre ella, y el ventanal sube entero los dos niveles. */
+const PH_VOID = [-1.9, 5.5, PH_ZT - 4] as const;
+
+/** Lo que comparten los dos niveles: los muros del costado largo, del fondo y del opuesto hasta la terraza, y la
+ *  crujía de la recámara al frente, con su banda de madera, su ventanal y su balcón. */
+function penthouseShell(b: Builder, g: THREE.Material, h: number) {
   const zFront = D / 2;
-  const xT = 1.4; // donde empieza la terraza
-  const zT = 1.5;
-  b.box(mat.stone, -W / 2, W / 2, 0, SLAB, -D / 2, zFront);
-  // Volumen cerrado: la parte izquierda completa y el fondo de la derecha
-  b.box(mat.stone, -W / 2, -W / 2 + 0.35, SLAB, h, -D / 2, zFront - 0.6);
+  const zGlass = zFront - BAL;
+  const xi0 = -W / 2 + STRIP;
+  b.box(mat.stone, -W / 2, -W / 2 + 0.35, SLAB, h, -D / 2, -5.4);
+  slats(b, -W / 2 + 0.02, -W / 2 + 0.32, SLAB, h, -5.4, -0.6, 'z');
+  b.box(mat.stone, -W / 2, -W / 2 + 0.35, SLAB, h, -0.6, zFront - 0.4);
+  b.box(mat.stone, W / 2 - 0.35, W / 2, SLAB, h, -D / 2, PH_ZT);
   b.box(mat.stone, -W / 2, W / 2, SLAB, h, -D / 2, -D / 2 + 0.35);
-  b.box(mat.stone, W / 2 - 0.35, W / 2, SLAB, h, -D / 2, zT);
-  b.box(g, -W / 2 + 0.35, xT, SLAB, h, zFront - 0.66, zFront - 0.6);
-  b.box(mat.stone, xT - 0.3, xT, SLAB, h, zT, zFront - 0.6);
-  b.box(g, xT, W / 2 - 0.35, SLAB, h, zT - 0.06, zT);
-  sideGlass(b, g, SLAB + 0.2, h - 0.2, -8, 6);
-  // Terraza: deck, alberca, jardineras y la pérgola de listones
-  b.box(mat.deck, xT, W / 2, SLAB, SLAB + 0.06, zT, zFront);
-  b.box(pool, xT + 0.8, W / 2 - 0.9, SLAB, SLAB + 0.12, zT + 0.8, zT + 5.6);
-  b.box(mat.stone, xT + 0.6, W / 2 - 0.7, SLAB, SLAB + 0.5, zT + 0.6, zT + 0.8);
-  b.box(mat.stone, xT, W / 2, SLAB, SLAB + 0.8, zFront - 0.7, zFront);
-  b.box(mat.stone, W / 2 - 0.3, W / 2, SLAB, SLAB + 0.8, zT, zFront);
-  for (let x = xT + 0.5; x < W / 2 - 0.5; x += 1.1) {
-    const s = new THREE.SphereGeometry(0.55, 14, 10);
-    s.scale(1, 0.7, 1);
-    s.translate(x, SLAB + 1.0, zFront - 0.35);
+  for (const z of SIDE_SLITS) {
+    b.box(g, -W / 2 - 0.03, -W / 2 + 0.05, SLAB + 0.55, h - 0.35, z, z + 0.48);
+    if (z < PH_ZT - 0.6) b.box(g, W / 2 - 0.05, W / 2 + 0.03, SLAB + 0.55, h - 0.35, z, z + 0.48);
+  }
+  // La crujía de la recámara: banda de madera, muro de regreso, ventanal remetido y balcón
+  slats(b, -W / 2, xi0, 0, h, zFront - 0.4, zFront, 'x');
+  b.box(mat.stone, -W / 2 + 0.35, xi0, SLAB, h, zGlass, zFront - 0.4);
+  b.box(mat.stone, xi0, PH_XT, 0, SLAB, zGlass, zFront);
+  b.box(g, xi0, PH_XT, SLAB, h, zGlass - 0.06, zGlass);
+  for (const x of [xi0, (xi0 + PH_XT) / 2]) b.box(mat.frame, x - 0.05, x + 0.05, SLAB, h, zGlass, zGlass + 0.05);
+  b.box(mat.stone, PH_XT - 0.28, PH_XT, SLAB, h, zGlass, zFront);
+  b.box(mat.rail, xi0, PH_XT - 0.28, SLAB, SLAB + 1.05, zFront - 0.1, zFront - 0.04);
+  b.box(mat.frame, xi0, PH_XT - 0.28, SLAB + 1.03, SLAB + 1.08, zFront - 0.11, zFront - 0.03);
+  // El ventanal hacia la terraza, de piso a techo, con sus manguetes
+  b.box(g, PH_XT, W / 2 - 0.35, SLAB, h, PH_ZT - 0.06, PH_ZT);
+  for (let x = PH_XT + 1.5; x < W / 2 - 0.5; x += 1.5) b.box(mat.frame, x - 0.04, x + 0.04, SLAB, h, PH_ZT, PH_ZT + 0.05);
+  // Las dos columnas del marco, en las esquinas del frente de la terraza
+  for (const x of [PH_XT, W / 2 - 0.36]) b.box(mat.stone, x, x + 0.36, SLAB, h, zFront - 0.4, zFront);
+}
+
+/** El nivel 5 del penthouse: la sala abierta a la terraza, con su deck, la alberca, el pretil y las jardineras. */
+function penthouseLower(b: Builder, g: THREE.Material, pool: THREE.Material, h: number) {
+  const zFront = D / 2;
+  b.box(mat.stone, -W / 2, W / 2, 0, SLAB, -D / 2, zFront - BAL);
+  b.box(mat.stone, PH_XT, W / 2, 0, SLAB, zFront - BAL, zFront);
+  penthouseShell(b, g, h);
+  const x0 = PH_XT;
+  const x1 = W / 2 - 0.35;
+  b.box(mat.deck, x0, x1, SLAB, SLAB + 0.06, PH_ZT, zFront - 0.4);
+  // La alberca corre a lo largo del frente, como en la lámina
+  b.box(pool, x0 + 0.9, x1 - 2.4, SLAB, SLAB + 0.12, PH_ZT + 1.5, PH_ZT + 3.1);
+  b.box(mat.stone, x0 + 0.7, x1 - 2.2, SLAB, SLAB + 0.2, PH_ZT + 1.3, PH_ZT + 1.5);
+  // Pretil bajo con barandal de vidrio al frente y al costado
+  b.box(mat.stone, x0 + 0.36, x1, SLAB, SLAB + 0.5, zFront - 0.4, zFront);
+  b.box(mat.rail, x0 + 0.36, x1, SLAB + 0.5, SLAB + 1.1, zFront - 0.24, zFront - 0.18);
+  b.box(mat.stone, W / 2 - 0.35, W / 2, SLAB, SLAB + 0.5, PH_ZT, zFront - 0.4);
+  b.box(mat.rail, W / 2 - 0.22, W / 2 - 0.16, SLAB + 0.5, SLAB + 1.1, PH_ZT, zFront - 0.4);
+  for (const z of [PH_ZT + 0.6, zFront - 0.9]) {
+    b.box(mat.stone, x1 - 1.3, x1 - 0.1, SLAB, SLAB + 0.5, z - 0.35, z + 0.35);
+    const s = new THREE.SphereGeometry(0.6, 14, 10);
+    s.scale(1, 0.8, 1);
+    s.translate(x1 - 0.7, SLAB + 0.95, z);
     b.add(mat.plant, s);
   }
-  for (const [x, z] of [
-    [W / 2 - 0.2, zFront - 0.2],
-    [xT + 0.2, zFront - 0.2],
-  ] as const) b.box(mat.stone, x - 0.18, x + 0.18, SLAB, h, z - 0.18, z + 0.18);
-  b.box(mat.stone, xT, W / 2, h - 0.3, h, zFront - 0.4, zFront);
-  for (let x = xT + 0.3; x < W / 2; x += 0.42) b.box(mat.wood, x, x + 0.12, h - 0.26, h - 0.06, zT, zFront - 0.4);
-  // Su techo: nada va encima del penthouse
-  b.box(mat.stone, -W / 2, xT, h - 0.3, h, -D / 2, zFront);
-  b.box(mat.stone, xT, W / 2, h - 0.3, h, -D / 2, zT);
+}
+
+/** El nivel 6 del penthouse: cerrado sobre la terraza, que queda abierta a doble altura; arriba, el remate del
+ *  marco y la pérgola de listones. Nada va encima del penthouse. */
+function penthouseUpper(b: Builder, g: THREE.Material, h: number) {
+  const zFront = D / 2;
+  const [v0, v1, vz] = PH_VOID;
+  b.box(mat.stone, -W / 2, W / 2, 0, SLAB, -D / 2, vz);
+  b.box(mat.stone, -W / 2, v0, 0, SLAB, vz, PH_ZT);
+  b.box(mat.stone, v1, W / 2, 0, SLAB, vz, PH_ZT);
+  b.box(mat.stone, -W / 2, PH_XT, 0, SLAB, PH_ZT, zFront - BAL);
+  b.box(mat.stone, -W / 2 + STRIP, PH_XT, 0, SLAB, zFront - BAL, zFront);
+  penthouseShell(b, g, h);
+  // Donde la sala sube a doble altura, el ventanal sigue por el canto que no hay
+  b.box(g, v0, v1, 0, SLAB, PH_ZT - 0.06, PH_ZT);
+  for (let x = PH_XT + 1.5; x < v1; x += 1.5) if (x > v0) b.box(mat.frame, x - 0.04, x + 0.04, 0, SLAB, PH_ZT, PH_ZT + 0.05);
+  sideGlass(b, g, SLAB + 0.2, h - 0.2, -8, 6);
+  // Techo; sobre la banda de madera no, para que la madera llegue arriba limpia
+  b.box(mat.stone, -W / 2, W / 2, h - 0.3, h, -D / 2, PH_ZT);
+  b.box(mat.stone, -W / 2, PH_XT, h - 0.3, h, PH_ZT, zFront - 0.4);
+  b.box(mat.stone, -W / 2 + STRIP, PH_XT, h - 0.3, h, zFront - 0.4, zFront);
+  // El marco: la viga del frente y la del costado, y la pérgola entre ellas
+  b.box(mat.stone, PH_XT, W / 2, h - 0.45, h, zFront - 0.4, zFront);
+  b.box(mat.stone, W / 2 - 0.36, W / 2, h - 0.45, h, PH_ZT, zFront);
+  for (let x = PH_XT + 0.3; x < W / 2 - 0.4; x += 0.42) b.box(mat.wood, x, x + 0.12, h - 0.38, h - 0.12, PH_ZT, zFront - 0.4);
 }
 
 /**
@@ -345,14 +401,14 @@ export function buildKalun(): Building {
     typicalLevel(b, g5, LV);
     seam(b, LV, 'jardin');
   });
-  // El penthouse: el nivel 5 del ala de la calle (como los demás, con balcones) y encima su nivel alto.
+  // El penthouse: el nivel 5 del ala de la calle, con la terraza y la alberca, y encima su nivel 6.
   const phGlass = glass();
   const phPool = water();
   add('ph', y5, LV * 2, phGlass, 0, CALLE, front(LV * 2, 0.75), (b) => {
-    typicalLevel(b, phGlass, LV);
+    penthouseLower(b, phGlass, phPool, LV);
     seam(b, LV, 'calle');
     const up = new Builder(CALLE);
-    penthouseUpper(up, phGlass, phPool, LV);
+    penthouseUpper(up, phGlass, LV);
     seam(up, LV, 'calle');
     // El nivel alto va encima del bajo dentro del mismo grupo
     const tmp = new THREE.Group();
