@@ -97,7 +97,7 @@ const thumb = (x: Model) => {
       </div>
     </div>
 
-    <Plan lang={lang} model={model} class="mt-bloque" />
+    <Plan lang={lang} plans={model.plans} alt={(floor) => t.plan.alt(model, floor)} class="mt-bloque" />
   </section>
 
   <section class="mx-auto max-w-[1600px] px-2.5 pt-2.5 md:px-4 md:pt-4">
@@ -159,6 +159,6 @@ const thumb = (x: Model) => {
 <Finder lang={lang} />
 
 <script>
-  import { initModelPage } from '../scripts/modelPage';
-  initModelPage();
+  import { initPage } from '../scripts/page';
+  initPage();
 </script>

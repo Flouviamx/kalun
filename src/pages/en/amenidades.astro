@@ -1,0 +1,11 @@
+---
+import AmenitiesPage from '../../components/AmenitiesPage.astro';
+import { amenitiesPage } from '../../data/amenitiesPage';
+import Layout from '../../layouts/Layout.astro';
+
+const t = amenitiesPage.en;
+---
+
+<Layout lang="en" title={t.meta.title} description={t.meta.description} path="/amenidades">
+  <AmenitiesPage lang="en" />
+</Layout>

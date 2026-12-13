@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Redibuja los planos de cada modelo (DEM-ARQ-110 a 115) con la estética de Kalún.
+"""Redibuja los planos de cada modelo (DEM-ARQ-110 a 115) y el del roof (116) con la estética de Kalún.
 
 Lee los DWG del arquitecto (fuera del repo, en «kalun material»), los pasa a DXF con LibreDWG y deja, por planta:
 
@@ -41,7 +41,8 @@ DWG2DXF = shutil.which("dwg2dxf") or str(Path.home() / ".local/opt/libredwg/bin/
 # que el plano no escribe (el balcón del loft y el de 1 recámara, entre el barandal y la puerta) y `rename` cambia
 # uno: el loft es un espacio abierto, así que su «recámara» es la zona de dormir. En la planta alta del penthouse se quitan el núcleo de escaleras y elevador del edificio,
 # el vacío del patio central y la terraza con su alberca, que están abajo (N.P.T. +15.40) y ya salen en la planta
-# baja; el vacío sobre la sala lleva su nombre.
+# baja; el vacío sobre la sala lleva su nombre. El roof (DEM-ARQ-116, las amenidades del nivel 6) escribe sus
+# medios baños sobre el muro de arriba: `drop` quita esos nombres y `extra` los pone al centro de cada baño.
 #
 # Las plantas con el mismo `frame` comparten marco: las dos del penthouse salen del mismo tamaño y una encima de la
 # otra, así el cambio de planta no brinca. `shift` (m) lleva una a las coordenadas de la otra: el plano de la baja
@@ -63,6 +64,12 @@ PLANS = [
         "frame": "ph",
         "skip": [(11.0, 17.35, 17.75, 23.5), (11.0, 10.9, 16.1, 17.35), (26.5, 13.0, 31.5, 23.0)],
         "extra": [{"room": "vacio", "x": 24.36, "y": 17.3}],
+    },
+    {
+        "id": "roof",
+        "dwg": "DEM-ARQ-116 AREA COMUN.DWG",
+        "drop": {"medio"},
+        "extra": [{"room": "medio", "x": 27.46, "y": 11.70}, {"room": "medio", "x": 27.46, "y": 9.62}],
     },
 ]
 
@@ -93,6 +100,9 @@ ROOMS = {
     "PISCINA": "alberca",
     "CLOSET - VESTIDOR": "vestidor",
     "SALA DE T.V.": "tv",
+    "AREA COMUN": "comun",
+    "GIMNASIO": "gimnasio",
+    "COWORKING": "coworking",
 }
 # Renglones que continúan al de arriba («BAÑO» / «PRINCIPAL»).
 CONTINUES = {"PRINCIPAL"}
@@ -250,7 +260,7 @@ def collect(plan) -> dict:
             if r2 in CONTINUES and abs(x2 - x) < 0.6 and 0 < y - y2 < h * 2.2:
                 name = f"{raw} {r2}"
                 y = (y + y2) / 2
-        if key := ROOMS.get(name):
+        if (key := ROOMS.get(name)) and key not in plan.get("drop", ()):
             labels.append((plan.get("rename", {}).get(key, key), x, y))
     labels += [(extra["room"], extra["x"] + sx, extra["y"] + sy) for extra in plan.get("extra", [])]
     return {"groups": groups, "labels": labels, "box": box}

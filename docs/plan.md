@@ -147,6 +147,13 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 - **Encontrado en los planos, ya corregido en la maqueta:** la terraza y la alberca del penthouse están en el nivel 5 (N.P.T. +15.40), bajo un marco de doble altura con la pérgola arriba; la maqueta las ponía en el 6. Ahora las pone en el 5, con la proporción de la lámina (la terraza es casi todo el frente y 4.7 m de fondo; la recámara con balcón queda en la esquina del costado largo) y la sala a doble altura detrás de un ventanal de los dos niveles. Las tomas del buscador se sacaron de nuevo. Los renders aprobados ya enseñan el marco de doble altura, así que no cambian.
 - **Antes de publicar de verdad:** las láminas del despacho piden autorización por escrito para reproducirlas. Los planos van redibujados y sin sus textos, pero conviene que el cliente lo confirme con Cabrera Arqs. Mientras sea maqueta, el sitio no se indexa.
 
+**Amenidades, primera versión** (13 dic). André pidió avanzar unas horas sin preguntarle; lo que decidí yo y está por revisar:
+- **La pieza principal es el plano del roof**, redibujado de su lámina (DEM-ARQ-116) como los de los modelos, al lado de lo que tiene y del esquema del edificio con el roof encendido. Así se entiende que el roof es medio nivel, junto al penthouse.
+- **Las fotos son las que ya están en el sitio:** nuestro roof en hora azul arriba y los renders del arquitecto de la alberca, el roof al atardecer y de noche, la caseta, el acceso y el estacionamiento. El gimnasio y el coworking no tienen foto (el arquitecto no los renderizó): salen en el plano y en la lista. Cuando haya interiores nuestros, van aquí.
+- **El patio central** se repite tal cual el de la portada: es amenidad y no hay otra foto suya.
+- **La navbar no cambió:** sigue llevando a las secciones de la portada y en Amenidades marca Roof. A la página se llega desde el índice de amenidades de la portada («Ver el plano del roof y todas las amenidades») y desde el pie, donde reemplaza al roof. Queda por decidir con André si la navbar lleva a las páginas.
+- **Lo más flojo:** las fotos del arquitecto miden 1364 px y a todo lo ancho se ven suaves; en el teléfono, el plano del roof sale chico (va en pantalla completa) y los nombres de los medios baños tocan sus muebles.
+
 ## Lo que sigue
 
 | # | Qué | Estimado |
@@ -154,7 +161,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 | 1 | ~~Aprobar la luz del hero~~ (13 dic) | listo |
 | 2 | Exteriores: el hero en las cuatro horas, aérea, patio y roof | 2–3 días |
 | 3 | ~~Datos reales: m² de los planos y las 20 unidades numeradas por nivel~~ (13 dic, sin publicar hasta que el cliente confirme; falta medir el penthouse) | listo |
-| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados y cada modelo tiene su página) | 3–4 días |
+| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados y cada modelo tiene su página; Amenidades ya tiene la suya, con el plano del roof) | 3–4 días |
 | 5 | Interiores y cortes isométricos de los cinco modelos | ~1 semana |
 | 6 | El edificio 3D interactivo con las 20 unidades | 3–4 días |
 | 7 | Videos (tres formatos) y giro fotorrealista | 2–3 días de armado, más horas de render |

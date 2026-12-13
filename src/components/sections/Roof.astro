@@ -11,7 +11,8 @@ import atardecer from '../../assets/fotos/roof-atardecer.webp';
 import noche from '../../assets/fotos/roof-noche.webp';
 import { amenities } from '../../data/details';
 import { home } from '../../data/home';
-import type { Lang } from '../../i18n';
+import { type Lang, pathFor } from '../../i18n';
+import Icon from '../ui/Icon.astro';
 import Title from '../ui/Title.astro';
 import MixedTitle from '../ui/MixedTitle.astro';
 
@@ -92,6 +93,10 @@ const frame = 'grain relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-p
         }
       </ul>
       <p class="mt-6 text-texto text-ink-2">{t.disclaimer}</p>
+      <a href={pathFor(lang, '/amenidades')} class="group mt-pieza inline-flex items-center gap-2 text-texto text-green">
+        <span class="underline decoration-green/30 underline-offset-[5px] transition-colors duration-300 group-hover:decoration-green">{t.more}</span>
+        <Icon name="arrow-right" class="arrow-x size-4" />
+      </a>
     </div>
 
     <figure class="hidden lg:col-span-6 lg:block" data-reveal>

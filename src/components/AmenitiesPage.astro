@@ -1,0 +1,158 @@
+---
+// La página de Amenidades (/amenidades, compartida por los dos idiomas): el roof en hora azul a todo lo ancho, su
+// plano redibujado (DEM-ARQ-116) con lo que tiene y dónde está en el edificio, sus fotos, el patio central y la
+// seguridad y el acceso. Cierra con Agenda tu visita, como la portada.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { type AmenityPhoto, amenitiesPage } from '../data/amenitiesPage';
+import type { Lang } from '../i18n';
+import Dock from './layout/Dock.astro';
+import Finder from './layout/Finder.astro';
+import Footer from './layout/Footer.astro';
+import Nav from './layout/Nav.astro';
+import Contact from './sections/Contact.astro';
+import Patio from './sections/Patio.astro';
+import FloorScheme from './ui/FloorScheme.astro';
+import Plan from './ui/Plan.astro';
+import Title from './ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = amenitiesPage[lang];
+const path = '/amenidades';
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../assets/fotos/*.webp', { eager: true });
+const photo = (key: AmenityPhoto) => {
+  const img = fotos[`../assets/fotos/${key}.webp`];
+  if (!img) throw new Error(`Falta la foto: ${key}`);
+  return img.default;
+};
+// Nuestros renders miden 2560 px de ancho y los del arquitecto 1364: cada foto pide solo los anchos que tiene.
+const widths = (img: ImageMetadata) => [...[640, 1024, 1600, 2560].filter((w) => w < img.width), img.width];
+const frame = 'grain relative overflow-hidden rounded-[1.5rem] bg-paper-2 md:rounded-card';
+const row = 'flex items-baseline justify-between gap-6 border-b border-line py-4 text-texto';
+---
+
+<Nav lang={lang} path={path} current="roof" />
+<main>
+  <section class="mx-auto max-w-[1600px] px-2.5 pt-28 md:px-4 md:pt-36">
+    <div class="grid gap-8 px-2.5 md:px-4 lg:grid-cols-[1.25fr_1fr] lg:items-end" data-hero>
+      <Title as="h1" a={t.hero.a} b={t.hero.b} class="max-w-[22ch]" />
+      <p class="max-w-[40ch] text-subtitulo text-ink-2 lg:justify-self-end" data-reveal>{t.hero.lead}</p>
+    </div>
+
+    <figure class:list={[frame, 'mt-bloque h-[72svh] min-h-[440px] max-h-[960px] bg-green-night md:h-[82svh]']} data-nav-dark data-reveal>
+      <Image
+        src={photo(t.hero.shot.photo)}
+        alt={t.hero.shot.alt}
+        widths={widths(photo(t.hero.shot.photo))}
+        sizes="(max-aspect-ratio: 4/3) 150vh, min(100vw, 1600px)"
+        class="graded absolute inset-0 size-full object-cover"
+        loading="eager"
+        data-parallax
+      />
+      <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(14_12_8/0)_60%,rgb(14_12_8/0.45)_100%)]"></div>
+      <figcaption class="absolute bottom-4 left-4 right-4 z-10 md:bottom-6 md:left-6">
+        <span class="caption"><b>{t.hero.shot.strong}</b> {t.hero.shot.text}</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="roof" class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4" aria-labelledby="roof-title">
+    <div class="mb-bloque grid gap-8 px-2.5 md:px-4 lg:grid-cols-[1.25fr_1fr] lg:items-end">
+      <Title id="roof-title" a={t.roof.a} b={t.roof.b} class="max-w-[22ch]" />
+      <p class="max-w-[44ch] text-subtitulo text-ink-2 lg:justify-self-end" data-reveal>{t.roof.lead}</p>
+    </div>
+
+    <div class="grid gap-2.5 md:gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <Plan lang={lang} plans={['roof']} alt={() => t.roof.planAlt} />
+      <div class="grid gap-2.5 md:gap-4">
+        <article class="rounded-[1.5rem] bg-white p-6 md:rounded-card md:p-10" data-reveal>
+          <dl class="border-t border-line">
+            {
+              t.roof.list.map((a) => (
+                <div class={row}>
+                  <dt class="text-subtitulo text-ink">{a.name}</dt>
+                  <dd class="max-w-[24ch] text-right text-ink-2">{a.detail}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </article>
+        <article class="flex flex-col rounded-[1.5rem] bg-white p-6 md:rounded-card md:p-10" data-reveal>
+          <h3 class="text-subtitulo text-ink">{t.roof.where}</h3>
+          <FloorScheme lang={lang} lit="roof" onCard class="mt-auto pt-bloque" />
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4">
+    <Title a={t.photos.a} b={t.photos.b} class="mb-bloque px-2.5 md:px-4" />
+    <div class="grid gap-2.5 md:gap-4 lg:grid-cols-2">
+      {
+        t.photos.shots.map((s, i) => (
+          <figure class:list={[frame, i === 0 ? 'aspect-[4/5] sm:aspect-[16/10] lg:col-span-2 lg:aspect-auto lg:h-[82svh] lg:max-h-[900px]' : 'aspect-[4/5] sm:aspect-[4/3]']} data-reveal>
+            <Image
+              src={photo(s.photo)}
+              alt={s.alt}
+              widths={widths(photo(s.photo))}
+              sizes={i === 0 ? 'min(100vw, 1600px)' : '(min-width: 1024px) 50vw, 100vw'}
+              class="graded absolute inset-0 size-full object-cover"
+            />
+            <figcaption class="absolute bottom-4 left-4 right-4 z-10 md:bottom-6 md:left-6">
+              <span class="caption"><b>{s.strong}</b> {s.text}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
+
+  <Patio lang={lang} />
+
+  <section class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4">
+    <Title a={t.access.a} b={t.access.b} class="mb-bloque px-2.5 md:px-4" />
+    <div class="grid gap-2.5 md:gap-4 lg:grid-cols-3">
+      {
+        t.access.shots.map((s) => (
+          <figure class:list={[frame, 'aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5]']} data-reveal>
+            <Image
+              src={photo(s.photo)}
+              alt={s.alt}
+              widths={widths(photo(s.photo))}
+              sizes="(min-width: 1024px) 60vh, 100vw"
+              class="graded absolute inset-0 size-full object-cover"
+            />
+            <figcaption class="absolute bottom-4 left-4 right-4 z-10 md:bottom-6 md:left-6">
+              <span class="caption"><b>{s.strong}</b> {s.text}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    <dl class="mt-bloque grid border-t border-line px-2.5 md:grid-cols-2 md:gap-x-16 md:px-4" data-reveal>
+      {
+        t.access.list.map((a) => (
+          <div class={row}>
+            <dt class="text-subtitulo text-ink">{a.name}</dt>
+            <dd class="max-w-[24ch] text-right text-ink-2">{a.detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="mt-6 px-2.5 text-texto text-ink-2 md:px-4">{t.disclaimer}</p>
+  </section>
+
+  <Contact lang={lang} />
+</main>
+<Footer lang={lang} path={path} />
+<Dock lang={lang} />
+<Finder lang={lang} />
+
+<script>
+  import { initPage } from '../scripts/page';
+  initPage();
+</script>

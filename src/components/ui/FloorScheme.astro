@@ -2,14 +2,14 @@
 // El edificio en niveles, de arriba abajo como en los planos: el roof y el penthouse lado a lado en el 6 (el
 // penthouse ocupa también el 5 del ala de la calle), los niveles 1 a 5, la planta baja y el sótano. Los niveles de
 // un modelo van encendidos. Lo usan Departamentos (de respaldo de la maqueta; src/scripts/models.ts cambia lo
-// encendido) y la página de cada modelo.
+// encendido), la página de cada modelo y la de Amenidades (con el roof encendido).
 import { home } from '../../data/home';
 import type { Lang } from '../../i18n';
 
 interface Props {
   lang: Lang;
-  /** Los niveles encendidos (1 a 5) o el penthouse. */
-  lit: readonly number[] | 'ph';
+  /** Los niveles encendidos (1 a 5), el penthouse o el roof. */
+  lit: readonly number[] | 'ph' | 'roof';
   /** Sobre una tarjeta blanca los niveles apagados van en papel; sobre el fondo de la maqueta, en blanco. */
   onCard?: boolean;
   class?: string;
@@ -31,7 +31,8 @@ const floors: { key: string; label: string; kind: 'roof' | 'ph' | 'level' | 'par
   { key: 'pb', label: L.ground, kind: 'parking', place: 'col-span-2' },
   { key: 'sotano', label: L.basement, kind: 'parking', place: 'col-span-2' },
 ];
-const isOn = (f: (typeof floors)[number]) => (lit === 'ph' ? f.kind === 'ph' : f.kind === 'level' && lit.includes(f.level ?? 0));
+const isOn = (f: (typeof floors)[number]) =>
+  lit === 'ph' || lit === 'roof' ? f.kind === lit : f.kind === 'level' && lit.includes(f.level ?? 0);
 ---
 
 <div class={className}>
@@ -63,6 +64,7 @@ const isOn = (f: (typeof floors)[number]) => (lit === 'ph' ? f.kind === 'ph' : f
 <style>
   .floor[data-on='true'] {
     background: var(--color-green);
+    border-color: transparent;
     color: #fff;
     transition-delay: calc(var(--i) * 28ms);
   }

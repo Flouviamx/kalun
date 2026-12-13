@@ -18,10 +18,11 @@ Deja en `render/build/` (fuera de git) el DXF intermedio, `kalun.obj`, `kalun.mt
 capas, las caras y las medidas. Los 1,690 sólidos se convierten sin pérdida: LibreDWG parte los registros
 ACIS en pedazos y `fix_sat` los vuelve a pegar antes de leerlos.
 
-## Los planos de cada modelo (`planos.py`)
+## Los planos de cada modelo y del roof (`planos.py`)
 
-Las páginas de los modelos dibujan sus plantas con trazo propio, no con las láminas del despacho. `planos.py`
-lee los DWG de las plantas (DEM-ARQ-110 a 115) y deja `src/assets/planos/<id>.svg` y `src/data/planos.json`:
+Las páginas de los modelos y la de Amenidades dibujan sus plantas con trazo propio, no con las láminas del
+despacho. `planos.py` lee los DWG de las plantas (DEM-ARQ-110 a 115 y el roof, 116) y deja
+`src/assets/planos/<id>.svg` y `src/data/planos.json`:
 
 ```bash
 python render/planos.py   # con el python del entorno de abajo (ezdxf); ~10 s
@@ -35,8 +36,10 @@ python render/planos.py   # con el python del entorno de abajo (ezdxf); ~10 s
 - La planta alta del penthouse (115) trae el núcleo del edificio, el vacío del patio y la terraza de abajo: sus
   `skip` los quitan, y su capa `0MURO` son cotas (no entra). Las dos plantas del penthouse comparten marco: la
   baja se corre 3.89 m y 0.16 m para caer exacta debajo de la alta.
+- El roof (116) escribe sus dos medios baños sobre el muro: `drop` quita esos nombres y `extra` los pone al
+  centro de cada baño. El balcón que nombra queda fuera del edificio y no sale.
 - Un plano nuevo o corregido del despacho: reemplazar el DWG en «kalun material», volver a correr y revisar las
-  seis plantas en captura antes de subirlas.
+  siete plantas en captura antes de subirlas.
 
 ## Entorno, una vez por computadora
 

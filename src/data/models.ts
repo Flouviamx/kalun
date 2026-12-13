@@ -16,7 +16,7 @@ export interface Figure {
 }
 
 /** Las plantas redibujadas (render/planos.py → src/assets/planos/<id>.svg y src/data/planos.json). */
-export type PlanId = 't01' | 't02' | 't03' | 't04' | 'ph-pb' | 'ph-pa';
+export type PlanId = 't01' | 't02' | 't03' | 't04' | 'ph-pb' | 'ph-pa' | 'roof';
 
 export interface Model {
   id: ModelId;

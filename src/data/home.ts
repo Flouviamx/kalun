@@ -78,6 +78,8 @@ export interface HomeCopy {
     amenitiesTitle: string;
     cards: { strong: string; text: string }[];
     disclaimer: string;
+    /** El enlace a la página de Amenidades. */
+    more: string;
   };
   /** El titular va a tamaños mezclados (ui/MixedTitle.astro): las palabras chicas entre guiones bajos. */
   location: { title: string; lead: string; directions: string; note: string; prev: string; next: string };
@@ -247,6 +249,7 @@ export const home: Record<Lang, HomeCopy> = {
         { strong: 'Acceso.', text: 'Estacionamiento techado con acceso controlado.' },
       ],
       disclaimer: 'Imágenes ilustrativas del proyecto. Las fotografías reales se publican al terminar la obra.',
+      more: 'Ver el plano del roof y todas las amenidades',
     },
     location: {
       title: 'Todo _a_ 10 minutos, _en una colonia_ ya hecha',
@@ -288,7 +291,7 @@ export const home: Record<Lang, HomeCopy> = {
           links: [
             { label: 'Departamentos', href: '#departamentos' },
             { label: 'Penthouse', href: '#penthouse' },
-            { label: 'Roof', href: '#roof' },
+            { label: 'Amenidades', href: '/amenidades' },
             { label: 'Ubicación', href: '#ubicacion' },
           ],
         },
@@ -445,6 +448,7 @@ export const home: Record<Lang, HomeCopy> = {
         { strong: 'Entrance.', text: 'Covered parking with controlled access.' },
       ],
       disclaimer: 'Illustrative project images. Real photographs will be published when construction is complete.',
+      more: 'See the rooftop plan and every amenity',
     },
     location: {
       title: 'Everything _within_ 10 minutes, _in a_ finished neighborhood',
@@ -486,7 +490,7 @@ export const home: Record<Lang, HomeCopy> = {
           links: [
             { label: 'Apartments', href: '#departamentos' },
             { label: 'Penthouse', href: '#penthouse' },
-            { label: 'Rooftop', href: '#roof' },
+            { label: 'Amenities', href: '/amenidades' },
             { label: 'Location', href: '#ubicacion' },
           ],
         },

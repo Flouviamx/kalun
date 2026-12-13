@@ -14,7 +14,11 @@ interface Props {
 }
 
 const { lang, path = '/' } = Astro.props;
-const href = (h: string) => (path === '/' || !h.startsWith('#') || h === '#contacto' ? h : `${pathFor(lang)}${h}`);
+// Una página («/amenidades») va en el idioma de esta; una sección («#roof»), a la portada si no estamos en ella.
+const href = (h: string) => {
+  if (h.startsWith('/')) return pathFor(lang, h);
+  return path === '/' || !h.startsWith('#') || h === '#contacto' ? h : `${pathFor(lang)}${h}`;
+};
 const t = home[lang].footer;
 const other = otherLang(lang);
 const head = 'text-subtitulo text-mute';

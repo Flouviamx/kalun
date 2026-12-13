@@ -20,7 +20,10 @@ export type Room =
   | 'alberca'
   | 'vestidor'
   | 'tv'
-  | 'vacio';
+  | 'vacio'
+  | 'comun'
+  | 'gimnasio'
+  | 'coworking';
 
 interface ModelPageCopy {
   meta: { title: (m: Model) => string; description: (m: Model) => string };
@@ -81,6 +84,9 @@ export const modelPage: Record<Lang, ModelPageCopy> = {
       vestidor: 'Vestidor',
       tv: 'Sala de TV',
       vacio: 'Doble altura',
+      comun: 'Terraza con barra',
+      gimnasio: 'Gimnasio',
+      coworking: 'Coworking',
     },
     specs: 'Lo que tiene',
     always: [
@@ -122,6 +128,9 @@ export const modelPage: Record<Lang, ModelPageCopy> = {
       vestidor: 'Walk-in closet',
       tv: 'TV room',
       vacio: 'Double height',
+      comun: 'Terrace and bar',
+      gimnasio: 'Gym',
+      coworking: 'Coworking',
     },
     specs: 'What it has',
     always: [

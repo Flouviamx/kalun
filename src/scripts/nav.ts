@@ -47,8 +47,10 @@ export function initNav() {
     }).observe(heroWord);
   }
 
-  // En la página de un modelo, el indicador se queda en su sección (Departamentos).
-  let active: string | null = nav.dataset.current ?? null;
+  // Fuera de la portada, el indicador se queda en la sección de la página (un modelo: Departamentos; Amenidades:
+  // Roof) y no sigue al scroll, aunque la página tenga una sección con el mismo id.
+  const fixed = nav.dataset.current ?? null;
+  let active: string | null = fixed;
   const place = () => {
     if (!indicator || !segments) return;
     const link = links.find((l) => l.dataset.sectionLink === active);
@@ -77,7 +79,7 @@ export function initNav() {
     { rootMargin: '-45% 0px -54% 0px' },
   );
   for (const l of links) {
-    const s = l.dataset.sectionLink && document.getElementById(l.dataset.sectionLink);
+    const s = !fixed && l.dataset.sectionLink && document.getElementById(l.dataset.sectionLink);
     if (s) io.observe(s);
   }
   window.addEventListener('resize', place);
