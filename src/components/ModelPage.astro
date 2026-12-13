@@ -1,0 +1,164 @@
+---
+// La página de un modelo (/departamentos/<slug>, compartida por los dos idiomas), a la manera de la ficha de
+// villa de Horizonte: el nombre y sus cifras, el plano redibujado como pieza principal, la ficha, dónde está en
+// el edificio y los otros modelos. Cierra con Agenda tu visita, como la portada.
+import { modelPage } from '../data/modelPage';
+import planos from '../data/planos.json';
+import { type Model, modelPath, models } from '../data/models';
+import { home } from '../data/home';
+import { site } from '../data/site';
+import { type Lang, pathFor } from '../i18n';
+import { interestMessage, waUrl } from '../lib/whatsapp';
+import Dock from './layout/Dock.astro';
+import Finder from './layout/Finder.astro';
+import Footer from './layout/Footer.astro';
+import Nav from './layout/Nav.astro';
+import Contact from './sections/Contact.astro';
+import FloorScheme from './ui/FloorScheme.astro';
+import Icon from './ui/Icon.astro';
+import Plan from './ui/Plan.astro';
+import Title from './ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+  model: Model;
+}
+
+const { lang, model } = Astro.props;
+const t = modelPage[lang];
+const m = home[lang].models;
+const path = modelPath(model);
+const isPh = model.id === 'ph';
+// Dónde está, con las palabras que ya publica su ficha («Lado jardín · niveles 1 a 5», «En lo más alto…»).
+const position = model.specs.find((s) => s.label.es === 'Ubicación' || s.label.es === 'Niveles')?.value[lang];
+const specs = [
+  ...model.specs.filter((s) => s.label.es !== 'Ubicación' && s.label.es !== 'Niveles').map((s) => ({ label: s.label[lang], value: s.value[lang] })),
+  ...t.always,
+];
+const others = models.filter((x) => x.id !== model.id);
+const thumbs = import.meta.glob<string>('../assets/planos/*.svg', { query: '?url', import: 'default', eager: true });
+// La miniatura de un modelo es su planta principal, recortada a lo que ocupa (el penthouse comparte marco).
+const thumb = (x: Model) => {
+  const [x0, y0, x1, y1] = planos[x.plans[0]].content;
+  return `${thumbs[`../assets/planos/${x.plans[0]}.svg`]}#svgView(viewBox(${x0},${y0},${x1 - x0},${y1 - y0}))`;
+};
+---
+
+<Nav lang={lang} path={path} current="departamentos" />
+<main>
+  <section class="mx-auto max-w-[1600px] px-2.5 pt-28 md:px-4 md:pt-36">
+    <!-- data-hero: el WhatsApp que flota aparece al pasar el nombre (src/scripts/dock.ts) -->
+    <div class="px-2.5 md:px-4" data-hero>
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between" data-reveal>
+        <a href={`${pathFor(lang)}#departamentos`} class="group inline-flex items-center gap-2 self-start text-texto text-ink-2 transition-colors duration-300 hover:text-ink">
+          <Icon name="arrow-left" class="size-4 transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-x-1" />
+          {t.back}
+        </a>
+        <nav aria-label={t.switcher} class="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+          <ul class="inline-flex rounded-full bg-ink/[0.055] p-1">
+            {
+              models.map((x) => (
+                <li>
+                  <a
+                    href={pathFor(lang, modelPath(x))}
+                    aria-current={x.id === model.id ? 'page' : undefined}
+                    class="flex h-10 items-center rounded-full px-4 text-texto whitespace-nowrap text-ink-2 transition-colors duration-300 hover:text-ink aria-[current=page]:bg-white aria-[current=page]:text-ink aria-[current=page]:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_14px_-6px_rgb(0_0_0/0.18)] md:h-11 md:px-5"
+                  >
+                    {x.short[lang]}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+
+      <div class="mt-bloque grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-end">
+        <div>
+          <p class="inline-flex rounded-full bg-white px-3 py-1 text-texto text-ink-2" data-reveal>{m.units(model.units)}</p>
+          <Title as="h1" a={`${model.name[lang]}.`} b={model.note[lang]} class="mt-6 max-w-[22ch]" />
+        </div>
+        <div class="flex flex-col gap-6 lg:items-end" data-reveal>
+          <p class="flex flex-wrap items-baseline gap-x-7 gap-y-2">
+            {
+              model.figures.map((f) => (
+                <span class="inline-flex items-baseline gap-2.5">
+                  <span class="text-titulo font-light text-ink tabular-nums">{f.n}</span>
+                  <span class="text-texto tracking-[0.14em] text-ink-2 uppercase">{f.label[lang]}</span>
+                </span>
+              ))
+            }
+          </p>
+          <a href={waUrl(site.whatsapp, interestMessage(lang, model.id))} target="_blank" rel="noopener" class="pill pill-green self-start lg:self-end">
+            <Icon name="brand-whatsapp" class="size-[1.15rem]" />
+            {m.cta}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <Plan lang={lang} model={model} class="mt-bloque" />
+  </section>
+
+  <section class="mx-auto max-w-[1600px] px-2.5 pt-2.5 md:px-4 md:pt-4">
+    <div class="grid gap-2.5 md:gap-4 lg:grid-cols-2">
+      <article class="flex flex-col rounded-[1.5rem] bg-white p-6 md:rounded-card md:p-10" data-reveal>
+        <h2 class="text-subtitulo text-ink">{t.specs}</h2>
+        <dl class="mt-pieza border-t border-line">
+          {
+            specs.map((s) => (
+              <div class="flex items-baseline justify-between gap-6 border-b border-line py-3.5 text-texto">
+                <dt class="text-ink-2">{s.label}</dt>
+                <dd class="text-right text-ink">{s.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="mt-auto pt-10">
+          <p class="text-texto text-ink-2">{isPh ? m.pricePh : m.priceLabel}</p>
+          {!isPh && <p class="mt-1 text-subtitulo text-terra">{m.priceAsk}</p>}
+        </div>
+      </article>
+      <article class="flex flex-col rounded-[1.5rem] bg-white p-6 md:rounded-card md:p-10" data-reveal>
+        <h2 class="text-subtitulo text-ink">{t.where}</h2>
+        {position && <p class="mt-1 text-texto text-ink-2">{position}</p>}
+        <FloorScheme lang={lang} lit={model.levels} onCard class="mt-auto pt-10" />
+      </article>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4">
+    <div class="mb-bloque px-2.5 md:px-4">
+      <Title a={t.others.a} b={t.others.b} />
+    </div>
+    <ul class="grid gap-2.5 sm:grid-cols-2 md:gap-4 xl:grid-cols-4">
+      {
+        others.map((x) => (
+          <li data-reveal>
+            <a href={pathFor(lang, modelPath(x))} class="group flex h-full flex-col rounded-[1.5rem] bg-white p-6 transition-shadow duration-500 hover:shadow-[0_24px_60px_-34px_rgb(29_29_26/0.45)] md:rounded-card md:p-8">
+              <span class="relative block aspect-[4/3]">
+                <img src={thumb(x)} alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-contain transition-transform duration-700 ease-[var(--ease-spring)] group-hover:scale-[1.03]" />
+              </span>
+              <span class="mt-6 text-subtitulo text-ink">{x.name[lang]}</span>
+              <span class="mt-1 text-texto text-ink-2">{x.figures.map((f) => `${f.n} ${f.label[lang]}`).join(' · ')}</span>
+              <span class="mt-auto inline-flex items-center gap-2 pt-6 text-texto text-green">
+                {t.others.see}
+                <Icon name="arrow-right" class="arrow-x size-4" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <Contact lang={lang} />
+</main>
+<Footer lang={lang} path={path} />
+<Dock lang={lang} />
+<Finder lang={lang} />
+
+<script>
+  import { initModelPage } from '../scripts/modelPage';
+  initModelPage();
+</script>

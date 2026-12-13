@@ -8,14 +8,20 @@ import Logo from '../ui/Logo.astro';
 
 interface Props {
   lang: Lang;
+  /** La página, para el cambio de idioma. Fuera de la portada, las secciones llevan a la portada. */
+  path?: string;
+  /** La sección que marca el indicador en una página que no la tiene (la de un modelo: Departamentos). */
+  current?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, path = '/', current } = Astro.props;
 const t = home[lang].nav;
 const other = otherLang(lang);
+// El contacto está en todas las páginas; las demás secciones, solo en la portada.
+const sectionHref = (id: string) => (path === '/' || id === 'contacto' ? `#${id}` : `${pathFor(lang)}#${id}`);
 ---
 
-<header id="nav" class="group/nav fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]" data-scrolled="false" data-tone="light">
+<header id="nav" class="group/nav fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]" data-scrolled="false" data-tone="light" data-current={current}>
   <!-- El velo: un desenfoque progresivo que se disuelve hacia abajo, sin la línea dura de una barra. Sobre una
        tarjeta oscura (data-nav-dark) toma el tono oscuro y la navbar pasa a letras claras (src/scripts/nav.ts). -->
   <div aria-hidden="true" class="nav-veil pointer-events-none absolute inset-x-0 top-0">
@@ -36,7 +42,7 @@ const other = otherLang(lang);
           t.items.map((item) => (
             <li class="relative">
               <a
-                href={`#${item.id}`}
+                href={sectionHref(item.id)}
                 class="flex h-9 items-center rounded-full px-4 text-texto text-ink-2 transition-colors duration-300 hover:text-ink data-[active=true]:text-ink group-data-[tone=dark]/nav:text-white/75 group-data-[tone=dark]/nav:hover:text-white group-data-[tone=dark]/nav:data-[active=true]:text-ink"
                 data-section-link={item.id}
               >
@@ -49,7 +55,7 @@ const other = otherLang(lang);
     </nav>
 
     <div class="relative z-10 flex items-center gap-2">
-      <a href={pathFor(other)} hreflang={other} class="hidden h-10 items-center rounded-full px-3 text-texto text-ink-2 transition-colors duration-300 hover:text-ink md:flex group-data-[tone=dark]/nav:text-white/75 group-data-[tone=dark]/nav:hover:text-white" lang={other}>
+      <a href={pathFor(other, path)} hreflang={other} class="hidden h-10 items-center rounded-full px-3 text-texto text-ink-2 transition-colors duration-300 hover:text-ink md:flex group-data-[tone=dark]/nav:text-white/75 group-data-[tone=dark]/nav:hover:text-white" lang={other}>
         {other.toUpperCase()}
       </a>
       <button type="button" class="pill pill-quiet pill-sm hidden min-[1400px]:inline-flex group-data-[tone=dark]/nav:bg-white/15 group-data-[tone=dark]/nav:text-white group-data-[tone=dark]/nav:hover:bg-white/25" data-finder-open>
@@ -90,7 +96,7 @@ const other = otherLang(lang);
     {
       t.items.map((item, i) => (
         <li class="translate-y-3 opacity-0 transition-[transform,opacity] duration-700 ease-[var(--ease-spring)] [[data-open=true]_&]:translate-y-0 [[data-open=true]_&]:opacity-100" style={`transition-delay:${80 + i * 45}ms`}>
-          <a href={`#${item.id}`} class="block py-2 text-subtitulo text-ink" data-menu-link>
+          <a href={sectionHref(item.id)} class="block py-2 text-subtitulo text-ink" data-menu-link>
             {item.label}
           </a>
         </li>
@@ -103,7 +109,7 @@ const other = otherLang(lang);
       {t.cta}
     </a>
     <button type="button" class="pill pill-quiet h-14 w-full text-texto" data-finder-open data-menu-link>{t.finder}</button>
-    <a href={pathFor(other)} hreflang={other} lang={other} class="pill pill-quiet h-14 w-full text-texto">{t.lang}</a>
+    <a href={pathFor(other, path)} hreflang={other} lang={other} class="pill pill-quiet h-14 w-full text-texto">{t.lang}</a>
   </div>
 </div>
 

@@ -22,6 +22,25 @@ Todo el contenido sale del sitio actual de Kalún (kalunmerida.com, revisado el 
 | Pie | `layout/Footer.astro` | `home.ts › footer`, `site.ts` |
 | Buscador (diálogo) | `layout/Finder.astro` | `home.ts › finder` y `contact`, `models.ts`, `src/assets/maqueta/` |
 
+## La página de cada modelo
+
+`/departamentos/<slug>` y `/en/departamentos/<slug>` (`loft`, `1-recamara`, `2-recamaras`, `con-terraza`, `penthouse`; `models.ts › slug`), una plantilla para los dos idiomas (`components/ModelPage.astro`, textos en `modelPage.ts`):
+
+| Pieza | Componente | Datos |
+|---|---|---|
+| Regreso, selector de modelos, nombre, cifras y WhatsApp | `ModelPage.astro` | `models.ts`, `home.ts › models` |
+| El plano (se dibuja al entrar, pantalla completa, cambio de nivel en el penthouse) | `ui/Plan.astro`, `scripts/plan.ts` | `src/assets/planos/`, `planos.json`, `modelPage.ts › rooms` |
+| Lo que tiene y dónde está en el edificio | `ModelPage.astro`, `ui/FloorScheme.astro` | `models.ts › specs, levels`, `modelPage.ts › always` |
+| Los otros modelos (con su plano en chico) | `ModelPage.astro` | `models.ts`, `src/assets/planos/` |
+| Agenda tu visita, pie, buscador y lo que flota | los de la portada | los de la portada |
+
+- **Los planos** son nuestros, redibujados de las láminas del despacho con `render/planos.py`: muros, divisiones, cancelería, muebles y puertas, sin cotas, ejes, sellos ni textos del despacho, y con el nombre de cada cuarto en el idioma de la página. Dicen «Plano ilustrativo, sin escala» y no llevan medidas: los m² no se publican hasta que el cliente los confirme.
+- **En el penthouse** las dos plantas comparten marco: al cambiar de nivel, el dibujo se desliza para centrar la planta a la vista y una cae exacta sobre la otra. Su planta alta no repite la terraza ni la alberca (están abajo, en el nivel 5) y nombra la doble altura sobre la sala.
+- **En el teléfono** el plano se gira 90° para llenar la pantalla a lo alto; los nombres se quedan derechos y, si dos caen encimados, el de abajo baja lo justo. La pantalla completa sale donde el navegador la da a un elemento (el iPhone no: ahí el plano ya llena el ancho).
+- **El loft** es un espacio abierto: su cama va en la «zona de dormir», no en una recámara. Su balcón y el de 1 recámara no tienen nombre en las láminas; lo pone `planos.py`.
+- **Lo que tiene** suma a la ficha de cada modelo lo que ya publica Kalún para todos: se entrega amueblado y equipado, y el plazo mínimo es de 12 meses (`site.ts`).
+- La navbar marca Departamentos; sus secciones y las del pie llevan a la portada y el cambio de idioma, a la misma página en el otro idioma. Cada ficha de Departamentos en la portada enlaza a su página.
+
 ## La maqueta y el esquema del edificio
 
 La maqueta 3D de Departamentos (y su respaldo en HTML) enciende los niveles que publica el cliente para cada modelo: Loft 1 a 5, 1 recámara 1 a 4, 2 recámaras con balcón 2 a 5, 2 recámaras con terraza nivel 1 y el penthouse en los dos últimos niveles. Su forma es la de los planos: planta baja y seis niveles; en el 5 y el 6 el edificio se parte en dos alas, el penthouse en la de la calle y, en la del jardín, departamentos en el 5 y el roof en el 6 (alberca, terraza con barra, gimnasio y coworking). Nada va encima del penthouse. El estacionamiento va en sótano y planta baja. Es un esquema ilustrativo: no dice cuántas unidades hay por nivel ni dónde está cada una, porque ese dato no está publicado.
@@ -52,9 +71,9 @@ La ficha y el buscador muestran cifras grandes (`models.ts › figures`): recám
 
 ## Por confirmar con el cliente
 
-- Fotos reales. Que confirme las superficies de los planos y la posición de cada unidad (ya en `src/data/`, sin publicar) y si quiere numerarlas como proponemos. Con los planos, la ficha de cada modelo puede llevar su plano con el cambio de nivel y pantalla completa (como la ficha de villa de Horizonte).
+- Fotos reales. Que confirme las superficies de los planos y la posición de cada unidad (ya en `src/data/`, sin publicar) y si quiere numerarlas como proponemos.
+- Que el despacho (Cabrera Arqs) autoriza publicar los planos redibujados: sus láminas piden autorización por escrito para reproducirlos. Mientras sea maqueta, el sitio no se indexa.
 - Los metros cuadrados de cada modelo.
-- Si el roof y el penthouse comparten el último nivel (la maqueta los dibuja por separado).
 - Precios por modelo, si los quieren publicar.
 - Instagram y demás redes, para el pie.
 - El aviso de privacidad completo (responsable y domicilio), para enlazarlo desde el formulario.

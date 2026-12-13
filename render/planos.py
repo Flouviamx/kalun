@@ -7,7 +7,7 @@ Lee los DWG del arquitecto (fuera del repo, en «kalun material»), los pasa a D
   pinta el CSS del sitio: `muro` (los muros gruesos, rellenos), `linea` (divisiones, cancelería, cocina, alberca),
   `mueble` (muebles y muebles de baño) y `puerta` (las hojas y su giro). La unidad del SVG es el centímetro.
 - `src/data/planos.json`: el tamaño de cada planta y dónde va el nombre de cada cuarto (una clave que el sitio
-  traduce: `recamara`, `bano`, `cocina`…, y `vacio` para una doble altura). Los números de escalón, los niveles de
+  traduce: `recamara`, `bano`, `cocina`…, `dormir` en el loft y `vacio` para una doble altura). Los números de escalón, los niveles de
   piso y las notas se quedan fuera.
 
 Los muros gruesos vienen dibujados como pares de líneas paralelas; cada par que está a menos de 40 cm se rellena
@@ -37,8 +37,9 @@ OUT_SVG = ROOT / "src" / "assets" / "planos"
 OUT_JSON = ROOT / "src" / "data" / "planos.json"
 DWG2DXF = shutil.which("dwg2dxf") or str(Path.home() / ".local/opt/libredwg/bin/dwg2dxf")
 
-# id de la planta → DWG. `skip` deja fuera rectángulos (m, en las coordenadas del plano) y `extra` pone nombres
-# que el plano no escribe. En la planta alta del penthouse se quitan el núcleo de escaleras y elevador del edificio,
+# id de la planta → DWG. `skip` deja fuera rectángulos (m, en las coordenadas del plano), `extra` pone nombres
+# que el plano no escribe (el balcón del loft y el de 1 recámara, entre el barandal y la puerta) y `rename` cambia
+# uno: el loft es un espacio abierto, así que su «recámara» es la zona de dormir. En la planta alta del penthouse se quitan el núcleo de escaleras y elevador del edificio,
 # el vacío del patio central y la terraza con su alberca, que están abajo (N.P.T. +15.40) y ya salen en la planta
 # baja; el vacío sobre la sala lleva su nombre.
 #
@@ -46,8 +47,13 @@ DWG2DXF = shutil.which("dwg2dxf") or str(Path.home() / ".local/opt/libredwg/bin/
 # otra, así el cambio de planta no brinca. `shift` (m) lleva una a las coordenadas de la otra: el plano de la baja
 # está dibujado 3.89 m a la izquierda y 0.16 m abajo (muros, columnas y escalera coinciden al moverlo).
 PLANS = [
-    {"id": "t01", "dwg": "DEM-ARQ-110 DEPARTAMENTO TIPO 01.DWG"},
-    {"id": "t02", "dwg": "DEM-ARQ-111 DEPARTAMENTO TIPO 02.DWG"},
+    {
+        "id": "t01",
+        "dwg": "DEM-ARQ-110 DEPARTAMENTO TIPO 01.DWG",
+        "rename": {"recamara": "dormir"},
+        "extra": [{"room": "balcon", "x": 3.92, "y": 6.51}],
+    },
+    {"id": "t02", "dwg": "DEM-ARQ-111 DEPARTAMENTO TIPO 02.DWG", "extra": [{"room": "balcon", "x": 15.97, "y": 6.51}]},
     {"id": "t03", "dwg": "DEM-ARQ-112 DEPARTAMENTO TIPO 03.DWG"},
     {"id": "t04", "dwg": "DEM-ARQ-113 DEPARTAMENTO TIPO 04.DWG"},
     {"id": "ph-pb", "dwg": "DEM-ARQ-114 DEPARTAMENTO TIPO PENTHOUSE PB.DWG", "frame": "ph", "shift": (3.89, 0.16)},
@@ -245,7 +251,7 @@ def collect(plan) -> dict:
                 name = f"{raw} {r2}"
                 y = (y + y2) / 2
         if key := ROOMS.get(name):
-            labels.append((key, x, y))
+            labels.append((plan.get("rename", {}).get(key, key), x, y))
     labels += [(extra["room"], extra["x"] + sx, extra["y"] + sy) for extra in plan.get("extra", [])]
     return {"groups": groups, "labels": labels, "box": box}
 
@@ -266,19 +272,29 @@ def write(plan_id: str, plan: dict, box) -> dict:
     fill = "".join(
         f"M{P(a, d)}H{(c - x0) * 100:.1f}V{(y1 - b) * 100:.1f}H{(a - x0) * 100:.1f}Z" for a, b, c, d in wall_rects(segs)
     )
+    # Cada trazo lleva su clase (el CSS del sitio la pinta cuando el SVG va en la página) y su color propio, para
+    # que también se vea bien como <img> (las tarjetas de los otros modelos).
+    ink, mute = "#1d1d1a", "#8d8379"
+
+    def stroke(color, width):
+        return f'fill="none" stroke="{color}" stroke-width="{width}" vector-effect="non-scaling-stroke"'
+
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}">'
-        f'<path class="mueble" d="{path(groups["mueble"])}"/>'
-        f'<path class="puerta" d="{path(groups["puerta"])}"/>'
-        f'<path class="linea" d="{path(groups["linea"])}"/>'
-        f'<path class="muro-relleno" d="{fill}"/>'
-        f'<path class="muro" d="{path(groups["muro"])}"/>'
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}" stroke-linecap="round" stroke-linejoin="round">'
+        f'<path class="mueble" {stroke(mute, 0.7)} d="{path(groups["mueble"])}"/>'
+        f'<path class="puerta" {stroke(mute, 0.7)} d="{path(groups["puerta"])}"/>'
+        f'<path class="linea" {stroke(ink, 0.9)} d="{path(groups["linea"])}"/>'
+        f'<path class="muro-relleno" fill="{ink}" d="{fill}"/>'
+        f'<path class="muro" {stroke(ink, 1)} d="{path(groups["muro"])}"/>'
         "</svg>"
     )
     OUT_SVG.mkdir(parents=True, exist_ok=True)
     (OUT_SVG / f"{plan_id}.svg").write_text(svg, encoding="utf-8", newline="\n")
     labels = [{"room": k, "x": round((x - x0) * 100, 1), "y": round((y1 - y) * 100, 1)} for k, x, y in plan["labels"]]
-    return {"w": round(W), "h": round(H), "labels": labels}
+    # Lo que ocupa la planta dentro de su marco (cm): el sitio la centra cuando el marco es compartido.
+    bx0, by0, bx1, by1 = plan["box"]
+    content = [round((bx0 - x0) * 100), round((y1 - by1) * 100), round((bx1 - x0) * 100), round((y1 - by0) * 100)]
+    return {"w": round(W), "h": round(H), "content": content, "labels": labels}
 
 
 def main() -> None:

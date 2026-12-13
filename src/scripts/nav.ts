@@ -47,7 +47,8 @@ export function initNav() {
     }).observe(heroWord);
   }
 
-  let active: string | null = null;
+  // En la página de un modelo, el indicador se queda en su sección (Departamentos).
+  let active: string | null = nav.dataset.current ?? null;
   const place = () => {
     if (!indicator || !segments) return;
     const link = links.find((l) => l.dataset.sectionLink === active);
@@ -80,6 +81,10 @@ export function initNav() {
     if (s) io.observe(s);
   }
   window.addEventListener('resize', place);
+  if (active) {
+    place();
+    void document.fonts?.ready.then(place);
+  }
 
   // La hoja del menú en el teléfono
   const menu = document.getElementById('menu');

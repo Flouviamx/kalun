@@ -15,8 +15,15 @@ export interface Figure {
   label: Localized;
 }
 
+/** Las plantas redibujadas (render/planos.py → src/assets/planos/<id>.svg y src/data/planos.json). */
+export type PlanId = 't01' | 't02' | 't03' | 't04' | 'ph-pb' | 'ph-pa';
+
 export interface Model {
   id: ModelId;
+  /** La ruta de su página: /departamentos/<slug> y /en/departamentos/<slug> (las rutas se llaman igual). */
+  slug: string;
+  /** Sus plantas, de abajo arriba; el penthouse tiene dos. */
+  plans: PlanId[];
   name: Localized;
   /** Nombre corto para el selector. */
   short: Localized;
@@ -46,6 +53,8 @@ const parking2: Spec = { label: { es: 'Estacionamiento', en: 'Parking' }, value:
 export const models: Model[] = [
   {
     id: 't01',
+    slug: 'loft',
+    plans: ['t01'],
     name: { es: 'Loft con balcón', en: 'Loft with balcony' },
     short: { es: 'Loft', en: 'Loft' },
     units: 7,
@@ -62,6 +71,8 @@ export const models: Model[] = [
   },
   {
     id: 't02',
+    slug: '1-recamara',
+    plans: ['t02'],
     name: { es: '1 recámara con balcón', en: '1 bedroom with balcony' },
     short: { es: '1 recámara', en: '1 bedroom' },
     units: 4,
@@ -77,6 +88,8 @@ export const models: Model[] = [
   },
   {
     id: 't04',
+    slug: '2-recamaras',
+    plans: ['t04'],
     name: { es: '2 recámaras con balcón', en: '2 bedrooms with balcony' },
     short: { es: '2 recámaras', en: '2 bedrooms' },
     units: 6,
@@ -92,6 +105,8 @@ export const models: Model[] = [
   },
   {
     id: 't03',
+    slug: 'con-terraza',
+    plans: ['t03'],
     name: { es: '2 recámaras con terraza', en: '2 bedrooms with terrace' },
     short: { es: 'Con terraza', en: 'With terrace' },
     units: 2,
@@ -107,6 +122,8 @@ export const models: Model[] = [
   },
   {
     id: 'ph',
+    slug: 'penthouse',
+    plans: ['ph-pb', 'ph-pa'],
     name: { es: 'Penthouse', en: 'Penthouse' },
     short: { es: 'Penthouse', en: 'Penthouse' },
     units: 1,
@@ -122,6 +139,8 @@ export const models: Model[] = [
     area: { interior: null },
   },
 ];
+
+export const modelPath = (m: Model) => `/departamentos/${m.slug}`;
 
 export const modelById = (id: ModelId) => {
   const m = models.find((x) => x.id === id);

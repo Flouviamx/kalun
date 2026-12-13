@@ -1,0 +1,17 @@
+---
+import ModelPage from '../../components/ModelPage.astro';
+import { modelPage } from '../../data/modelPage';
+import { type Model, modelPath, models } from '../../data/models';
+import Layout from '../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+  return models.map((model) => ({ params: { slug: model.slug }, props: { model } }));
+}
+
+const { model } = Astro.props as { model: Model };
+const t = modelPage.es;
+---
+
+<Layout lang="es" title={t.meta.title(model)} description={t.meta.description(model)} path={modelPath(model)}>
+  <ModelPage lang="es" model={model} />
+</Layout>

@@ -30,7 +30,8 @@
   --font-sans: 'Cabinet Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* La escala completa del sitio: tres tamaños y nada más. Fuera de ella solo quedan el logo (que es
-     dibujo, no texto) y las etiquetas chicas que la maqueta 3D pega a cada nivel. */
+     dibujo, no texto), las etiquetas chicas que la maqueta 3D pega a cada nivel y los nombres de los cuartos
+     en los planos. */
   --text-titulo: clamp(2rem, 3.4vw, 3.15rem);
   --text-titulo--line-height: 1.04;
   --text-titulo--letter-spacing: -0.032em;

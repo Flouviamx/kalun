@@ -137,6 +137,16 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
   - **Lo más flojo:** los árboles son copas de maqueta (sin hojas sueltas, para que Blender aguante 4,000), varios vecinos junto al edificio salen como cajas grandes y el suelo entre casas es un tono parejo de tierra.
   - **De paso:** los comentarios del roof decían «poniente» y «norte» suponiendo otra orientación; ahora usan los ejes del modelo. Y una nota honesta: el sol de las tomas aprobadas del hero es de licencia artística (desde ese rumbo y a esa altura no sale en Mérida). A nivel de calle no se nota; en la aérea sí se notaría, por eso ahí va el real.
 
+**La página de cada modelo, primera versión** (13 dic). André pidió avanzar unas horas sin preguntarle; lo que decidí yo y está por revisar:
+- **El plano es la pieza principal**, en una tarjeta blanca a todo lo ancho bajo el nombre y sus cifras, porque todavía no hay interiores (paso 5). Cuando lleguen, una foto del interior va arriba del plano.
+- **Las rutas** se llaman igual en los dos idiomas, como el resto del sitio: `/departamentos/loft`, `/1-recamara`, `/2-recamaras`, `/con-terraza` y `/penthouse`, y bajo `/en/` en inglés.
+- **El penthouse cambia de nivel con «Nivel 5» y «Nivel 6»**, no «planta baja» y «planta alta», porque en el sitio la planta baja es la del edificio (el estacionamiento).
+- **El loft dice «zona de dormir»** donde la lámina dice «recámara»: Kalún lo publica como espacio abierto y su ficha no cuenta recámaras.
+- **La ficha de la página** suma dos datos que Kalún ya publica para todos (entrega amueblada y equipada, plazo mínimo de 12 meses) y no repite el WhatsApp: va arriba, flota al bajar y la página cierra con Agenda tu visita.
+- **Lo más flojo:** la tarjeta de «Lo que tiene» queda con aire de sobra en los modelos de pocas filas; los nombres de cuartos chicos (balcones de 70 cm) quedan encima de las líneas; y las miniaturas del loft y de 1 recámara se ven chicas por lo largo de su planta.
+- **Encontrado en los planos, por corregir:** la terraza y la alberca del penthouse están en el nivel 5 (N.P.T. +15.40), bajo un marco de doble altura con la pérgola arriba; la maqueta las pone en el 6. Al corregirla hay que sacar de nuevo las tomas del buscador.
+- **Antes de publicar de verdad:** las láminas del despacho piden autorización por escrito para reproducirlas. Los planos van redibujados y sin sus textos, pero conviene que el cliente lo confirme con Cabrera Arqs. Mientras sea maqueta, el sitio no se indexa.
+
 ## Lo que sigue
 
 | # | Qué | Estimado |
@@ -144,7 +154,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 | 1 | ~~Aprobar la luz del hero~~ (13 dic) | listo |
 | 2 | Exteriores: el hero en las cuatro horas, aérea, patio y roof | 2–3 días |
 | 3 | ~~Datos reales: m² de los planos y las 20 unidades numeradas por nivel~~ (13 dic, sin publicar hasta que el cliente confirme; falta medir el penthouse) | listo |
-| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados) | 3–4 días |
+| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados y cada modelo tiene su página) | 3–4 días |
 | 5 | Interiores y cortes isométricos de los cinco modelos | ~1 semana |
 | 6 | El edificio 3D interactivo con las 20 unidades | 3–4 días |
 | 7 | Videos (tres formatos) y giro fotorrealista | 2–3 días de armado, más horas de render |
@@ -154,6 +164,7 @@ Con los pasos 1 a 4 la página ya se ve como se quiere (~1 semana); el total son
 **Lo que espera de otros:**
 - que el cliente confirme los m² y la numeración antes de publicarlos;
 - la música de la presentación;
-- hacer privado el repo `Flouviamx/kalun` (hoy es público en GitHub).
+- hacer privado el repo `Flouviamx/kalun` (hoy es público en GitHub, y ya lleva los planos redibujados y los renders);
+- que el despacho autorice publicar los planos redibujados.
 
 En Linear es el proyecto P-FLV-69 (FLV-155 mockup, FLV-156 contenido, FLV-157 publicar y FLV-158 recorrido 3D). Cada avance se anota en [`changelog.md`](./changelog.md).

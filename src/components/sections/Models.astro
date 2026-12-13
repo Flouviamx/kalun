@@ -4,10 +4,12 @@
 // src/scripts/models.ts las alterna. La maqueta lleva marcadores redondos por nivel (la idea del plano general
 // de Horizonte), su pantalla de carga y pantalla completa. Sin WebGL queda el esquema de niveles en HTML.
 import { home } from '../../data/home';
-import { models } from '../../data/models';
+import { modelPage } from '../../data/modelPage';
+import { modelPath, models } from '../../data/models';
 import { site } from '../../data/site';
-import type { Lang } from '../../i18n';
+import { type Lang, pathFor } from '../../i18n';
 import { interestMessage, waUrl } from '../../lib/whatsapp';
+import FloorScheme from '../ui/FloorScheme.astro';
 import Icon from '../ui/Icon.astro';
 import { monoPaths, monoViewBox } from '../ui/logo-paths';
 import Title from '../ui/Title.astro';
@@ -18,23 +20,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = home[lang].models;
+const seeModel = modelPage[lang].seeModel;
 const L = t.levelsLabel;
 
-// El edificio de arriba abajo, como en los planos: el estacionamiento en sótano y planta baja, departamentos del
-// 1 al 5 y, en el 5 y el 6, el penthouse de un lado; del otro, departamentos en el 5 y el roof en el 6.
-const floors: { key: string; label: string; kind: 'roof' | 'ph' | 'level' | 'parking'; level?: number; place: string }[] = [
-  { key: 'roof', label: L.roof, kind: 'roof', place: 'col-start-1 row-start-1' },
-  { key: 'ph', label: L.ph, kind: 'ph', place: 'col-start-2 row-start-1 row-span-2' },
-  ...[5, 4, 3, 2, 1].map((n) => ({
-    key: `n${n}`,
-    label: L.level(n),
-    kind: 'level' as const,
-    level: n,
-    place: n === 5 ? 'col-start-1 row-start-2' : 'col-span-2',
-  })),
-  { key: 'pb', label: L.ground, kind: 'parking', place: 'col-span-2' },
-  { key: 'sotano', label: L.basement, kind: 'parking', place: 'col-span-2' },
-];
 // Lo que dice cada nivel de la maqueta al tocarlo: los modelos que publica Kalún en ese nivel.
 const list = new Intl.ListFormat(lang === 'es' ? 'es' : 'en', { type: 'conjunction' });
 const on = (n: number) => list.format(models.filter((m) => m.levels !== 'ph' && m.levels.includes(n)).map((m) => m.name[lang]));
@@ -45,8 +33,6 @@ const levelInfo = [
   { key: 'roof', label: L.roof, tag: L.tags.roof, caption: t.stage.roof },
 ];
 const first = models[0];
-const isOn = (f: (typeof floors)[number]) =>
-  first.levels === 'ph' ? f.kind === 'ph' : f.kind === 'level' && (first.levels as readonly number[]).includes(f.level ?? 0);
 ---
 
 <section id="departamentos" class="mx-auto max-w-[1600px] px-2.5 pt-seccion md:px-4">
@@ -133,29 +119,7 @@ const isOn = (f: (typeof floors)[number]) =>
         </div>
       </div>
       <div class="stage-fallback absolute inset-0 flex flex-col justify-center px-6 pt-16 pb-20 transition-opacity duration-700 md:px-10" data-stage-fallback>
-        <ol class="mx-auto grid w-full max-w-[440px] grid-cols-2 gap-1.5" data-scheme>
-          {
-            floors.map((f, i) => (
-              <li
-                class:list={[
-                  'floor flex items-center justify-between rounded-[0.7rem] px-4 text-texto transition-[background-color,color,transform] duration-700 ease-[var(--ease-spring)]',
-                  f.place,
-                  f.kind === 'ph' ? 'self-stretch' : 'h-[2.4rem]',
-                  f.kind === 'roof' && 'border border-dashed border-ink/20 text-ink-2',
-                  f.kind === 'parking' && 'floor-parking text-ink-2',
-                  (f.kind === 'level' || f.kind === 'ph') && 'bg-white/70 text-ink-2',
-                ]}
-                style={`--i:${floors.length - i}`}
-                data-floor={f.kind === 'level' ? f.level : f.kind}
-                data-on={isOn(f) ? 'true' : 'false'}
-              >
-                <span>{f.label}</span>
-                {f.kind === 'level' || f.kind === 'ph' ? <span class="floor-dot size-1.5 rounded-full bg-current opacity-40" /> : null}
-              </li>
-            ))
-          }
-        </ol>
-        <div class="mx-auto mt-1.5 h-px w-full max-w-[480px] bg-ink/20"></div>
+        <FloorScheme lang={lang} lit={first.levels} />
       </div>
     </div>
 
@@ -196,10 +160,16 @@ const isOn = (f: (typeof floors)[number]) =>
               <div class="mt-auto pt-10">
                 <p class="text-texto text-ink-2">{isPh ? t.pricePh : t.priceLabel}</p>
                 {!isPh && <p class="mt-1 text-subtitulo text-terra">{t.priceAsk}</p>}
-                <a href={waUrl(site.whatsapp, interestMessage(lang, m.id))} target="_blank" rel="noopener" class="pill pill-green mt-6">
-                  <Icon name="brand-whatsapp" class="size-[1.15rem]" />
-                  {t.cta}
-                </a>
+                <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+                  <a href={waUrl(site.whatsapp, interestMessage(lang, m.id))} target="_blank" rel="noopener" class="pill pill-green">
+                    <Icon name="brand-whatsapp" class="size-[1.15rem]" />
+                    {t.cta}
+                  </a>
+                  <a href={pathFor(lang, modelPath(m))} class="group inline-flex items-center gap-2 text-texto text-green">
+                    <span class="underline decoration-green/30 underline-offset-[5px] transition-colors duration-300 group-hover:decoration-green">{seeModel}</span>
+                    <Icon name="arrow-right" class="arrow-x size-4" />
+                  </a>
+                </div>
               </div>
             </article>
           );
@@ -210,23 +180,6 @@ const isOn = (f: (typeof floors)[number]) =>
 </section>
 
 <style>
-  .floor[data-on='true'] {
-    background: var(--color-green);
-    color: #fff;
-    transition-delay: calc(var(--i) * 28ms);
-  }
-  .floor[data-on='true'] .floor-dot {
-    opacity: 1;
-  }
-  .floor-parking {
-    background: repeating-linear-gradient(135deg, rgb(29 29 26 / 0.07) 0 1px, transparent 1px 7px);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .floor {
-      transition: none;
-    }
-  }
-
   /* Mientras carga (data-ready=loading) el esquema en HTML cede su lugar a la pantalla de carga; con la maqueta
      lista entra el lienzo. Si la maqueta no puede cargar, data-ready vuelve a false y el esquema reaparece. */
   .stage[data-ready='true'] .stage-canvas {

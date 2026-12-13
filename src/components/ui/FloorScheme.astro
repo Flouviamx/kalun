@@ -1,0 +1,80 @@
+---
+// El edificio en niveles, de arriba abajo como en los planos: el roof y el penthouse lado a lado en el 6 (el
+// penthouse ocupa también el 5 del ala de la calle), los niveles 1 a 5, la planta baja y el sótano. Los niveles de
+// un modelo van encendidos. Lo usan Departamentos (de respaldo de la maqueta; src/scripts/models.ts cambia lo
+// encendido) y la página de cada modelo.
+import { home } from '../../data/home';
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Los niveles encendidos (1 a 5) o el penthouse. */
+  lit: readonly number[] | 'ph';
+  /** Sobre una tarjeta blanca los niveles apagados van en papel; sobre el fondo de la maqueta, en blanco. */
+  onCard?: boolean;
+  class?: string;
+}
+
+const { lang, lit, onCard = false, class: className } = Astro.props;
+const L = home[lang].models.levelsLabel;
+
+const floors: { key: string; label: string; kind: 'roof' | 'ph' | 'level' | 'parking'; level?: number; place: string }[] = [
+  { key: 'roof', label: L.roof, kind: 'roof', place: 'col-start-1 row-start-1' },
+  { key: 'ph', label: L.ph, kind: 'ph', place: 'col-start-2 row-start-1 row-span-2' },
+  ...[5, 4, 3, 2, 1].map((n) => ({
+    key: `n${n}`,
+    label: L.level(n),
+    kind: 'level' as const,
+    level: n,
+    place: n === 5 ? 'col-start-1 row-start-2' : 'col-span-2',
+  })),
+  { key: 'pb', label: L.ground, kind: 'parking', place: 'col-span-2' },
+  { key: 'sotano', label: L.basement, kind: 'parking', place: 'col-span-2' },
+];
+const isOn = (f: (typeof floors)[number]) => (lit === 'ph' ? f.kind === 'ph' : f.kind === 'level' && lit.includes(f.level ?? 0));
+---
+
+<div class={className}>
+  <ol class="mx-auto grid w-full max-w-[440px] grid-cols-2 gap-1.5" data-scheme>
+    {
+      floors.map((f, i) => (
+        <li
+          class:list={[
+            'floor flex items-center justify-between rounded-[0.7rem] px-4 text-texto transition-[background-color,color,transform] duration-700 ease-[var(--ease-spring)]',
+            f.place,
+            f.kind === 'ph' ? 'self-stretch' : 'h-[2.4rem]',
+            f.kind === 'roof' && 'border border-dashed border-ink/20 text-ink-2',
+            f.kind === 'parking' && 'floor-parking text-ink-2',
+            (f.kind === 'level' || f.kind === 'ph') && (onCard ? 'bg-paper text-ink-2' : 'bg-white/70 text-ink-2'),
+          ]}
+          style={`--i:${floors.length - i}`}
+          data-floor={f.kind === 'level' ? f.level : f.kind}
+          data-on={isOn(f) ? 'true' : 'false'}
+        >
+          <span>{f.label}</span>
+          {f.kind === 'level' || f.kind === 'ph' ? <span class="floor-dot size-1.5 rounded-full bg-current opacity-40" /> : null}
+        </li>
+      ))
+    }
+  </ol>
+  <div class="mx-auto mt-1.5 h-px w-full max-w-[480px] bg-ink/20"></div>
+</div>
+
+<style>
+  .floor[data-on='true'] {
+    background: var(--color-green);
+    color: #fff;
+    transition-delay: calc(var(--i) * 28ms);
+  }
+  .floor[data-on='true'] .floor-dot {
+    opacity: 1;
+  }
+  .floor-parking {
+    background: repeating-linear-gradient(135deg, rgb(29 29 26 / 0.07) 0 1px, transparent 1px 7px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .floor {
+      transition: none;
+    }
+  }
+</style>

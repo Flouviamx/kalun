@@ -1,0 +1,265 @@
+---
+// El plano de un modelo, redibujado con el trazo de Kalún (render/planos.py): los muros rellenos, las
+// divisiones y la cancelería en línea fina, los muebles y las puertas en el gris del sitio, y el nombre de cada
+// cuarto en su idioma. Se dibuja al entrar (src/scripts/plan.ts), va en pantalla completa y, en el penthouse,
+// cambia de planta: las dos comparten marco, así que una cae exacta sobre la otra. En el teléfono, los planos
+// largos se giran para llenar la pantalla a lo alto; los nombres se quedan derechos.
+import planos from '../../data/planos.json';
+import { modelPage } from '../../data/modelPage';
+import type { Model, PlanId } from '../../data/models';
+import type { Lang } from '../../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  model: Model;
+  class?: string;
+}
+
+const { lang, model, class: className } = Astro.props;
+const t = modelPage[lang];
+const files = import.meta.glob<string>('../../assets/planos/*.svg', { query: '?raw', import: 'default', eager: true });
+const floors = model.plans.map((id: PlanId, i) => {
+  const svg = files[`../../assets/planos/${id}.svg`];
+  if (!svg) throw new Error(`Plano no encontrado: ${id}`);
+  const data = planos[id];
+  const name = model.plans.length > 1 ? t.plan.floors.names[i] : undefined;
+  return {
+    id,
+    name,
+    data,
+    // El SVG ocupa su caja; la descripción la lleva la figura y los nombres de los cuartos se leen aparte.
+    svg: svg.replace('<svg ', `<svg aria-hidden="true" preserveAspectRatio="xMidYMid meet" `),
+  };
+});
+const { w, h } = floors[0].data;
+// Cuando el marco es compartido, la planta a la vista va al centro: todo el dibujo se corre lo que le falta a su
+// planta (en % del marco) y, al cambiar de nivel, se desliza hasta la otra sin que se desalineen.
+// Girado (en el teléfono), el mismo corrimiento gira con el dibujo: (dx, dy) pasa a (−dy, dx), en % de la caja.
+const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
+const pan = floors
+  .map((f, i) => {
+    const [x0, y0, x1, y1] = f.data.content;
+    const dx = (w - x0 - x1) / 2 / w;
+    const dy = (h - y0 - y1) / 2 / h;
+    return `--pan-${i}:${pct(dx)} ${pct(dy)};--pan-rot-${i}:${pct((-dy * h) / w)} ${pct((dx * w) / h)}`;
+  })
+  .join(';');
+// Más ancho que alto (1.3 veces o más): en el teléfono se gira, para llenar la pantalla a lo alto. Son todos.
+const rotate = w / h > 1.3;
+---
+
+<figure
+  class:list={['plan-card relative flex flex-col rounded-[1.5rem] bg-white p-4 md:rounded-card md:p-8 lg:p-10', className]}
+  data-plan
+  data-floor="0"
+  aria-label={t.plan.alt(model, floors.length > 1 ? floors[0].name : undefined)}
+>
+  <div class="relative z-10 flex min-h-11 items-center justify-between gap-4">
+    {
+      floors.length > 1 ? (
+        <div role="group" aria-label={t.plan.floors.label} class="relative inline-flex rounded-full bg-ink/[0.055] p-1">
+          <span aria-hidden="true" class="plan-switch-indicator pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_14px_-6px_rgb(0_0_0/0.18)] transition-transform duration-500 ease-[var(--ease-spring)]" />
+          {floors.map((f, i) => (
+            <button
+              type="button"
+              class="relative h-9 min-w-[5.5rem] rounded-full px-4 text-texto text-ink-2 transition-colors duration-500 aria-pressed:text-ink"
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              data-plan-floor={i}
+              data-label={t.plan.alt(model, f.name)}
+            >
+              {f.name}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <span />
+      )
+    }
+    <button
+      type="button"
+      class="plan-full hidden size-11 shrink-0 place-items-center rounded-full bg-ink/[0.055] text-ink transition-colors duration-300 hover:bg-ink/[0.1]"
+      aria-label={t.plan.fullscreen}
+      data-label-exit={t.plan.exitFullscreen}
+      data-plan-full
+    >
+      <Icon name="maximize" class="plan-full-in size-[1.1rem]" />
+      <Icon name="minimize" class="plan-full-out hidden size-[1.1rem]" />
+    </button>
+  </div>
+
+  <div class="plan-stage flex flex-1 items-center justify-center py-6 md:py-8">
+    <div class="plan-frame" style={`--w:${w};--h:${h};${pan}`} data-rotate={rotate ? '' : undefined}>
+      <div class="plan-pan">
+      {
+        floors.map((f, i) => (
+          <div class="plan-floor" data-index={i} aria-hidden={i === 0 ? undefined : 'true'}>
+            <div class="plan-box">
+              <Fragment set:html={f.svg} />
+              <ul class="contents">
+                {f.data.labels.map((l, j) => (
+                  <li class="plan-label" style={`left:${((l.x / f.data.w) * 100).toFixed(2)}%;top:${((l.y / f.data.h) * 100).toFixed(2)}%;--j:${j}`}>
+                    {t.rooms[l.room as keyof typeof t.rooms]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))
+      }
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="text-texto text-mute">{t.plan.note}</figcaption>
+</figure>
+
+<style>
+  /* El marco guarda la proporción del plano y nunca pasa de --maxh de alto (en pantalla completa, la pantalla). */
+  .plan-card {
+    --maxh: min(72svh, 880px);
+    --maxh-rot: 999svh;
+  }
+  .plan-frame {
+    position: relative;
+    aspect-ratio: var(--w) / var(--h);
+    width: min(100%, calc(var(--maxh) * var(--w) / var(--h)));
+    container-type: inline-size;
+  }
+  .plan-pan {
+    position: absolute;
+    inset: 0;
+    translate: var(--pan-0);
+    transition: translate 1.1s var(--ease-spring);
+  }
+  .plan-card[data-floor='1'] .plan-pan {
+    translate: var(--pan-1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plan-pan {
+      transition: none;
+    }
+  }
+  /* La planta que se va se apaga rápido (antes de que el deslizamiento la saque del marco); la que llega, despacio. */
+  .plan-floor {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s var(--ease-out-soft),
+      visibility 0.3s;
+  }
+  .plan-card[data-floor='0'] .plan-floor[data-index='0'],
+  .plan-card[data-floor='1'] .plan-floor[data-index='1'] {
+    opacity: 1;
+    visibility: visible;
+    transition-duration: 0.7s;
+  }
+  .plan-card[data-floor='1'] .plan-switch-indicator {
+    transform: translateX(100%);
+  }
+  .plan-box {
+    position: absolute;
+    inset: 0;
+  }
+  .plan-box :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .plan-box :global(path) {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .plan-box :global(.muro-relleno) {
+    fill: var(--color-ink);
+    stroke: none;
+  }
+  .plan-box :global(.muro) {
+    stroke: var(--color-ink);
+    stroke-width: 1;
+  }
+  .plan-box :global(.linea) {
+    stroke: var(--color-ink);
+    stroke-width: 0.9;
+  }
+  .plan-box :global(.mueble),
+  .plan-box :global(.puerta) {
+    stroke: var(--color-mute);
+    stroke-width: 0.7;
+  }
+
+  /* El nombre de cada cuarto, como las etiquetas de la maqueta: fuera de la escala de tres tamaños, chico. */
+  .plan-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.88);
+    color: var(--color-ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  /* En el teléfono, el plano se gira 90°: el marco toma la proporción al revés y el dibujo, girado sobre su centro,
+     lo llena (el corrimiento de cada planta, girado también). Los nombres giran al revés para quedar derechos
+     (sobre su propio punto) y son un poco más chicos. */
+  @media (max-width: 767px) {
+    .plan-frame[data-rotate] {
+      aspect-ratio: var(--h) / var(--w);
+      width: min(100%, calc(var(--maxh-rot) * var(--h) / var(--w)));
+    }
+    .plan-frame[data-rotate] .plan-pan {
+      inset: auto;
+      top: 50%;
+      left: 50%;
+      width: calc(100cqw * var(--w) / var(--h));
+      height: 100cqw;
+      transform: translate(-50%, -50%) rotate(90deg);
+      translate: var(--pan-rot-0);
+    }
+    .plan-card[data-floor='1'] .plan-frame[data-rotate] .plan-pan {
+      translate: var(--pan-rot-1);
+    }
+    .plan-frame[data-rotate] .plan-label {
+      transform-origin: 0 0;
+      transform: rotate(-90deg) translate(-50%, -50%);
+    }
+    .plan-label {
+      padding: 0.1rem 0.45rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Pantalla completa: el plano llena la pantalla, sin esquinas. */
+  .plan-card:fullscreen {
+    --maxh: calc(100svh - 9rem);
+    --maxh-rot: calc(100svh - 9rem);
+    border-radius: 0;
+    overflow: auto;
+  }
+  .plan-card[data-full-ok='true'] .plan-full {
+    display: grid;
+  }
+  .plan-card:fullscreen .plan-full-in {
+    display: none;
+  }
+  .plan-card:fullscreen .plan-full-out {
+    display: block;
+  }
+
+  /* Antes de dibujarse (src/scripts/plan.ts): los muros se descubren de un lado al otro y los nombres llegan
+     después. Sin movimiento, el plano ya está dibujado. */
+  :global(html.motion) .plan-card:not([data-drawn]) .plan-box :global(svg) {
+    clip-path: inset(0 100% 0 0);
+  }
+  :global(html.motion) .plan-card:not([data-drawn]) .plan-label {
+    opacity: 0;
+  }
+</style>

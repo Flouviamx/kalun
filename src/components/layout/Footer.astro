@@ -9,9 +9,12 @@ import { monoPaths, monoViewBox, wordmarkPaths, wordmarkViewBox } from '../ui/lo
 
 interface Props {
   lang: Lang;
+  /** La página, para el cambio de idioma. Fuera de la portada, las secciones llevan a la portada. */
+  path?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, path = '/' } = Astro.props;
+const href = (h: string) => (path === '/' || !h.startsWith('#') || h === '#contacto' ? h : `${pathFor(lang)}${h}`);
 const t = home[lang].footer;
 const other = otherLang(lang);
 const head = 'text-subtitulo text-mute';
@@ -27,7 +30,7 @@ const item = 'text-subtitulo text-ink transition-colors hover:text-green';
           <ul class="mt-1">
             {col.links.map((l) => (
               <li>
-                <a href={l.href} class={item}>
+                <a href={href(l.href)} class={item}>
                   {l.label}
                 </a>
               </li>
@@ -64,7 +67,7 @@ const item = 'text-subtitulo text-ink transition-colors hover:text-green';
       <p>{t.legal}</p>
       <p>{t.rights}</p>
     </div>
-    <a href={pathFor(other)} hreflang={other} lang={other} class="self-start rounded-full bg-ink/[0.055] px-4 py-2 text-ink transition-colors hover:bg-ink/10 md:self-auto">
+    <a href={pathFor(other, path)} hreflang={other} lang={other} class="self-start rounded-full bg-ink/[0.055] px-4 py-2 text-ink transition-colors hover:bg-ink/10 md:self-auto">
       {t.langLabel}: {other === 'en' ? 'English' : 'Español'}
     </a>
   </div>
