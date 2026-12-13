@@ -124,7 +124,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
   - **Mañana, en aprobación:** el sol entra por la calle (340°), la fachada de la calle al sol y el costado con luz rasante y la sombra de la palmera; el cielo visto más claro, de mañana.
   - **Día, en aprobación:** el sol alto casi de frente al costado (285°), blanco y nítido contra el azul con nubes.
 
-  **El patio, primera toma, en aprobación** (`render/build/patio-dia.png`): de frente a la celosía desde el jardín, a 1.6 m, con lente de 14 mm. El sol de mediodía (71°) baja por la celosía hasta las plataneras; el jardín queda en sombra suave y los muros, neutros. Las plantas son las de los renders del arquitecto: plataneras, anturios, calateas, helechos y pasto. Sin personas.
+  **El patio, aprobado** (`render/build/patio-dia.png`, 13 dic): de frente a la celosía desde el jardín, a 1.6 m, con lente de 14 mm. El sol de mediodía (71°) baja por la celosía hasta las plataneras; el jardín queda en sombra suave y los muros, neutros. Las plantas son las de los renders del arquitecto: plataneras, anturios, calateas, helechos y pasto. Sin personas. André la aprobó así; lo más flojo es el pasto, que de cerca se ve punteado.
 
 ## Lo que sigue
 
