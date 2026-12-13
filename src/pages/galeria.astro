@@ -1,0 +1,11 @@
+---
+import GalleryPage from '../components/GalleryPage.astro';
+import { galleryPage } from '../data/galleryPage';
+import Layout from '../layouts/Layout.astro';
+
+const t = galleryPage.es;
+---
+
+<Layout lang="es" title={t.meta.title} description={t.meta.description} path="/galeria">
+  <GalleryPage lang="es" />
+</Layout>

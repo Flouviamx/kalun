@@ -1,0 +1,129 @@
+---
+// La página de Galería (/galeria, compartida por los dos idiomas): todas las fotos del proyecto en una cuadrícula
+// de tarjetas redondeadas y, al tocar una, la galería a pantalla completa (la idea de la de Horizonte): la foto
+// entera, el contador «01 / 10», su pie y las flechas con anillos (src/scripts/gallery.ts › initViewer).
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { type GalleryPagePhoto, galleryPage } from '../data/galleryPage';
+import { home } from '../data/home';
+import type { Lang } from '../i18n';
+import Dock from './layout/Dock.astro';
+import Finder from './layout/Finder.astro';
+import Footer from './layout/Footer.astro';
+import Nav from './layout/Nav.astro';
+import Contact from './sections/Contact.astro';
+import Icon from './ui/Icon.astro';
+import Title from './ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = galleryPage[lang];
+const g = home[lang].gallery;
+const path = '/galeria';
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../assets/fotos/*.webp', { eager: true });
+const photo = (key: GalleryPagePhoto) => {
+  const img = fotos[`../assets/fotos/${key}.webp`];
+  if (!img) throw new Error(`Falta la foto: ${key}`);
+  return img.default;
+};
+// Nuestros renders miden 2560 px de ancho y los del arquitecto 1364: cada foto pide solo los anchos que tiene.
+const widths = (img: ImageMetadata) => [...[640, 1024, 1600, 2560].filter((w) => w < img.width), img.width];
+const pad = (n: number) => String(n).padStart(2, '0');
+// Cuánto ocupa cada foto en la cuadrícula de seis columnas y, a todo lo ancho, su proporción entera.
+const cell = { full: 'lg:col-span-6', half: 'lg:col-span-3', third: 'lg:col-span-2' };
+const ratio = { full: 'sm:aspect-[16/9]', half: '', third: '' };
+const sizes = { full: 'min(100vw, 1600px)', half: '(min-width: 1024px) 50vw, 100vw', third: '(min-width: 1024px) 34vw, 100vw' };
+const ringBtn =
+  'ring size-12 bg-white/12 text-white backdrop-blur-md transition-colors duration-300 [--ring:rgb(255_255_255/0.55)] hover:bg-white/25';
+---
+
+<Nav lang={lang} path={path} />
+<main>
+  <section class="mx-auto max-w-[1600px] px-2.5 pt-28 md:px-4 md:pt-36">
+    <div class="flex flex-col gap-6 px-2.5 md:flex-row md:items-end md:justify-between md:px-4" data-hero>
+      <Title as="h1" a={t.a} b={t.b} class="max-w-[22ch]" />
+      <p class="text-texto text-ink-2 tabular-nums" data-reveal>{t.count(t.items.length)}</p>
+    </div>
+
+    <ul class="mt-bloque grid gap-x-2.5 gap-y-6 md:gap-x-4 md:gap-y-8 lg:grid-cols-6">
+      {
+        t.items.map((it, i) => (
+          <li class={cell[it.span]} data-reveal>
+            <button type="button" class="group block w-full cursor-zoom-in text-left" aria-label={`${it.caption}. ${t.open}`} data-gallery-open={i}>
+              <span class:list={['grain relative block aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-paper-2 md:rounded-card', ratio[it.span]]}>
+                <Image
+                  src={photo(it.photo)}
+                  alt=""
+                  widths={widths(photo(it.photo))}
+                  sizes={sizes[it.span]}
+                  class="graded absolute inset-0 size-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-spring)] group-hover:scale-[1.03]"
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                />
+              </span>
+              <span class="mt-3 flex items-baseline gap-3 px-2.5 text-texto md:px-4">
+                <span class="text-mute tabular-nums">{pad(i + 1)}</span>
+                <span class="text-ink-2">{it.caption}</span>
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-bloque px-2.5 text-texto text-ink-2 md:px-4">{g.note}</p>
+  </section>
+
+  <Contact lang={lang} />
+</main>
+<Footer lang={lang} path={path} />
+<Dock lang={lang} />
+<Finder lang={lang} />
+
+<!-- La galería a pantalla completa: la foto entera, sin recortes, sobre el verde de noche del sitio -->
+<dialog class="viewer m-0 h-dvh max-h-none w-screen max-w-none bg-green-night p-0 text-white" aria-label={g.label} data-viewer>
+  <div class="relative isolate size-full touch-pan-y outline-none select-none" tabindex="-1" aria-roledescription={lang === 'es' ? 'carrusel' : 'carousel'} aria-label={g.label} data-gallery>
+    <div class="absolute inset-x-2.5 top-[4.5rem] bottom-[9.5rem] isolate md:inset-x-6 md:bottom-[8.5rem]">
+      {
+        t.items.map((it, i) => (
+          <figure class="absolute inset-0" style={i === 0 ? 'z-index:1' : 'opacity:0'} aria-hidden={i === 0 ? 'false' : 'true'} data-slide>
+            <Image src={photo(it.photo)} alt={it.caption} widths={widths(photo(it.photo))} sizes="100vw" class="graded size-full object-contain" loading="lazy" />
+          </figure>
+        ))
+      }
+    </div>
+
+    <div class="absolute inset-x-0 top-0 z-[3] flex h-[4.5rem] items-center justify-between gap-4 px-4 pt-[env(safe-area-inset-top)] md:px-6">
+      <p class="text-texto text-white/60">{g.label}</p>
+      <button type="button" class="pill pill-sm size-10 !px-0 bg-white/15 text-white hover:bg-white/25" aria-label={t.close} data-viewer-close>
+        <Icon name="close" class="size-5" />
+      </button>
+    </div>
+
+    <div class="absolute inset-x-0 bottom-0 z-[3] flex flex-wrap items-end justify-between gap-x-8 gap-y-5 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:p-9">
+      <div>
+        <p class="flex items-baseline gap-2 tabular-nums">
+          <span class="text-titulo font-light" data-gallery-index>01</span>
+          <span class="text-texto text-white/60">/ {pad(t.items.length)}</span>
+        </p>
+        <p class="mt-2 text-texto text-white/80" aria-live="polite" data-gallery-caption>{t.items[0].caption}</p>
+      </div>
+      <div class="flex gap-6 pb-1 pl-3">
+        <button type="button" class={ringBtn} aria-label={g.prev} data-gallery-prev><Icon name="arrow-left" class="size-4" /></button>
+        <button type="button" class={ringBtn} aria-label={g.next} data-gallery-next><Icon name="arrow-right" class="size-4" /></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { initPage } from '../scripts/page';
+  initPage();
+</script>
+
+<style>
+  .viewer::backdrop {
+    background: var(--color-green-night);
+  }
+</style>

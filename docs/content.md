@@ -56,6 +56,10 @@ Todo el contenido sale del sitio actual de Kalún (kalunmerida.com, revisado el 
 - **El plano del roof** se redibuja como los de los modelos: la alberca, la terraza con barra, el gimnasio, el coworking y dos medios baños, sin cotas ni textos del despacho. Llega la escalera del edificio por un costado, sin nombre.
 - La navbar marca Roof; la portada enlaza a la página desde el índice de amenidades y el pie la lista en lugar de la sección del roof.
 
+## La página de Galería
+
+`/galeria` y `/en/galeria` (`components/GalleryPage.astro`, textos en `galleryPage.ts`): las diez fotos del proyecto en una cuadrícula, numeradas y con su pie, y al tocar una, la galería a pantalla completa con la foto entera, el contador y las flechas (`scripts/gallery.ts › initViewer`, la misma de la portada en un `<dialog>`). Primero nuestros renders aprobados (las dos fachadas, el patio y el roof en hora azul) y después los del arquitecto (la alberca, el roof al atardecer y de noche, la caseta, el acceso y el estacionamiento). La fachada de noche del arquitecto no entra: es otro edificio junto a los nuestros. Los pies son los de la galería de la portada, que enlaza a la página, igual que el pie.
+
 ## La maqueta y el esquema del edificio
 
 La maqueta 3D de Departamentos (y su respaldo en HTML) enciende los niveles que publica el cliente para cada modelo: Loft 1 a 5, 1 recámara 1 a 4, 2 recámaras con balcón 2 a 5, 2 recámaras con terraza nivel 1 y el penthouse en los dos últimos niveles. Su forma es la de los planos: planta baja y seis niveles; en el 5 y el 6 el edificio se parte en dos alas, el penthouse en la de la calle y, en la del jardín, departamentos en el 5 y el roof en el 6 (alberca, terraza con barra, gimnasio y coworking). Nada va encima del penthouse. El estacionamiento va en sótano y planta baja. Es un esquema ilustrativo: no dice cuántas unidades hay por nivel ni dónde está cada una, porque ese dato no está publicado.

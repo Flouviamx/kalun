@@ -60,6 +60,8 @@ export interface HomeCopy {
     prev: string;
     next: string;
     note: string;
+    /** El enlace a la página de Galería. */
+    more: string;
     items: { photo: GalleryPhoto; caption: string }[];
   };
   penthouse: { kicker: string; text: string; price: string; cta: string; facts: string[] };
@@ -199,6 +201,7 @@ export const home: Record<Lang, HomeCopy> = {
       prev: 'Foto anterior',
       next: 'Foto siguiente',
       note: 'Imágenes ilustrativas del proyecto.',
+      more: 'Ver todas las fotos',
       items: [
         { photo: 'roof-azul', caption: 'La barra del roof en hora azul' },
         { photo: 'patio', caption: 'El patio central, desde el jardín' },
@@ -292,6 +295,7 @@ export const home: Record<Lang, HomeCopy> = {
             { label: 'Departamentos', href: '#departamentos' },
             { label: 'Penthouse', href: '#penthouse' },
             { label: 'Amenidades', href: '/amenidades' },
+            { label: 'Galería', href: '/galeria' },
             { label: 'Ubicación', href: '#ubicacion' },
           ],
         },
@@ -398,6 +402,7 @@ export const home: Record<Lang, HomeCopy> = {
       prev: 'Previous photo',
       next: 'Next photo',
       note: 'Illustrative images of the project.',
+      more: 'See every photo',
       items: [
         { photo: 'roof-azul', caption: 'The rooftop bar at blue hour' },
         { photo: 'patio', caption: 'The central courtyard, from the garden' },
@@ -491,6 +496,7 @@ export const home: Record<Lang, HomeCopy> = {
             { label: 'Apartments', href: '#departamentos' },
             { label: 'Penthouse', href: '#penthouse' },
             { label: 'Amenities', href: '/amenidades' },
+            { label: 'Gallery', href: '/galeria' },
             { label: 'Location', href: '#ubicacion' },
           ],
         },
