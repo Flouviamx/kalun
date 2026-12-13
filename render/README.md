@@ -77,8 +77,12 @@ del sol que les conviene), las horas en `HDRI` y quién sale en cada toma en `PE
 exposición (`exposure`), su look de AgX (`look`), su balance de blancos (`white`: temperatura y tinte) y cuánto pasto
 y de qué tamaño (`grass`), cuánto ve del cielo (`sky_seen`, en lugar del de su hora en `SKY_SEEN`) y su grado
 (`grade`, por hora, en lugar del de `GRADE`). El jardín del patio central se siembra siempre, con lo que dice
-`PATIO_PLANTS`, y el roof se amuebla siempre (`ROOF_TABLES`, `ROOF_STOOLS`); en hora azul se encienden la alberca
-(`POOL_LIGHT`) y la barra de ónix (`ONYX_GLOW`).
+`PATIO_PLANTS`; el roof se amuebla siempre (`ROOF_TABLES`, `ROOF_STOOLS`, con lámparas en las mesas) y lleva la
+jardinera al poniente de la alberca con su barandal de vidrio (`PLANTER`, `RAIL`, `ROOF_PLANTS`). En hora azul se
+encienden sus lámparas: la alberca, los arbotantes (`SCONCES`), una línea al pie de la barra, los escalones de la
+alberca, las luces de las plantas y las de las mesas, cada una con su potencia arriba de `light_roof`. Una toma puede
+bajar la luz de los cuartos (`interior`). En `PEOPLE`, un sexto valor pone los pies de la persona a esa altura (si no,
+en la banqueta) y `SWIM` en lugar del color le quita la ropa y le pone traje de baño.
 
 El sol lo pone una lámpara: el cielo se gira para que su sol caiga en el azimut de la toma y se topa en su brillo
 normal (un solo sol, sin un segundo disco reflejado en los vidrios); la lámpara va al menos a 9° (o a lo que pida
@@ -148,12 +152,14 @@ datos; en la PC de render se instalan igual y se corre el mismo comando, con la 
   35) vuelve salmón la madera y apaga las plantas. El pasto, de cerca, fino y tupido sobre un suelo más claro: con el
   verde oscuro de los jardines de lejos, los huecos entre las matas se leían como grava. El bermuda de Poly Haven
   sale café fuera de su sistema de nodos.
-- **El roof (13 dic):** a hora azul, con la exposición de la toma en 0 la terraza sale quemada: va a -1.3, y el
-  cielo, que así queda gris, se ve a 1.7 (`sky_seen`) con el azul del grado a 2.2. Un balance de blancos más
-  frío (7500 K) amarillea todo. El ónix a 3 alumbra la terraza entera y la vuelve blanca; a 2, y solo en sus caras
-  de lado (no en la cubierta), brilla sin alumbrar de más. Sus vetas son ruido: con ondas regulares parecía arena.
-  Las luces de la alberca a media agua se ven como bolas flotando; pegadas al muro, como nichos, se leen como luz
-  de alberca.
+- **El roof (13 dic):** con la barra de ónix encendida por dentro, la terraza salía alumbrada pareja y crema, como un
+  cuarto sin techo: la hora azul se lee cuando la terraza queda oscura y la luz sale de lámparas que se ven
+  (arbotantes, escalones, mesas). El balance de blancos va a 4600 K, como en una foto de crepúsculo: lo que alumbra el
+  cielo se ve gris azulado y lo de las lámparas, cálido (`white` en la toma; un número más alto, como 7500 K,
+  amarillea todo). La exposición, -1.8, y el cielo visto a 1.7 (`sky_seen`) con el azul del grado a 2.2. Las luces de
+  la alberca a media agua se ven como bolas flotando; pegadas al muro, como nichos, se leen como luz de alberca. Los
+  cuartos encendidos de la fachada, de cerca, queman las puertas del gimnasio y su reflejo en el mármol: la toma los
+  baja a 0.3 (`interior`). Las personas de MakeHuman, a 3 m, se ven de juguete: van a 6 m o más. La 05 viste overol.
 - **Albedos reales:** asfalto de 0.075 a 0.13 y pasto un poco más claro; más oscuros, el suelo sale negro.
 - **Hojas comparativas:** al apilar renders en Blender, cada PNG de 16 bits se lee y se escribe como `Non-Color`.
   Si no, la gamma se aplica dos veces y la hoja se ve más oscura y dramática que el render (pasó el 13 dic).
