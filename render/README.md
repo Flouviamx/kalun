@@ -18,6 +18,26 @@ Deja en `render/build/` (fuera de git) el DXF intermedio, `kalun.obj`, `kalun.mt
 capas, las caras y las medidas. Los 1,690 sólidos se convierten sin pérdida: LibreDWG parte los registros
 ACIS en pedazos y `fix_sat` los vuelve a pegar antes de leerlos.
 
+## Los planos de cada modelo (`planos.py`)
+
+Las páginas de los modelos dibujan sus plantas con trazo propio, no con las láminas del despacho. `planos.py`
+lee los DWG de las plantas (DEM-ARQ-110 a 115) y deja `src/assets/planos/<id>.svg` y `src/data/planos.json`:
+
+```bash
+python render/planos.py   # con el python del entorno de abajo (ezdxf); ~10 s
+```
+
+- Toma solo muros, divisiones, cancelería, muebles y puertas. Las cotas, los ejes, el marco, los sellos y todo
+  texto del despacho se quedan fuera; de los textos solo se usa dónde va el nombre de cada cuarto, que el sitio
+  escribe en su idioma.
+- Los muros vienen como pares de líneas paralelas y se rellenan como rectángulos; si una planta sale con un
+  hueco blanco en una esquina, es el umbral de `wall_rects`.
+- La planta alta del penthouse (115) trae el núcleo del edificio, el vacío del patio y la terraza de abajo: sus
+  `skip` los quitan, y su capa `0MURO` son cotas (no entra). Las dos plantas del penthouse comparten marco: la
+  baja se corre 3.89 m y 0.16 m para caer exacta debajo de la alta.
+- Un plano nuevo o corregido del despacho: reemplazar el DWG en «kalun material», volver a correr y revisar las
+  seis plantas en captura antes de subirlas.
+
 ## Entorno, una vez por computadora
 
 - **LibreDWG 0.15** (`dwg2dxf`), compilado desde su código oficial (ftp.gnu.org/gnu/libredwg). En la Mac vive
