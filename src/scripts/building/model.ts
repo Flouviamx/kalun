@@ -1,7 +1,10 @@
-// La maqueta de Kalún, hecha por código a partir de sus renders: la torre con las bandas de madera al
-// frente, los balcones con barandal de vidrio, el costado con ventanas verticales y celosías, el penthouse
-// de dos niveles con pérgola y alberca privada, y el roof con su alberca. Es una maqueta de estudio:
-// proporciones y carácter, no un levantamiento. Cada nivel es un grupo con su vidrio, que se enciende.
+// La maqueta de Kalún, hecha por código a partir de sus renders y sus planos: la torre con las bandas de
+// madera al frente, los balcones con barandal de vidrio y el costado con ventanas verticales y celosías.
+// Como en los planos, son planta baja y seis niveles: en el 5 y el 6, el ala de la calle (al frente) es el
+// penthouse, con su terraza, su alberca privada y su pérgola en el 6; el ala del jardín (al fondo) tiene
+// departamentos en el 5 y las amenidades en el 6 (la terraza con alberca y barra, y el gimnasio y el
+// coworking). Nada va encima del penthouse. Es una maqueta de estudio: proporciones y carácter, no un
+// levantamiento. Cada nivel (o medio nivel) es un grupo con su vidrio, que se enciende.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -10,13 +13,15 @@ export type LevelKey = 'pb' | '1' | '2' | '3' | '4' | '5' | 'ph' | 'roof';
 export interface Level {
   key: LevelKey;
   group: THREE.Group;
-  /** El material que se enciende: el vidrio del nivel (o el agua del roof). */
+  /** El material que se enciende: el vidrio del nivel (en el roof, el del gimnasio y el coworking). */
   glow: THREE.MeshStandardMaterial;
   /** Intensidad de reposo del brillo (la recepción siempre tiene luz). */
   rest: number;
   hit: THREE.Mesh;
   baseY: number;
   height: number;
+  /** Dónde va su marcador redondo, en las coordenadas del grupo. */
+  tag: THREE.Vector3;
 }
 
 // Metros. El frente (balcones, calle) mira a +z; el costado largo a -x.
@@ -24,8 +29,9 @@ const W = 15;
 const D = 24;
 const PB = 3.6;
 const LV = 3.1;
-const PH = 3.4;
 const SLAB = 0.32;
+/** Donde se parten los niveles 5 y 6: el ala de la calle (el penthouse) de aquí al frente; el jardín, atrás. */
+const ZS = -0.6;
 const STRIP = 2.6; // ancho de cada banda de madera del frente
 const BAL = 1.9; // fondo de los balcones
 
@@ -57,11 +63,23 @@ const glass = () =>
 const water = () =>
   new THREE.MeshStandardMaterial({ color: '#6fb2b8', roughness: 0.06, metalness: 0.1, emissive: new THREE.Color('#3f9aa6'), emissiveIntensity: 0.2 });
 
-/** Junta las cajas de un grupo por material: pocas llamadas de dibujo aunque haya cientos de piezas. */
+/**
+ * Junta las cajas de un grupo por material: pocas llamadas de dibujo aunque haya cientos de piezas. Con
+ * `clip`, recorta en z cada caja a ese tramo (así un nivel entero se vuelve el de una sola ala).
+ */
 class Builder {
   private parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
 
+  constructor(private clip?: readonly [number, number]) {}
+
   box(m: THREE.Material, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) {
+    if (this.clip) {
+      const lo = Math.max(Math.min(z0, z1), this.clip[0]);
+      const hi = Math.min(Math.max(z0, z1), this.clip[1]);
+      if (hi - lo < 0.01) return;
+      z0 = lo;
+      z1 = hi;
+    }
     const g = new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0));
     g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     this.add(m, g);
@@ -164,22 +182,13 @@ function groundLevel(b: Builder, g: THREE.Material) {
   b.box(mat.stone, -W / 2 - 0.4, W / 2 + 0.4, PB - 0.35, PB, D / 2 - 0.6, D / 2 + 0.6);
 }
 
-function penthouseLower(b: Builder, g: THREE.Material, h: number) {
-  const zFront = D / 2;
-  b.box(mat.stone, -W / 2, W / 2, 0, SLAB, -D / 2, zFront);
-  b.box(mat.stone, -W / 2, -W / 2 + 0.35, SLAB, h, -D / 2, zFront - 0.3);
-  b.box(mat.stone, W / 2 - 0.35, W / 2, SLAB, h, -D / 2, zFront - 0.3);
-  b.box(mat.stone, -W / 2, W / 2, SLAB, h, -D / 2, -D / 2 + 0.35);
-  // Ventanales grandes del frente y del costado, de piso a techo, con sus manguetes
-  const zGlass = zFront - 1.2;
-  b.box(g, -W / 2 + 0.35, W / 2 - 0.35, SLAB, h, zGlass - 0.06, zGlass);
-  for (let x = -W / 2 + 0.35; x <= W / 2 - 0.3; x += 1.21) b.box(mat.frame, x - 0.04, x + 0.04, SLAB, h, zGlass, zGlass + 0.05);
-  sideGlass(b, g, SLAB + 0.2, h - 0.2, 0.6, 10.2);
-  b.box(mat.rail, -W / 2 + 0.35, W / 2 - 0.35, SLAB, SLAB + 1.05, zFront - 0.1, zFront - 0.04);
-  b.box(mat.frame, -W / 2 + 0.35, W / 2 - 0.35, SLAB + 1.03, SLAB + 1.08, zFront - 0.11, zFront - 0.03);
+/** Cierra un ala en el corte de los niveles 5 y 6: el muro entre el penthouse y el ala del jardín. */
+function seam(b: Builder, h: number, side: 'calle' | 'jardin') {
+  const [z0, z1] = side === 'calle' ? [ZS, ZS + 0.3] : [ZS - 0.3, ZS];
+  b.box(mat.stone, -W / 2, W / 2, SLAB, h, z0, z1);
 }
 
-/** El nivel alto del penthouse: un volumen a la izquierda y la terraza con alberca privada y pérgola. */
+/** El nivel alto del penthouse (ala de la calle): un volumen a la izquierda y la terraza con alberca privada y pérgola. */
 function penthouseUpper(b: Builder, g: THREE.Material, pool: THREE.Material, h: number) {
   const zFront = D / 2;
   const xT = 1.4; // donde empieza la terraza
@@ -211,50 +220,55 @@ function penthouseUpper(b: Builder, g: THREE.Material, pool: THREE.Material, h: 
   ] as const) b.box(mat.stone, x - 0.18, x + 0.18, SLAB, h, z - 0.18, z + 0.18);
   b.box(mat.stone, xT, W / 2, h - 0.3, h, zFront - 0.4, zFront);
   for (let x = xT + 0.3; x < W / 2; x += 0.42) b.box(mat.wood, x, x + 0.12, h - 0.26, h - 0.06, zT, zFront - 0.4);
+  // Su techo: nada va encima del penthouse
+  b.box(mat.stone, -W / 2, xT, h - 0.3, h, -D / 2, zFront);
+  b.box(mat.stone, xT, W / 2, h - 0.3, h, -D / 2, zT);
 }
 
-/** El roof: losa, pretil, la alberca y la barra del edificio, jardineras y el cubo del elevador. */
-function roof(b: Builder, pool: THREE.Material) {
-  const zFront = D / 2;
-  const xT = 1.4;
-  const zT = 1.5;
-  b.box(mat.stone, -W / 2, xT, 0, SLAB + 0.1, -D / 2, zFront);
-  b.box(mat.stone, xT, W / 2, 0, SLAB + 0.1, -D / 2, zT);
-  const t = 0.25;
-  const p = 1.05;
-  b.box(mat.stone, -W / 2, -W / 2 + t, 0, p, -D / 2, zFront);
-  b.box(mat.stone, -W / 2, W / 2, 0, p, -D / 2, -D / 2 + t);
-  b.box(mat.stone, W / 2 - t, W / 2, 0, p, -D / 2, zT);
-  b.box(mat.stone, xT, W / 2, 0, p, zT - t, zT);
-  b.box(mat.stone, -W / 2, xT, 0, p, zFront - t, zFront);
-  b.box(mat.stone, xT - t, xT, 0, p, zT, zFront);
-  b.box(mat.rail, -W / 2 + 0.3, xT - 0.3, p, p + 0.7, zFront - 0.2, zFront - 0.14);
-  // Alberca y barra
-  b.box(mat.deck, -W / 2 + 0.6, xT - 0.6, SLAB + 0.1, SLAB + 0.16, 3.2, zFront - 0.6);
-  b.box(pool, -W / 2 + 1.0, xT - 1.0, SLAB + 0.1, SLAB + 0.26, 5.6, zFront - 1.4);
-  b.box(mat.stone, -5.6, -1.2, SLAB, SLAB + 1.1, -2.6, -1.6);
-  b.box(mat.woodDark, -5.6, -1.2, SLAB, SLAB + 1.0, -1.6, -1.52);
-  b.box(mat.frame, -5.8, -1.0, SLAB + 1.1, SLAB + 1.16, -2.8, -1.4);
-  // Elevador y escalera
-  b.box(mat.stone, 2.2, 6.6, 0, 2.8, -10.8, -5.4);
-  // Jardineras
+/**
+ * Las amenidades del nivel 6, en el ala del jardín: al fondo, el gimnasio y el coworking, cerrados y con
+ * ventanal; adelante, la terraza abierta con la alberca, la barra y jardineras, tras un pretil con barandal.
+ */
+function amenities(b: Builder, g: THREE.Material, pool: THREE.Material, h: number) {
+  const zBack = -D / 2;
+  const zGym = zBack + 5.2; // donde termina el gimnasio y empieza la terraza
+  const t = 0.3;
+  const p = 1.15;
+  b.box(mat.stone, -W / 2, W / 2, 0, SLAB, zBack, ZS);
+  // Gimnasio y coworking: muros, techo y un ventanal corrido hacia el costado largo y hacia la terraza
+  b.box(mat.stone, -W / 2, W / 2, SLAB, h, zBack, zBack + 0.35);
+  b.box(mat.stone, W / 2 - 0.35, W / 2, SLAB, h, zBack, zGym);
+  b.box(mat.stone, -W / 2, -W / 2 + 0.35, SLAB, SLAB + 0.6, zBack, zGym);
+  b.box(mat.stone, -W / 2, -W / 2 + 0.35, h - 0.45, h, zBack, zGym);
+  sideGlass(b, g, SLAB + 0.6, h - 0.45, zBack + 0.35, zGym);
+  b.box(g, -W / 2 + 0.35, W / 2 - 0.35, SLAB, h - 0.3, zGym - 0.06, zGym);
+  b.box(mat.stone, -W / 2, W / 2, h - 0.3, h, zBack, zGym);
+  // La terraza: pretil con barandal de vidrio al costado largo, deck, alberca, barra y jardineras
+  b.box(mat.stone, -W / 2, -W / 2 + t, SLAB, p, zGym, ZS - 0.3);
+  b.box(mat.rail, -W / 2 + 0.02, -W / 2 + 0.1, p, p + 0.75, zGym, ZS - 0.3);
+  b.box(mat.stone, W / 2 - t, W / 2, SLAB, p, zGym, ZS - 0.3);
+  b.box(mat.deck, -W / 2 + t, W / 2 - t, SLAB, SLAB + 0.05, zGym, ZS - 0.3);
+  b.box(pool, -W / 2 + 0.9, -0.6, SLAB, SLAB + 0.16, zGym + 0.9, ZS - 1.4);
+  b.box(mat.stone, -W / 2 + 0.7, -0.4, SLAB, SLAB + 0.28, zGym + 0.7, zGym + 0.9);
+  b.box(mat.stone, 2.4, 5.6, SLAB, SLAB + 1.1, zGym + 1.4, zGym + 2.3);
+  b.box(mat.woodDark, 2.4, 5.6, SLAB, SLAB + 1.0, zGym + 2.3, zGym + 2.38);
+  b.box(mat.frame, 2.2, 5.8, SLAB + 1.1, SLAB + 1.16, zGym + 1.2, zGym + 2.5);
   for (const [x, z] of [
-    [-6.4, -10.6],
-    [-6.4, -6.2],
-    [-6.4, 0.8],
-    [0.4, -10.6],
+    [-W / 2 + 1.0, ZS - 0.95],
+    [W / 2 - 1.0, ZS - 0.95],
+    [W / 2 - 1.0, zGym + 0.9],
   ] as const) {
-    b.box(mat.stone, x - 0.6, x + 0.6, SLAB, SLAB + 0.6, z - 0.6, z + 0.6);
-    const s = new THREE.SphereGeometry(0.8, 14, 10);
+    b.box(mat.stone, x - 0.6, x + 0.6, SLAB, SLAB + 0.6, z - 0.55, z + 0.55);
+    const s = new THREE.SphereGeometry(0.75, 14, 10);
     s.scale(1, 0.85, 1);
-    s.translate(x, SLAB + 1.2, z);
+    s.translate(x, SLAB + 1.15, z);
     b.add(mat.plant, s);
   }
 }
 
-function hitBox(h: number) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(W + 1, h, D + 1), new THREE.MeshBasicMaterial({ visible: false }));
-  m.position.y = h / 2;
+function hitBox(h: number, z0: number, z1: number) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(W + 1, h, z1 - z0), new THREE.MeshBasicMaterial({ visible: false }));
+  m.position.set(0, h / 2, (z0 + z1) / 2);
   return m;
 }
 
@@ -267,6 +281,11 @@ export interface Building {
   pools: THREE.MeshStandardMaterial[];
   height: number;
 }
+
+/** El frente: el marcador de cada nivel entero va en la esquina del frente que mira la cámara. */
+const FRONT_TAG = [-7.9, 12.4] as const;
+/** El ala del jardín: sus marcadores van en el costado largo, a la altura del corte. */
+const GARDEN_TAG = [-7.9, ZS - 0.4] as const;
 
 export function buildKalun(): Building {
   const root = new THREE.Group();
@@ -283,44 +302,70 @@ export function buildKalun(): Building {
   turntable.add(edge);
 
   const levels: Level[] = [];
-  let y = 0;
-  const add = (key: LevelKey, h: number, glow: THREE.MeshStandardMaterial, rest: number, draw: (b: Builder) => void) => {
+  let top = 0;
+  const add = (
+    key: LevelKey,
+    base: number,
+    h: number,
+    glow: THREE.MeshStandardMaterial,
+    rest: number,
+    span: readonly [number, number],
+    tag: readonly [number, number, number],
+    draw: (b: Builder) => void,
+  ) => {
     const group = new THREE.Group();
-    const b = new Builder();
+    const whole = span[0] <= -D / 2 && span[1] >= D / 2;
+    const b = new Builder(whole ? undefined : span);
     draw(b);
     b.into(group);
-    const hit = hitBox(h);
+    const hit = hitBox(h, Math.max(span[0], -D / 2 - 0.5), Math.min(span[1], D / 2 + 0.5));
     group.add(hit);
-    group.position.y = y;
+    group.position.y = base;
     turntable.add(group);
-    levels.push({ key, group, glow, rest, hit, baseY: y, height: h });
-    y += h;
+    levels.push({ key, group, glow, rest, hit, baseY: base, height: h, tag: new THREE.Vector3(...tag) });
+    top = Math.max(top, base + h);
   };
+  const ALL = [-Infinity, Infinity] as const;
+  const CALLE = [ZS, Infinity] as const;
+  const JARDIN = [-Infinity, ZS] as const;
+  const front = (h: number, at = 0.5) => [FRONT_TAG[0], h * at, FRONT_TAG[1]] as const;
+  const back = (h: number) => [GARDEN_TAG[0], h * 0.5, GARDEN_TAG[1]] as const;
 
   const lobby = glass();
   lobby.emissiveIntensity = 0.9;
-  add('pb', PB, lobby, 0.9, (b) => groundLevel(b, lobby));
-  for (const n of ['1', '2', '3', '4', '5'] as const) {
+  add('pb', 0, PB, lobby, 0.9, ALL, front(PB), (b) => groundLevel(b, lobby));
+  for (const n of ['1', '2', '3', '4'] as const) {
     const g = glass();
-    add(n, LV, g, 0, (b) => typicalLevel(b, g, LV));
+    add(n, PB + LV * (Number(n) - 1), LV, g, 0, ALL, front(LV), (b) => typicalLevel(b, g, LV));
   }
+  const y5 = PB + LV * 4;
+  const y6 = y5 + LV;
+  const g5 = glass();
+  add('5', y5, LV, g5, 0, JARDIN, back(LV), (b) => {
+    typicalLevel(b, g5, LV);
+    seam(b, LV, 'jardin');
+  });
+  // El penthouse: el nivel 5 del ala de la calle (como los demás, con balcones) y encima su nivel alto.
   const phGlass = glass();
   const phPool = water();
-  add('ph', PH * 2, phGlass, 0, (b) => {
-    penthouseLower(b, phGlass, PH);
-    const up = new Builder();
-    penthouseUpper(up, phGlass, phPool, PH);
+  add('ph', y5, LV * 2, phGlass, 0, CALLE, front(LV * 2, 0.75), (b) => {
+    typicalLevel(b, phGlass, LV);
+    seam(b, LV, 'calle');
+    const up = new Builder(CALLE);
+    penthouseUpper(up, phGlass, phPool, LV);
+    seam(up, LV, 'calle');
     // El nivel alto va encima del bajo dentro del mismo grupo
     const tmp = new THREE.Group();
     up.into(tmp);
     for (const child of [...tmp.children]) {
       const mesh = child as THREE.Mesh;
-      mesh.geometry.translate(0, PH, 0);
+      mesh.geometry.translate(0, LV, 0);
       b.add(mesh.material as THREE.Material, mesh.geometry);
     }
   });
+  const gymGlass = glass();
   const roofPool = water();
-  add('roof', 1.8, roofPool, 0.2, (b) => roof(b, roofPool));
+  add('roof', y6, LV, gymGlass, 0, JARDIN, back(LV), (b) => amenities(b, gymGlass, roofPool, LV));
 
   // Jardín: un pasto apenas levantado alrededor del edificio, con el acceso libre al frente.
   const lawn = new Builder();
@@ -370,5 +415,5 @@ export function buildKalun(): Building {
   tree(1.5, -17.5, 2.2, 7);
   tree(15.5, 13.5, 2, 8);
 
-  return { root, turntable, levels, trees, pools: [phPool, roofPool], height: y };
+  return { root, turntable, levels, trees, pools: [phPool, roofPool], height: top };
 }

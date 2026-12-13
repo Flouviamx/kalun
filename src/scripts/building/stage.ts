@@ -130,7 +130,7 @@ export function createStage(opts: StageOptions) {
 
   // Cámara de fotógrafo de arquitectura: lente largo, un poco arriba del suelo, en la esquina del frente.
   const camera = new THREE.PerspectiveCamera(24, 1, 1, 400);
-  const target = new THREE.Vector3(0, 12.2, 0);
+  const target = new THREE.Vector3(0, 11, 0);
   const dir = new THREE.Vector3(-0.6, 0.2, 0.77).normalize();
   let dist = 90;
   let dolly = reduced ? 1 : 1.18;
@@ -165,11 +165,11 @@ export function createStage(opts: StageOptions) {
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
     camera.aspect = w / h;
-    // Que quepa el edificio (≈30 m con su roof); a lo ancho, la tornamesa entera en horizontal y, en
-    // vertical, solo el edificio y sus árboles (el disco puede salirse por los lados).
+    // Que quepa el edificio (22 m: planta baja y seis niveles); a lo ancho, la tornamesa entera en horizontal
+    // y, en vertical, solo el edificio y sus árboles (el disco puede salirse por los lados).
     const v = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const half = camera.aspect < 1 ? 16.5 : 25;
-    dist = Math.max(18.5 / v, half / (v * camera.aspect)) * 1.02;
+    const half = camera.aspect < 1 ? 15 : 22.5;
+    dist = Math.max(16.5 / v, half / (v * camera.aspect)) * 1.02;
     if (scene.fog instanceof THREE.Fog) {
       scene.fog.near = dist * 1.25;
       scene.fog.far = dist * 2.8;
@@ -261,7 +261,7 @@ export function createStage(opts: StageOptions) {
       el.dataset.hover = String(hover === l.key);
       el.tabIndex = on ? 0 : -1;
       if (!on) continue;
-      anchor.set(-7.9, l.height * 0.5, 12.4);
+      anchor.copy(l.tag);
       l.group.localToWorld(anchor);
       anchor.project(camera);
       el.style.transform = `translate3d(${((anchor.x + 1) / 2) * w}px, ${((1 - anchor.y) / 2) * h}px, 0) translate(calc(-100% - 1.1rem), -50%)`;

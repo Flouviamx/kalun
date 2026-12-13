@@ -24,7 +24,7 @@ Todo el contenido sale del sitio actual de Kalún (kalunmerida.com, revisado el 
 
 ## La maqueta y el esquema del edificio
 
-La maqueta 3D de Departamentos (y su respaldo en HTML) enciende los niveles que publica el cliente para cada modelo: Loft 1 a 5, 1 recámara 1 a 4, 2 recámaras con balcón 2 a 5, 2 recámaras con terraza nivel 1 y el penthouse en los dos últimos niveles. El estacionamiento va en sótano y planta baja y el roof arriba. Es un esquema ilustrativo: no dice cuántas unidades hay por nivel ni dónde está cada una, porque ese dato no está publicado.
+La maqueta 3D de Departamentos (y su respaldo en HTML) enciende los niveles que publica el cliente para cada modelo: Loft 1 a 5, 1 recámara 1 a 4, 2 recámaras con balcón 2 a 5, 2 recámaras con terraza nivel 1 y el penthouse en los dos últimos niveles. Su forma es la de los planos: planta baja y seis niveles; en el 5 y el 6 el edificio se parte en dos alas, el penthouse en la de la calle y, en la del jardín, departamentos en el 5 y el roof en el 6 (alberca, terraza con barra, gimnasio y coworking). Nada va encima del penthouse. El estacionamiento va en sótano y planta baja. Es un esquema ilustrativo: no dice cuántas unidades hay por nivel ni dónde está cada una, porque ese dato no está publicado.
 
 ## Para Google y para compartir
 

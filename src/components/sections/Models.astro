@@ -20,13 +20,20 @@ const { lang } = Astro.props;
 const t = home[lang].models;
 const L = t.levelsLabel;
 
-// El edificio de arriba abajo. Los niveles 1 a 5 son de departamentos; el estacionamiento, en sótano y planta baja.
-const floors: { key: string; label: string; kind: 'roof' | 'ph' | 'level' | 'parking'; level?: number }[] = [
-  { key: 'roof', label: L.roof, kind: 'roof' },
-  { key: 'ph', label: L.ph, kind: 'ph' },
-  ...[5, 4, 3, 2, 1].map((n) => ({ key: `n${n}`, label: L.level(n), kind: 'level' as const, level: n })),
-  { key: 'pb', label: L.ground, kind: 'parking' },
-  { key: 'sotano', label: L.basement, kind: 'parking' },
+// El edificio de arriba abajo, como en los planos: el estacionamiento en sótano y planta baja, departamentos del
+// 1 al 5 y, en el 5 y el 6, el penthouse de un lado; del otro, departamentos en el 5 y el roof en el 6.
+const floors: { key: string; label: string; kind: 'roof' | 'ph' | 'level' | 'parking'; level?: number; place: string }[] = [
+  { key: 'roof', label: L.roof, kind: 'roof', place: 'col-start-1 row-start-1' },
+  { key: 'ph', label: L.ph, kind: 'ph', place: 'col-start-2 row-start-1 row-span-2' },
+  ...[5, 4, 3, 2, 1].map((n) => ({
+    key: `n${n}`,
+    label: L.level(n),
+    kind: 'level' as const,
+    level: n,
+    place: n === 5 ? 'col-start-1 row-start-2' : 'col-span-2',
+  })),
+  { key: 'pb', label: L.ground, kind: 'parking', place: 'col-span-2' },
+  { key: 'sotano', label: L.basement, kind: 'parking', place: 'col-span-2' },
 ];
 // Lo que dice cada nivel de la maqueta al tocarlo: los modelos que publica Kalún en ese nivel.
 const list = new Intl.ListFormat(lang === 'es' ? 'es' : 'en', { type: 'conjunction' });
@@ -112,7 +119,7 @@ const isOn = (f: (typeof floors)[number]) =>
         </button>
         </div>
       </div>
-      <p class="pointer-events-none absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-auto md:max-w-[30rem]">
+      <p class="stage-caption pointer-events-none absolute bottom-4 left-4 right-4 hidden md:bottom-6 md:left-6 md:right-auto md:max-w-[30rem]">
         <span class="caption-light" data-stage-caption aria-live="polite">{t.stage.hint}</span>
       </p>
       <div class="stage-loader pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-700" data-stage-loader aria-hidden="true">
@@ -126,14 +133,15 @@ const isOn = (f: (typeof floors)[number]) =>
         </div>
       </div>
       <div class="stage-fallback absolute inset-0 flex flex-col justify-center px-6 pt-16 pb-20 transition-opacity duration-700 md:px-10" data-stage-fallback>
-        <ol class="mx-auto flex w-full max-w-[440px] flex-col gap-1.5" data-scheme>
+        <ol class="mx-auto grid w-full max-w-[440px] grid-cols-2 gap-1.5" data-scheme>
           {
             floors.map((f, i) => (
               <li
                 class:list={[
                   'floor flex items-center justify-between rounded-[0.7rem] px-4 text-texto transition-[background-color,color,transform] duration-700 ease-[var(--ease-spring)]',
-                  f.kind === 'ph' ? 'h-[4.75rem]' : 'h-[2.4rem]',
-                  f.kind === 'roof' && 'mx-6 border border-dashed border-ink/20 text-ink-2',
+                  f.place,
+                  f.kind === 'ph' ? 'self-stretch' : 'h-[2.4rem]',
+                  f.kind === 'roof' && 'border border-dashed border-ink/20 text-ink-2',
                   f.kind === 'parking' && 'floor-parking text-ink-2',
                   (f.kind === 'level' || f.kind === 'ph') && 'bg-white/70 text-ink-2',
                 ]}
@@ -226,6 +234,10 @@ const isOn = (f: (typeof floors)[number]) =>
   }
   .stage[data-ready='true'] .stage-controls {
     display: inline-flex;
+  }
+  /* La indicación (arrastrar, tocar un nivel) solo tiene sentido con la maqueta: el esquema en HTML no se gira. */
+  .stage[data-ready='true'] .stage-caption {
+    display: block;
   }
   .stage[data-ready='true'][data-full-ok='true'] .stage-full {
     display: grid;
