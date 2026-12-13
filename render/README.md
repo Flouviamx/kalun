@@ -78,11 +78,40 @@ exposición (`exposure`), su look de AgX (`look`), su balance de blancos (`white
 y de qué tamaño (`grass`), cuánto ve del cielo (`sky_seen`, en lugar del de su hora en `SKY_SEEN`) y su grado
 (`grade`, por hora, en lugar del de `GRADE`). El jardín del patio central se siembra siempre, con lo que dice
 `PATIO_PLANTS`; el roof se amuebla siempre (`ROOF_TABLES`, `ROOF_STOOLS`, con lámparas en las mesas) y lleva la
-jardinera al poniente de la alberca con su barandal de vidrio (`PLANTER`, `RAIL`, `ROOF_PLANTS`). En hora azul se
+jardinera del lado del fondo de la alberca con su barandal de vidrio (`PLANTER`, `RAIL`, `ROOF_PLANTS`). En hora azul se
 encienden sus lámparas: la alberca, los arbotantes (`SCONCES`), una línea al pie de la barra, los escalones de la
 alberca, las luces de las plantas y las de las mesas, cada una con su potencia arriba de `light_roof`. Una toma puede
 bajar la luz de los cuartos (`interior`). En `PEOPLE`, un sexto valor pone los pies de la persona a esa altura (si no,
 en la banqueta) y `SWIM` en lugar del color le quita la ropa y le pone traje de baño.
+
+**La aérea, con el entorno real** (`context="real"` en la toma): las capas del sitio del modelo (sus calles y
+banquetas de 23 m y el jardín que cubre a los vecinos) se recortan al lote, y alrededor van el suelo del barrio, las
+calles con su banqueta, el monte de enfrente, las canchas, los vecinos como volúmenes claros (a su altura estimada) y
+unos 4,000 árboles. Los árboles lejanos son copas sin hojas sueltas (`make_ficus(…, leaves=False)`) y solo los 60
+más cercanos al edificio llevan hojas: con hojas, cada ficus son ~14 mil ramitos instanciados y miles de árboles
+tumban a Blender. La toma puede pedir bruma (`haze`: inicio, profundidad y cuánto), que funde lo lejano en el color
+del aire de su hora (`HAZE_COLOR`), con el pase de niebla.
+
+## El entorno real (`context.py`)
+
+```bash
+py render/context.py        # en la Mac, python3
+```
+
+Escribe `render/context.json` (sí va en git; la escena lo lee) con las calles y áreas verdes de OpenStreetMap
+(© colaboradores de OpenStreetMap, ODbL) y las huellas de los edificios de Google Open Buildings v3 (CC BY 4.0 y
+ODbL), en 650 m alrededor del lote y en coordenadas del modelo. Solo usa la biblioteca estándar. Baja una vez a
+`render/build/cache/` la respuesta de Overpass y la celda 8f5 de Google (314 MB): OSM casi no tiene edificios en
+esta zona y la huella de Microsoft cubre la mitad.
+
+- **La orientación:** el +x del modelo (la calle) mira a 18° del norte, al norte-noreste; el +y, a 288°
+  (oeste-noroeste). Sale de la flecha del norte del plano de conjunto (DEM-ARQ-100: el bloque `NorthMedium4`,
+  girado 290°) y coincide con el lado de la calle que da el número par.
+- **El lote:** su forma es la capa `TERRENO` del plano de conjunto (36 × 15 m al frente y 30.6 × 12 m atrás), de la
+  1-A Bis a la 1-A, movida al modelo (+8.0, -10.1). Su esquina oriente del frente está a 38 m del eje de la 42 y a
+  5.5 m del eje de 1-A Bis: así cae sobre el predio desmontado del satélite, con la excavación del sótano.
+- **Lo estimado:** las alturas de los vecinos (uno o dos pisos las casas, dos o tres los comercios, por tamaño de
+  huella) y el lugar de cada árbol (no hay un registro de árboles; la densidad es la del satélite).
 
 El sol lo pone una lámpara: el cielo se gira para que su sol caiga en el azimut de la toma y se topa en su brillo
 normal (un solo sol, sin un segundo disco reflejado en los vidrios); la lámpara va al menos a 9° (o a lo que pida

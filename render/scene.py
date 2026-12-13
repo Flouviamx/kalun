@@ -11,6 +11,7 @@ Lee render/build/kalun.obj (de convert_dwg.py) y render/assets/ (de assets.py).
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import random
 import sys
@@ -965,12 +966,47 @@ def flat_cached(name: str, color, rough: float):
     return bpy.data.materials.get(name) or flat(name, color, rough=rough)
 
 
-def make_ficus(seed: int) -> bpy.types.Collection:
+def far_canopy_material():
+    """La copa vista de lejos (la aérea): el color de conjunto de las hojas, en grumos con su sombra entre ellos, sin
+    hojas sueltas."""
+    mat = bpy.data.materials.get("copa de lejos")
+    if mat:
+        return mat
+    mat, nt, bsdf = _nodes("copa de lejos")
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.inputs["Scale"].default_value = 3.5
+    info = nt.nodes.new("ShaderNodeObjectInfo")
+    tint = nt.nodes.new("ShaderNodeValToRGB")
+    tint.color_ramp.elements[0].color = (0.035, 0.065, 0.016, 1)
+    tint.color_ramp.elements[1].color = (0.085, 0.13, 0.035, 1)
+    nt.links.new(info.outputs["Random"], tint.inputs["Fac"])
+    nt.links.new(coord.outputs["Object"], vor.inputs["Vector"])
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.8
+    shade = nt.nodes.new("ShaderNodeMix")
+    shade.data_type = "RGBA"
+    shade.blend_type = "MULTIPLY"
+    shade.inputs["Factor"].default_value = 0.9
+    nt.links.new(tint.outputs["Color"], shade.inputs["A"])
+    nt.links.new(ao.outputs["AO"], shade.inputs["B"])
+    nt.links.new(shade.outputs["Result"], bsdf.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.8
+    nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Roughness"].default_value = 0.7
+    return mat
+
+
+def make_ficus(seed: int, leaves: bool = True) -> bpy.types.Collection:
     """Un árbol de jardín de Mérida (ficus o laurel): tronco corto que se abre en ramas y una copa ancha y baja,
     hecha de muchas masas de follaje separadas, con huecos por donde pasa la luz. Ninguna masa es una esfera lisa:
-    cada una lleva su propio relieve y encima el mismo follaje de hojas que los setos."""
+    cada una lleva su propio relieve y encima el mismo follaje de hojas que los setos. Sin `leaves` (los árboles
+    lejanos de la aérea), las masas llevan el color de la copa y no hojas: miles de árboles con sus ~14 mil ramitos
+    cada uno tumban a Blender."""
     rnd = random.Random(seed)
-    coll = bpy.data.collections.new(f"ficus.{seed}")
+    coll = bpy.data.collections.new(f"ficus.{seed}" if leaves else f"copa.{seed}")
     bark = palm_material("corteza ficus", (0.16, 0.14, 0.12), bark=True)
 
     def branch(a: Vector, b: Vector, r0: float, r1: float) -> None:
@@ -1015,7 +1051,12 @@ def make_ficus(seed: int) -> bpy.types.Collection:
         disp.texture = tex
         disp.strength = r * 0.55
         coll.objects.link(blob)
-        leafify(blob, 70.0, 0.085, 0.045)
+        if leaves:
+            leafify(blob, 70.0, 0.085, 0.045)
+        else:
+            blob.data.materials.append(far_canopy_material())
+            for poly in me.polygons:  # sin hojas encima, las caras planas se veían como un árbol de polígonos
+                poly.use_smooth = True
         if i % 2 == 0:  # las ramas que se asoman entre las masas
             branch(top, top.lerp(c, 0.75), 0.13, 0.05)
     return coll
@@ -1043,9 +1084,9 @@ def near_tower(x: float, y: float, margin: float) -> bool:
     return x0 - margin <= x <= x1 + margin and y0 - margin <= y <= y1 + margin
 
 
-def plant(objs: list[bpy.types.Object], seed: int = 7) -> None:
+def plant(objs: list[bpy.types.Object], seed: int = 7, real: bool = False) -> None:
     """Planta árboles en los jardines vecinos (capa 3D-JARDIN), setos en los linderos, pasto cerca de la cámara y
-    palmeras junto a la torre."""
+    palmeras junto a la torre. Con el entorno real (`real`), los vecinos son los de verdad: solo van las palmeras."""
     rnd = random.Random(seed)
     random.seed(seed)
     garden = next((o for o in objs if o.name == "3D-JARDIN"), None)
@@ -1054,6 +1095,10 @@ def plant(objs: list[bpy.types.Object], seed: int = 7) -> None:
     airy = append_variants("island_tree_01", "LOD1") + append_variants("island_tree_02", "LOD1")
     grass = append_variants("grass_medium_01", "LOD1")
     palms = [make_palm(rnd.uniform(8.5, 11.0), rnd.uniform(-0.6, 0.6), s) for s in range(4)]
+    if real:
+        for i, (x, y) in enumerate([(46.0, 29.5), (83.5, 29.8), (45.6, 10.4), (83.8, 10.6)]):
+            instance(palms[i % len(palms)], Vector((x, y, 0.12 if x > 81.8 else 0)), 1.0)
+        return
     if garden is None:
         return
     placed: list[Vector] = []
@@ -1309,12 +1354,13 @@ def plant_patio(objs: list[bpy.types.Object]) -> None:
 
 # ── El roof ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-# La terraza de amenidades (nivel 6, piso a +17.4): la mitad norte del ala izquierda, de x 47.3 a 62 y de y 17.5 a
-# 25.1. La alberca, elevada (el agua a +18.59), al poniente; la barra (la cara de los clientes al poniente, en x 57.58)
-# y la contrabarra (x 60 a 60.6) contra el muro de acento; el gimnasio y el coworking, cerrados, al sur.
+# La terraza de amenidades (nivel 6, piso a +17.4): la mitad de +y del ala izquierda, de x 47.3 a 62 y de y 17.5 a
+# 25.1. La alberca, elevada (el agua a +18.59), hacia el fondo (-x); la barra (la cara de los clientes hacia -x, en x 57.58)
+# y la contrabarra (x 60 a 60.6) contra el muro de acento; el gimnasio y el coworking, cerrados, hacia -y. (El +x del
+# modelo, la calle, mira al norte-noreste: ver `render/context.py`.)
 ROOF_Z = 17.4
 POOL = {"x": (49.19, 51.17), "y": (18.53, 23.58), "floor": 17.45, "water": 18.59}
-# Al poniente de la alberca, entre su muro y el borde del edificio, va la jardinera de los renders del arquitecto: en el
+# Del lado del fondo de la alberca (-x), entre su muro y el borde del edificio, va la jardinera de los renders del arquitecto: en el
 # modelo es un hueco de 65 cm (x 47.93 a 48.58, hasta la escalera de la esquina en y 23.14) con su pretil a +17.1. Ahí
 # van la tierra, las plantas y el barandal de vidrio que dibujan los renders, sobre el pretil.
 PLANTER = {"x": (47.93, 48.58), "y": (17.32, 23.14), "soil": 16.95}
@@ -1413,7 +1459,7 @@ def build_planter() -> None:
 
 
 def light_roof(time_of_day: str) -> None:
-    """En hora azul se encienden la alberca (tres luces de nicho en su muro largo del oriente, bajo el agua), los
+    """En hora azul se encienden la alberca (tres luces de nicho en su muro largo de +x, bajo el agua), los
     arbotantes de los muros, una línea al pie de la barra, la nariz de cada escalón de la alberca y las luces que suben
     a las plantas. Las lámparas de las mesas van con los muebles."""
     if time_of_day != "blue":
@@ -1923,6 +1969,302 @@ def swimsuit(coll: bpy.types.Collection, color=(0.03, 0.045, 0.08)) -> None:
     nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
 
 
+# ── El entorno real (la aérea) ──────────────────────────────────────────────────────────────────────────────
+
+# render/context.json (de render/context.py): las calles y áreas verdes de OpenStreetMap y las huellas de Google Open
+# Buildings alrededor del lote, ya en coordenadas del modelo, y el lote del plano de conjunto. La aérea lo usa en vez
+# del jardín genérico del modelo: sus calles y banquetas miden 23 m y su jardín cubre a los vecinos, así que esas
+# capas se recortan al lote y lo de afuera lo pone el entorno real (13 dic).
+CONTEXT = HERE / "context.json"
+SITE_LAYERS = ("3D-CALLE", "3D-BANQUETA", "3D-JARDIN", "3D-CONTEXTO")
+
+
+def _inside(pt, poly) -> bool:
+    x, y = pt
+    c = False
+    for i in range(len(poly)):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % len(poly)]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def _signed_area(pts) -> float:
+    return sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1]
+               for i in range(len(pts))) / 2
+
+
+def clip_to_lot(objs: list[bpy.types.Object], lot) -> None:
+    """Deja de las capas del sitio solo lo que cae dentro del lote; las calles y bardas del modelo se quitan."""
+    for o in objs:
+        if o.name not in SITE_LAYERS:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        out = [f for f in bm.faces
+               if o.name in ("3D-CALLE", "3D-CONTEXTO") or not _inside(f.calc_center_median().xy, lot)]
+        bmesh.ops.delete(bm, geom=out, context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+
+
+def _new_object(name: str, bm: bmesh.types.BMesh, mats) -> bpy.types.Object:
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for m in mats:
+        me.materials.append(m)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def _ribbon(bm: bmesh.types.BMesh, pts, width: float, z: float) -> None:
+    """Una franja de `width` m a lo largo de una polilínea, con esquinas a inglete y los extremos alargados medio
+    ancho (así dos calles que se cruzan cierran la esquina)."""
+    q = [Vector(pts[0])]
+    for p in pts[1:]:
+        if (Vector(p) - q[-1]).length > 0.05:
+            q.append(Vector(p))
+    if len(q) < 2:
+        return
+    half = width / 2
+    q[0] = q[0] - (q[1] - q[0]).normalized() * half
+    q[-1] = q[-1] + (q[-1] - q[-2]).normalized() * half
+    left, right = [], []
+    for i in range(len(q)):
+        a = (q[i] - q[i - 1]).normalized() if i else (q[1] - q[0]).normalized()
+        b = (q[i + 1] - q[i]).normalized() if i < len(q) - 1 else a
+        na, nb = Vector((-a.y, a.x)), Vector((-b.y, b.x))
+        n = na + nb
+        n = n.normalized() if n.length > 1e-6 else na
+        k = min(1.0 / max(n.dot(na), 1e-3), 2.5)
+        left.append(bm.verts.new((*(q[i] + n * half * k), z)))
+        right.append(bm.verts.new((*(q[i] - n * half * k), z)))
+    for i in range(len(q) - 1):
+        bm.faces.new((right[i], right[i + 1], left[i + 1], left[i]))
+
+
+def neighborhood_ground_material():
+    """El suelo entre las casas, visto desde arriba: patios de concreto, tierra blanca de sascab y manchas de verde."""
+    mat, nt, bsdf = _nodes("suelo del barrio")
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    big = nt.nodes.new("ShaderNodeTexNoise")
+    big.inputs["Scale"].default_value = 0.07
+    big.inputs["Detail"].default_value = 6.0
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = 0.38, (0.11, 0.135, 0.06, 1)
+    els[1].position, els[1].color = 0.62, (0.42, 0.4, 0.36, 1)
+    mid = els.new(0.5)
+    mid.color = (0.3, 0.27, 0.21, 1)
+    nt.links.new(coord.outputs["Object"], big.inputs["Vector"])
+    nt.links.new(big.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.92
+    return mat
+
+
+def toned_material(name: str, dark, light, rough=0.85):
+    """Un color por edificio: el tono (0 a 1) de cada cara (atributo `tono`) va de `dark` a `light`."""
+    mat, nt, bsdf = _nodes(name)
+    attr = nt.nodes.new("ShaderNodeAttribute")
+    attr.attribute_name = "tono"
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (*dark, 1)
+    ramp.color_ramp.elements[1].color = (*light, 1)
+    nt.links.new(attr.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = rough
+    return mat
+
+
+def build_neighbors(buildings) -> None:
+    """Los vecinos como volúmenes claros y sencillos: cada huella levantada a su altura (estimada), con azotea plana,
+    muros de yeso claro y un tono propio por casa, apenas distinto del de al lado."""
+    bm = bmesh.new()
+    tone = bm.faces.layers.float.new("tono")
+    rnd = random.Random(23)
+    for b in buildings:
+        pts = b["pts"] if _signed_area(b["pts"]) > 0 else b["pts"][::-1]
+        if len(pts) < 3:
+            continue
+        h = b["h"]
+        low = [bm.verts.new((x, y, 0.0)) for x, y in pts]
+        high = [bm.verts.new((x, y, h)) for x, y in pts]
+        t = rnd.random()
+        try:
+            roof = bm.faces.new(high)
+        except ValueError:
+            continue
+        roof.material_index = 1
+        roof[tone] = t
+        for i in range(len(pts)):
+            j = (i + 1) % len(pts)
+            f = bm.faces.new((low[i], low[j], high[j], high[i]))
+            f[tone] = t
+    # Un gris claro y frío, un punto abajo del chukum de Kalún: con el tono de su muro, los vecinos se confundían
+    # con el edificio (13 dic).
+    walls = toned_material("muro vecino", (0.47, 0.47, 0.46), (0.6, 0.6, 0.58))
+    roofs = toned_material("azotea vecina", (0.42, 0.42, 0.41), (0.56, 0.56, 0.54), rough=0.9)
+    _new_object("vecinos", bm, [walls, roofs])
+
+
+def build_streets(streets) -> None:
+    """Las calles de OSM: el arroyo de asfalto sobre su banqueta. El asfalto va siempre encima (en un cruce, la
+    banqueta de una calle no tapa el arroyo de la otra) y cada calle a otra altura de medio milímetro, para que
+    ningún par de caras quede en el mismo plano."""
+    walk_bm, road_bm = bmesh.new(), bmesh.new()
+    for i, st in enumerate(streets):
+        dz = (i % 24) * 0.0005
+        if st["walk"] > 0:
+            _ribbon(walk_bm, st["pts"], st["road"] + 2 * st["walk"], 0.1 + dz)
+        _ribbon(road_bm, st["pts"], st["road"], 0.14 + dz)
+    _new_object("banquetas del barrio", walk_bm, [bpy.data.materials["banqueta"]])
+    _new_object("calles del barrio", road_bm, [bpy.data.materials["calle"]])
+
+
+def _polygons(name: str, polys, z: float, mat) -> None:
+    bm = bmesh.new()
+    for pts in polys:
+        pts = pts if _signed_area(pts) > 0 else pts[::-1]
+        try:
+            bm.faces.new([bm.verts.new((x, y, z)) for x, y in pts])
+        except ValueError:
+            pass
+    _new_object(name, bm, [mat])
+
+
+class _Grid:
+    """Un índice por celdas para preguntar rápido qué edificios o calles hay cerca de un punto."""
+
+    def __init__(self, cell: float = 20.0):
+        self.cell, self.cells = cell, {}
+
+    def add(self, item, x0, y0, x1, y1) -> None:
+        c = self.cell
+        for i in range(int(math.floor(x0 / c)), int(math.floor(x1 / c)) + 1):
+            for j in range(int(math.floor(y0 / c)), int(math.floor(y1 / c)) + 1):
+                self.cells.setdefault((i, j), []).append(item)
+
+    def near(self, x, y):
+        return self.cells.get((int(math.floor(x / self.cell)), int(math.floor(y / self.cell))), ())
+
+
+def _seg_dist(p: Vector, a: Vector, b: Vector) -> float:
+    ab = b - a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+    return (a + ab * t - p).length
+
+
+# Árboles del barrio: cuántos por metro cuadrado libre (patios y jardines) y en el monte de enfrente.
+YARD_TREES = 1 / 95
+MONTE_SPACING = 4.2
+NEAR_LEAFY = 60
+
+
+def plant_neighborhood(ctx: dict, radius: float = 600.0, seed: int = 31) -> None:
+    """Los árboles: tupidos en el monte de enfrente (selva baja, más chica que un árbol de jardín) y sueltos en los
+    patios y jardines, nunca sobre una casa, una calle, una cancha ni el lote. No hay un registro de cada árbol: su
+    lugar es nuestro; su densidad, la del satélite."""
+    rnd = random.Random(seed)
+    leafy = [make_ficus(60 + s) for s in range(3)]
+    canopies = [make_ficus(60 + s, leaves=False) for s in range(6)]
+    airy = append_variants("island_tree_01", "LOD1") + append_variants("island_tree_02", "LOD1")
+    near_lot = [0]
+
+    def tree(x: float, y: float):
+        """Con hojas solo los más cercanos al edificio (hasta NEAR_LEAFY), donde la cámara las alcanza a ver."""
+        if math.dist((x, y), (64.0, 19.0)) < 70.0 and near_lot[0] < NEAR_LEAFY:
+            near_lot[0] += 1
+            return rnd.choice(leafy)
+        return rnd.choice(canopies)
+    palms = [make_palm(rnd.uniform(7.5, 10.5), rnd.uniform(-0.5, 0.5), 70 + s) for s in range(3)]
+    bgrid, sgrid = _Grid(), _Grid()
+    for b in ctx["buildings"]:
+        xs, ys = [p[0] for p in b["pts"]], [p[1] for p in b["pts"]]
+        bgrid.add(b["pts"], min(xs) - 1.5, min(ys) - 1.5, max(xs) + 1.5, max(ys) + 1.5)
+    for st in ctx["streets"]:
+        clear = st["road"] / 2 + st["walk"] + 1.2
+        for a, b in zip(st["pts"], st["pts"][1:]):
+            sgrid.add((Vector(a), Vector(b), clear), min(a[0], b[0]) - clear, min(a[1], b[1]) - clear,
+                      max(a[0], b[0]) + clear, max(a[1], b[1]) + clear)
+    monte = [g["pts"] for g in ctx["green"] if g["kind"] == "monte"]
+    open_green = [g["pts"] for g in ctx["green"] if g["kind"] in ("pitch",)]
+    lot = ctx["lot"]
+
+    def free(x: float, y: float, gap: float = 1.5) -> bool:
+        p = Vector((x, y))
+        if any(_seg_dist(p, a, b) < c for a, b, c in sgrid.near(x, y)):
+            return False
+        if any(_inside((x, y), pts) for pts in bgrid.near(x, y)):
+            return False
+        if any(_inside((x + dx, y + dy), pts) for pts in bgrid.near(x, y)
+               for dx, dy in ((gap, 0), (-gap, 0), (0, gap), (0, -gap))):
+            return False
+        return not _inside((x, y), lot) and not any(_inside((x, y), g) for g in open_green)
+
+    cx, cy = 48.0, 20.0
+    count = 0
+    for pts in monte:
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        x = min(xs)
+        while x < max(xs):
+            y = min(ys)
+            while y < max(ys):
+                px, py = x + rnd.uniform(-1.6, 1.6), y + rnd.uniform(-1.6, 1.6)
+                if _inside((px, py), pts) and free(px, py, 0.5):
+                    if airy and rnd.random() < 0.25:
+                        instance(rnd.choice(airy), Vector((px, py, 0.02)), rnd.uniform(1.2, 1.7))
+                    else:
+                        instance(tree(px, py), Vector((px, py, 0.02)), rnd.uniform(0.5, 0.85))
+                    count += 1
+                y += MONTE_SPACING
+            x += MONTE_SPACING
+    step = 5.0
+    p_tree = YARD_TREES * step * step
+    x = cx - radius
+    while x < cx + radius:
+        y = cy - radius
+        while y < cy + radius:
+            px, py = x + rnd.uniform(0, step), y + rnd.uniform(0, step)
+            if math.dist((px, py), (cx, cy)) < radius and rnd.random() < p_tree and \
+                    not any(_inside((px, py), m) for m in monte) and free(px, py):
+                r = rnd.random()
+                if r < 0.15:
+                    instance(rnd.choice(palms), Vector((px, py, 0.0)), rnd.uniform(0.8, 1.1))
+                elif r < 0.35 and airy:
+                    instance(rnd.choice(airy), Vector((px, py, 0.0)), rnd.uniform(1.4, 2.0))
+                else:
+                    instance(tree(px, py), Vector((px, py, 0.0)), rnd.uniform(0.85, 1.3))
+                count += 1
+            y += step
+        x += step
+    print(f"entorno: {count} árboles")
+
+
+def build_real_context(objs: list[bpy.types.Object]) -> None:
+    ctx = json.loads(CONTEXT.read_text(encoding="utf-8"))
+    clip_to_lot(objs, ctx["lot"])
+    me = bpy.data.meshes.new("suelo del barrio")
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=1100.0)
+    bmesh.ops.translate(bm, vec=(48.0, 20.0, -0.03), verts=bm.verts)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(neighborhood_ground_material())
+    ground = bpy.data.objects.new("suelo del barrio", me)
+    bpy.context.scene.collection.objects.link(ground)
+    _polygons("monte", [g["pts"] for g in ctx["green"] if g["kind"] == "monte"], 0.0,
+              flat("monte", (0.05, 0.065, 0.025), rough=0.95))
+    _polygons("canchas y parques", [g["pts"] for g in ctx["green"] if g["kind"] != "monte"], 0.02,
+              lawn("pasto de cancha", (0.08, 0.12, 0.035), (0.13, 0.18, 0.06)))
+    build_streets(ctx["streets"])
+    build_neighbors(ctx["buildings"])
+    plant_neighborhood(ctx)
+
+
 # ── Cámaras ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 # Cada toma: posición, punto al que mira, lente (mm), el azimut del sol que le conviene (grados, 0 = +x), si la
@@ -1944,11 +2286,18 @@ SHOTS = {
     "hero-banqueta": dict(loc=(87.5, -22.0, 1.6), target=(70.0, 15.0, 11.0), lens=24, sun=215),
     "hero-alto": dict(loc=(104.0, -20.0, 14.0), target=(66.0, 20.0, 9.0), lens=26, sun=215),
     "frente": dict(loc=(64.5, 70.0, 6.0), target=(64.5, 20.0, 10.0), lens=32, sun=110),
-    "aerea": dict(loc=(10.0, 75.0, 42.0), target=(60.0, 20.0, 6.0), lens=30, sun=130),
+    # La aérea, con el entorno real (`context`): alta, sobre la esquina del monte de enfrente, de frente a la fachada de
+    # la calle (en sombra, con los cuartos encendidos) y con el costado de la celosía al sol, el monte abajo y el barrio
+    # de casas bajas detrás, que se pierde en la bruma. De las tres cámaras que se probaron, la única que enseña la
+    # fachada principal. El sol es el de verdad para esa luz: una mañana de diciembre en Mérida, a 17° sobre el
+    # horizonte por el este-sureste (rumbo 122°, que en el modelo son 256°: el +x del modelo mira a 18° del norte), y
+    # alumbra el mismo costado que en el hero (13 dic).
+    "aerea": dict(loc=(180.0, -36.0, 72.0), target=(64.0, 18.0, 8.0), lens=35, sun=256, sun_el=17, context="real",
+                  haze=(170.0, 650.0, 0.55)),
     "acceso": dict(loc=(25.0, 20.0, 1.6), target=(55.0, 20.0, 6.5), lens=24, sun=150),
-    # El roof en hora azul, desde el extremo norte de la barra a la altura de los ojos, como el render del arquitecto:
+    # El roof en hora azul, desde el extremo +y de la barra a la altura de los ojos, como el render del arquitecto:
     # la barra de mármol a la izquierda, las mesas, la alberca encendida al fondo con la jardinera y el barandal de
-    # vidrio, y el resplandor del poniente detrás. La terraza ve todo el cielo, así que la cámara ve el cielo más claro
+    # vidrio, y el resplandor del horizonte detrás. La terraza ve todo el cielo, así que la cámara ve el cielo más claro
     # de lo que alumbra (`sky_seen`), como el cielo de otra toma en una foto de crepúsculo (13 dic).
     "roof": dict(
         loc=(59.9, 24.75, 19.35), target=(49.5, 19.0, 18.6), lens=20, sun=225, exposure=-1.8, sky_seen=1.7,
@@ -2033,10 +2382,16 @@ def setup_render(res: str, samples: int, out: str, exposure: float = 0.0, look: 
 GRADE = {"golden": (1.4, 1.0), "blue": (1.2, 1.5)}
 
 
-def setup_grade(warm: float, cool: float) -> None:
+# La bruma de la aérea: el color del aire lejano por hora (lineal, antes de AgX).
+HAZE_COLOR = {"golden": (0.62, 0.54, 0.46), "morning": (0.62, 0.64, 0.66), "day": (0.6, 0.66, 0.74),
+              "blue": (0.05, 0.07, 0.12)}
+
+
+def setup_grade(warm: float, cool: float, haze=None, time_of_day: str = "golden") -> None:
     """El grado de la hora en el compositor: más saturación solo en los naranjas y en los azules, con la curva de Hue
-    Correct."""
-    if warm == 1.0 and cool == 1.0:
+    Correct. Con `haze` (inicio y profundidad en metros, y cuánto), la bruma: lo lejano se funde en el color del aire,
+    con el pase de niebla."""
+    if warm == 1.0 and cool == 1.0 and not haze:
         return
     sc = bpy.context.scene
     ng = bpy.data.node_groups.new("grado", "CompositorNodeTree")
@@ -2059,7 +2414,23 @@ def setup_grade(warm: float, cool: float) -> None:
                 sat.points.new(x, 0.5 + 0.5 * (factor - 1.0) * share)
     hue.mapping.update()
     ng.links.new(layers.outputs["Image"], hue.inputs["Image"])
-    ng.links.new(hue.outputs["Image"], out.inputs[0])
+    result = hue.outputs["Image"]
+    if haze:
+        start, depth, amount = haze
+        bpy.context.view_layer.use_pass_mist = True
+        mist = sc.world.mist_settings
+        mist.start, mist.depth, mist.falloff = start, depth, "LINEAR"
+        weight = ng.nodes.new("ShaderNodeMath")
+        weight.operation = "MULTIPLY"
+        weight.inputs[1].default_value = amount
+        ng.links.new(layers.outputs["Mist"], weight.inputs[0])
+        air = ng.nodes.new("ShaderNodeMix")
+        air.data_type = "RGBA"
+        air.inputs["B"].default_value = (*HAZE_COLOR[time_of_day], 1)
+        ng.links.new(weight.outputs["Value"], air.inputs["Factor"])
+        ng.links.new(result, air.inputs["A"])
+        result = air.outputs["Result"]
+    ng.links.new(result, out.inputs[0])
     sc.compositing_node_group = ng
     sc.render.use_compositing = True
 
@@ -2093,6 +2464,9 @@ def main() -> None:
     global _CURRENT_SHOT
     _CURRENT_SHOT = args.shot
     objs = load_model(Path(args.obj))
+    real = SHOTS[args.shot].get("context") == "real"
+    if real:
+        build_real_context(objs)
     dress_windows(objs, args.time, SHOTS[args.shot].get("interior", 1.0))
     build_planter()
     light_roof(args.time)
@@ -2102,7 +2476,7 @@ def main() -> None:
     setup_world(args.time, sun_az, args.sky, sun_el, shot.get("sky_seen"))
     furnish_roof(args.time)
     if not args.no_plants:
-        plant(objs)
+        plant(objs, real=real)
         plant_patio(objs)
         plant_roof()
     if not args.no_people:
@@ -2113,7 +2487,8 @@ def main() -> None:
     white = tuple(float(v) for v in args.white.split(",")) if args.white else shot.get("white")
     setup_render(args.res, args.samples, args.out, exposure, look, white)
     warm, cool = shot.get("grade", {}).get(args.time) or GRADE.get(args.time, (1.0, 1.0))
-    setup_grade(args.warm if args.warm is not None else warm, args.cool if args.cool is not None else cool)
+    setup_grade(args.warm if args.warm is not None else warm, args.cool if args.cool is not None else cool,
+                shot.get("haze"), args.time)
     if args.save:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args.out).with_suffix(".blend")))
     bpy.ops.render.render(write_still=True)
