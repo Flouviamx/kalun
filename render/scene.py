@@ -30,13 +30,18 @@ TOWER = {"x": (47.3, 82.3), "y": (12.6, 27.6)}
 
 HDRI = {
     "golden": ("kloppenheim_06_puresky", 0.36),  # relleno bajo: sombra fresca y fachada dorada (13 dic)
-    "morning": ("qwantani_morning_puresky", 1.0),
-    "day": ("kloofendal_48d_partly_cloudy_puresky", 1.0),
+    # Mañana y día, también con el relleno bajo: a 1.0 la sombra sale casi tan blanca como la luz (13 dic). La mañana,
+    # un poco más baja que el día y con su cielo visto más claro (`SKY_SEEN`): luz suave y cielo de mañana.
+    "morning": ("qwantani_morning_puresky", 0.48),
+    "day": ("kloofendal_48d_partly_cloudy_puresky", 0.6),
     # Hora azul: el sol ya se metió (su resplandor queda en el horizonte, del lado del sol de la toma) y el cielo, bajo,
     # deja que ganen los cuartos encendidos. Más alto, el cielo sale gris pálido; el de antes (qwantani_dusk_2) es un
     # atardecer con el sol todavía arriba (13 dic).
     "blue": ("qwantani_dawn_puresky", 0.17),
 }
+
+# Cuánto ve la cámara del cielo, por hora, frente a lo que alumbra (por omisión, 0.7).
+SKY_SEEN = {"morning": 1.3}
 
 
 # ── Materiales ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -428,11 +433,12 @@ def setup_world(time_of_day: str, sun_azimuth_deg: float, sky: float = 1.0, sun_
     nt.links.new(coord.outputs["Generated"], mapping.inputs["Vector"])
     nt.links.new(mapping.outputs["Vector"], env.inputs["Vector"])
     bg = nt.nodes["Background"]
-    # La cámara ve el cielo a 70% de lo que alumbra (como con un polarizador): azul profundo y sombras abiertas.
+    # La cámara ve el cielo a otra intensidad de la que alumbra: a 70% (como con un polarizador), azul profundo y sombras
+    # abiertas; en la mañana, más claro, porque con el sol detrás el cuadro mira el cielo más oscuro (`SKY_SEEN`).
     path = nt.nodes.new("ShaderNodeLightPath")
     seen = nt.nodes.new("ShaderNodeMath")
     seen.operation = "MULTIPLY_ADD"
-    seen.inputs[1].default_value = -0.3 * strength
+    seen.inputs[1].default_value = (SKY_SEEN.get(time_of_day, 0.7) - 1.0) * strength
     seen.inputs[2].default_value = strength
     nt.links.new(path.outputs["Is Camera Ray"], seen.inputs[0])
     nt.links.new(seen.outputs["Value"], bg.inputs["Strength"])
@@ -1029,15 +1035,22 @@ def dress(coll: bpy.types.Collection, color) -> None:
 
 # ── Cámaras ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-# Cada toma: posición, punto al que mira, lente (mm), el azimut del sol que le conviene (grados, 0 = +x) y, si la
-# pide, la altura mínima del sol (`sun_el`, grados; si no, 9).
+# Cada toma: posición, punto al que mira, lente (mm), el azimut del sol que le conviene (grados, 0 = +x), si la
+# pide, la altura mínima del sol (`sun_el`, grados; si no, 9) y, si cambia con la hora, el azimut de cada una
+# (`sun_by_time`).
 _CURRENT_SHOT = "hero"
 SHOTS = {
     # El hero: la fachada de la calle (+x) y el costado largo con la celosía, en 3/4 desde la calle, como la foto
     # actual del sitio. El sol entra de lado por la izquierda: el costado largo dorado y rasante, la fachada de la
     # calle en sombra fresca con los cuartos encendidos, y las nubes del lado del sol encendidas. A 17° (no a 9°)
     # la luz alcanza el pasto, la banqueta y la calle entre las sombras de los árboles (13 dic).
-    "hero": dict(loc=(102.0, -17.0, 4.5), target=(68.0, 17.0, 11.0), lens=26, sun=215, sun_el=17),
+    # En la mañana el sol entra por la calle (340°): la fachada de la calle al sol y el costado con luz rasante, con la
+    # sombra de la palmera; con el sol del otro lado (35°), el costado en sombra salía gris. De día (285°), alto y casi
+    # de frente al costado, blanco y nítido contra el azul.
+    "hero": dict(
+        loc=(102.0, -17.0, 4.5), target=(68.0, 17.0, 11.0), lens=26, sun=215, sun_el=17,
+        sun_by_time={"morning": 340, "day": 285},
+    ),
     "hero-banqueta": dict(loc=(87.5, -22.0, 1.6), target=(70.0, 15.0, 11.0), lens=24, sun=215),
     "hero-alto": dict(loc=(104.0, -20.0, 14.0), target=(66.0, 20.0, 9.0), lens=26, sun=215),
     "frente": dict(loc=(64.5, 70.0, 6.0), target=(64.5, 20.0, 10.0), lens=32, sun=110),
@@ -1169,7 +1182,7 @@ def main() -> None:
     objs = load_model(Path(args.obj))
     dress_windows(objs, args.time)
     shot = SHOTS[args.shot]
-    sun_az = args.sun if args.sun is not None else shot["sun"]
+    sun_az = args.sun if args.sun is not None else shot.get("sun_by_time", {}).get(args.time, shot["sun"])
     sun_el = args.sun_el if args.sun_el is not None else shot.get("sun_el", 9.0)
     setup_world(args.time, sun_az, args.sky, sun_el)
     if not args.no_plants:

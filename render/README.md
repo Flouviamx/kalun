@@ -119,6 +119,10 @@ datos; en la PC de render se instalan igual y se corre el mismo comando, con la 
 - **Hora azul:** un cielo con el sol ya abajo del horizonte (`qwantani_dawn_puresky`) y muy bajo (0.17): más alto,
   el cielo sale gris pálido y los cuartos no ganan. El que había (`qwantani_dusk_2`) es un atardecer con el sol
   arriba. AgX lo deja gris: el grado le sube el azul (1.5) y un poco el naranja de los cuartos (1.2).
+- **Mañana y día:** el sol de cada hora sale de la toma (`sun_by_time`). Con el costado en sombra la fachada
+  principal se ve gris: la mañana entra por la calle (340°) y deja el costado con luz rasante. El relleno del
+  cielo, bajo también aquí (0.48 y 0.6). Con el sol detrás de la cámara el cuadro mira el cielo más oscuro y
+  sale azul marino: en la mañana la cámara lo ve a 1.3 de lo que alumbra (`SKY_SEEN`; en las otras horas, 0.7).
 - **Gente de ropa clara y neutra:** de marino o negro, sobre pasto, no se lee; de arena, con el grado, sale
   amarilla.
 - **El relleno del cielo, bajo** (0.36 en hora dorada): con 0.9 la sombra queda casi tan clara como la luz y todo

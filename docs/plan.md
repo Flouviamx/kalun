@@ -119,7 +119,10 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 
   El orden: el hero en hora azul (la primera toma, para aprobar), luego en la mañana y de día; el patio, el roof y al final la aérea, que pide armar el entorno. De cada toma nueva se enseña la primera antes de seguir.
 
-  **El hero en hora azul, en aprobación:** `render/build/hero-azul.png` (2560 × 1440), con un cielo nuevo con el sol abajo del horizonte, bajo para que ganen los cuartos, y el grado de la hora. Lo que se ve: el cielo azul profundo con el resplandor detrás de los árboles, los balcones de la calle encendidos y las ventanas del costado en ritmo. Lo que queda: el tercio de abajo (pasto y calle) casi negro y la planta baja sin luz, y las ventanas del nivel 6 más blancas que cálidas.
+  **El hero en las cuatro horas** (`render/build/hero-{dorada-v3,azul,manana,dia}.png`, 2560 × 1440; la hoja, `revision/hero-cuatro-horas.jpg`):
+  - **Hora azul, aprobada:** el cielo con el sol abajo del horizonte, bajo para que ganen los cuartos, y el grado de la hora. El tercio de abajo queda oscuro y la planta baja sin luz (en el modelo no hay vidrio ahí): André lo aprobó así, sin luces inventadas.
+  - **Mañana, en aprobación:** el sol entra por la calle (340°), la fachada de la calle al sol y el costado con luz rasante y la sombra de la palmera; el cielo visto más claro, de mañana.
+  - **Día, en aprobación:** el sol alto casi de frente al costado (285°), blanco y nítido contra el azul con nubes.
 
 ## Lo que sigue
 
