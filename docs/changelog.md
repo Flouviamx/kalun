@@ -6,6 +6,7 @@
 - El modelo del arquitecto se convierte sin pérdida (`render/convert_dwg.py`) y se arma en Blender con materiales, cielo, vegetación y personas de MakeHuman (`render/scene.py`, `render/people.py`).
 - El hero, en hora dorada con el sol de lado: en aprobación.
 - El trabajo de render sigue en la PC de render; cómo montarla, en `render/README.md`.
+- `CLAUDE.md` ya no es un symlink: importa `AGENTS.md` (`@AGENTS.md`), así la guía se lee igual en Windows.
 
 ## 21 nov 2026 · El croquis y la galería
 

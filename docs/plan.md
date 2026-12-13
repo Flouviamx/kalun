@@ -1,49 +1,132 @@
 # Plan del rediseño con renders nuevos
 
-El cliente pasó en diciembre su material para la página (planos de Cabrera Arqs, el modelo 3D y sus renders), con permiso de uso. Con él se rehace la página: renders y videos propios desde el modelo del arquitecto, una página por modelo y el edificio interactivo. Este documento guarda lo decidido y lo que sigue, para trabajarlo desde cualquier computadora; el cómo de los renders está en [`render/README.md`](../render/README.md).
+En diciembre el cliente pasó su material para la página (17 planos de Cabrera Arqs, el modelo 3D del arquitecto y 22 renders suyos), con permiso de uso. Con él se rehace la página: renders y videos propios desde el modelo del arquitecto, el edificio interactivo y una página por modelo. Este documento es el plan completo, para seguirlo desde cualquier computadora y en cualquier sesión. Se lee antes de tocar el rediseño, junto con [`brand.md`](./brand.md) (las referencias y la marca), [`content.md`](./content.md) (los datos) y [`render/README.md`](../render/README.md) (cómo se hacen los renders).
 
-## Lo decidido (André, 12 dic 2026)
+## Lo que quiere André
 
-- **Look:** editorial fotográfico, con la vara más alta. Antes de producir una serie se enseña la primera toma y se aprueba.
-- **Horas del día:** hora dorada, mañana suave, día soleado y hora azul o noche con casi todos los departamentos encendidos.
-- **Personas:** pocas y de paso, hechas con MakeHuman (`render/people.py`).
-- **Entorno:** Campestre real, pero cuidado: jardines, setos y palmeras, sin basura ni cables.
-- **Interiores:** los muebles de los renders del arquitecto, mejorados.
-- **Video:** completo, en tres formatos: el loop del hero del sitio, vertical para redes y una presentación con música.
-- **Interactivo:** el giro fotorrealista del edificio y el 3D en tiempo real. Tocas una de las 20 unidades y vuelas a su corte isométrico, con su ficha, su plano y el botón de WhatsApp (la idea de «Aria» de fraxBIT y del plano de Horizonte).
-- **Unidades:** las numeramos nosotros, por nivel. **Sin precios:** «Pregúntanos».
-- **Páginas nuevas:** una por modelo (como la ficha de villa de Horizonte), Amenidades, Galería y Ubicación.
-- **Dónde se renderiza:** las pruebas pueden ir en cualquier máquina; los finales y los videos, en la PC de render (desde el 13 dic, todo el trabajo sigue ahí).
+Que Kalún se sienta como un desarrollo de lujo de nivel internacional, con la identidad de Kalún, y con la vara más alta: «neta top, lo más cabrón que haya», el nivel de un sitio de 10 mil dólares. Renders propios en Blender, mucho mejores que los del arquitecto, y todo con datos reales: nada inventado.
+
+De cada referencia se toma una idea, nunca una copia:
+
+- **Samara** (samara.com): la gramática de app, que ya está hecha. Navbar de app con control segmentado, tarjetas redondeadas, todo limpio y tres tamaños de letra.
+- **Horizonte** (horizonte-village.com): la estructura y el oficio. La pantalla de carga con dibujo y la palabra gigante; el plano general con un punto en cada edificio; la ficha de cada villa, con cifras grandes, plano, cambio de planta y pantalla completa; el buscador por pasos y la galería con contador.
+- **Aria (fraxBIT)**: el «wow».
+  - El edificio en 3D, en su contexto, con un botón de día y noche.
+  - Al pasar el cursor por un departamento, se ilumina y sale su tarjeta.
+  - Al darle clic, la cámara vuela hacia él y lo abre en un corte isométrico: una casa de muñecas amueblada, al lado de su ficha y del botón para agendar.
+
+## Cómo trabajar con André
+
+- **Preguntarle todo antes de invertir horas** en una pieza grande (look, horas, personas, formatos, prioridades), en tandas de preguntas con opciones y una recomendada.
+- **Enseñar la primera toma** y que la apruebe antes de producir la serie. En cada paso, capturas reales. Una crítica honesta antes de decir que algo está listo.
+- **Premium para él es contención y uniformidad, no efectos:**
+  - tres tamaños de letra y tres medidas de espacio;
+  - nada de fichas de imagen dentro de un párrafo;
+  - scroll suave con Lenis y anclas que arrancan y frenan suave;
+  - fotos grandes, nunca recortes chicos.
+- Las respuestas, en español. Sus mensajes pueden llegar a media tarea: lo nuevo se suma sin soltar lo anterior.
+
+## Lo decidido (12 dic 2026), con sus respuestas
+
+| Pregunta | Respuesta |
+|---|---|
+| Look de los renders | Editorial fotográfico |
+| Momentos del día | Hora dorada, mañana suave, día soleado, y hora azul o noche |
+| De noche | Casi todos los departamentos encendidos |
+| Personas | Sí, sutiles (hechas con MakeHuman) |
+| Video | Sí, completo, en tres formatos: el hero del sitio, vertical para redes y una presentación |
+| Edificio interactivo | Los dos: el giro fotorrealista y el 3D en tiempo real |
+| Muebles de los interiores | Los de sus renders, mejorados |
+| Entorno | Campestre real, cuidado |
+| Dónde se renderiza | La PC de render (desde el 13 dic, todo el trabajo de render sigue ahí) |
+| Numeración de las 20 unidades | La hacemos nosotros, por nivel |
+| Precios | No: «Pregúntanos» |
+| Páginas | Una por modelo, Amenidades, Galería y Ubicación |
+| Lo primero | El render del hero |
+| Permiso y medidas | El cliente lo pasó para su página: hay permiso de uso. Los m² salen de los planos |
+
+## Lo que va a ver quien entra
+
+1. **La carga y el hero.** La fachada se dibuja en línea (la pantalla de carga que ya existe) y entra KALÚN gigante sobre un render nuevo nuestro, no el del arquitecto.
+2. **El edificio real en 3D.** Es el plano general de Horizonte, pero en 3D:
+   - las 20 unidades en su lugar, cada una con su marcador;
+   - día y noche: de noche se encienden las ventanas y brillan la alberca del roof y la del penthouse;
+   - al pasar el cursor, la unidad se ilumina y sale una tarjeta de vidrio, por ejemplo «Loft · Nivel 3 · lado jardín»;
+   - disponible o apartado solo si el cliente da el inventario (hoy no lo hay).
+3. **Tocar un departamento.** La cámara entra a esa unidad y aparece su corte isométrico amueblado, con su ficha (m², recámaras, baños y nivel), su plano y el botón para agendar por WhatsApp.
+4. **Una página por modelo**, como la ficha de villa de Horizonte, en español e inglés:
+   - las cifras grandes (m², recámaras y baños);
+   - el plano redibujado con la estética de Kalún, en pantalla completa y con cambio de planta en el penthouse;
+   - el corte isométrico y los renders de ese interior;
+   - en qué niveles está, con la maqueta encendida;
+   - el botón para agendar.
+5. **El resto:**
+   - la galería con renders nuevos (la fachada en las cuatro horas, la aérea, el patio central, el roof con alberca, el gym y el coworking);
+   - las amenidades, la ubicación y el contacto.
+
+**Cambios a la portada:**
+- el plano general nuevo;
+- una sección del patio central con su celosía de madera y su jardín, que hoy no aparece y es de lo más bonito del proyecto;
+- el roof con lo que de verdad tiene: el nivel 6 es mitad amenidades y mitad penthouse. La maqueta actual dibuja más pisos de los que hay y un roof encima del penthouse.
+
+Los renders del arquitecto pueden ir en la galería mientras llegan los nuestros.
+
+## Cómo se hace cada pieza
+
+- **Renders** (Blender 5.2 y Cycles, por script; ver `render/README.md`):
+  - **Exteriores:** el hero en las cuatro horas, una aérea 3/4 para el plano general, el patio central y el roof. Las tomas viven en `SHOTS` de `render/scene.py`.
+  - **Interiores:** una toma principal por modelo. Los materiales salen de los renders del arquitecto (porcelanato claro, cocina olivo, granito negro, madera y chukum), con mejor luz y encuadre. Son 20 departamentos pero solo 5 distribuciones (T01, T02, T03, T04 y el penthouse): se amueblan 5 interiores, no 20.
+  - **Cortes isométricos:** cada modelo visto desde arriba, sin techo y amueblado. El penthouse va en sus dos plantas.
+- **3D en tiempo real:** el edificio y los interiores se arman en Blender y su luz se hornea en las texturas. Se exportan a glTF y los mueve three.js, sobre la maqueta que ya existe en `src/scripts/building/`. Debe pesar pocos MB y cada interior se descarga solo al abrirlo.
+- **Giro fotorrealista:** una secuencia de unos 72 cuadros alrededor del edificio que se arrastra con el dedo o el cursor. Cómo conviven el giro y el 3D en tiempo real en la página se le propone a André antes de construirlo.
+- **Video:** el loop del hero (16:9, sin corte visible al repetirse), el vertical para redes (9:16) y la presentación (16:9, más larga). La música de la presentación está por decidir con André (con licencia de uso). Todo se renderiza en la PC.
+- **Datos:** los m² se calculan de los planos y las 20 unidades se numeran por nivel. Viven en `src/data/` y se publican solo cuando el cliente los confirme.
 
 ## El edificio, según los planos (por confirmar con el cliente antes de publicar)
 
-33.10 × 13.40 m: dos alas y un núcleo con patio-jardín. Sótano, planta baja y 6 niveles de 3.15 m (N1 +2.95 … N6 +18.70). Amenidades en el ala izquierda de N6 (alberca, barra, gym, coworking y medios baños) y el penthouse en N5–N6, ala derecha. 31 cajones: 10 en superficie y 21 en sótano.
+33.10 × 13.40 m: dos alas y un núcleo al centro con escalera, elevador y un patio-jardín abierto a todos los pisos. Sótano, planta baja y 6 niveles de 3.15 m (N1 +2.95 … N6 +18.70). Las amenidades van en el ala izquierda de N6 (alberca, barra, gimnasio, coworking y medios baños) y el penthouse en N5–N6, ala derecha. Hay 31 cajones: 10 en planta baja y 21 en sótano.
 
-| Tipo | Qué es | Superficie de los planos | Unidades |
+| Tipo | Qué es | Superficie de los planos (a ejes) | Unidades |
 |---|---|---|---|
 | T01 | Loft | 12.80 × 3.975 m, ~51 m² | 7 (N1, N2, N3 ×3, N4, N5) |
 | T02 | 1 recámara | la misma huella | 4 (N1–N4) |
 | T03 | 2 recámaras con terraza | 12.00 × 8.025 m, ~96 m² + ~15 m² de terraza | 2 (N1) |
 | T04 | 2 recámaras con balcón | ~96 m² + 3 balcones | 6 (N2 ×2, N3, N4 ×2, N5) |
-| PH | Penthouse | 3 recámaras, 3½ baños, sala a doble altura y alberca propia | 1 (N5–N6) |
+| PH | Penthouse | 3 recámaras, 3½ baños, sala a doble altura y terraza con alberca propia | 1 (N5–N6) |
 
-Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propietario y del perito que aparecen en ellos no van en el sitio.
+Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propietario y del perito que aparecen en ellos nunca van en el sitio. El material del cliente no se sube al repo.
 
 ## Dónde va (13 dic)
 
-- **Listo:** el modelo convertido (`render/convert_dwg.py`, sin pérdida), la escena con materiales, cielo, vegetación y personas (`render/scene.py`, `render/people.py`), y los recursos de Poly Haven (`render/assets.py`).
-- **Hero, en aprobación:** hora dorada con `kloppenheim_06_puresky`, el sol de lado por la izquierda (215°), el costado largo dorado, la fachada de la calle en sombra con los cuartos encendidos y cuatro personas en la banqueta. La luz base ya es la de la escena (look Medium High Contrast de AgX); la alternativa más saturada es `--look Punchy`. Se le enseñan a André las dos en alta y él elige.
+- **Listo:**
+  - el modelo convertido (`render/convert_dwg.py`: los 1,690 sólidos, sin pérdida);
+  - la escena con materiales, cielo, vegetación, cortinas y plafones, y personas (`render/scene.py`, `render/people.py`);
+  - los recursos de Poly Haven (`render/assets.py`).
+- **El hero, en aprobación:**
+  - hora dorada con `kloppenheim_06_puresky` y el sol de lado por la izquierda (215°);
+  - el costado largo dorado y la fachada de la calle en sombra fresca con los cuartos encendidos;
+  - cuatro personas en la banqueta.
+
+  La luz base ya está en la escena; la alternativa más saturada es `--look Punchy`. Lo siguiente es renderizar las dos en alta en la PC y que André elija.
+- **Lo que falta mejorar del hero:** el primer plano (calle y pasto) queda oscuro y las personas se leen apenas.
 
 ## Lo que sigue
 
 | # | Qué | Estimado |
 |---|---|---|
-| 1 | Aprobar la luz del hero | hoy |
-| 2 | Exteriores: el hero en las cuatro horas, aérea, patio y azotea | 2–3 días |
+| 1 | Aprobar la luz del hero | lo primero en la PC |
+| 2 | Exteriores: el hero en las cuatro horas, aérea, patio y roof | 2–3 días |
 | 3 | Datos reales: m² de los planos y las 20 unidades numeradas por nivel | 1 día, en paralelo |
-| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos | 3–4 días |
+| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada | 3–4 días |
 | 5 | Interiores y cortes isométricos de los cinco modelos | ~1 semana |
 | 6 | El edificio 3D interactivo con las 20 unidades | 3–4 días |
 | 7 | Videos (tres formatos) y giro fotorrealista | 2–3 días de armado, más horas de render |
 
-Con 1 a 4 la página ya se ve como se quiere (~1 semana); el total son 2 a 3 semanas. Cada paso nuevo se anota en [`changelog.md`](./changelog.md).
+Con los pasos 1 a 4 la página ya se ve como se quiere (~1 semana); el total son 2 a 3 semanas.
+
+**Lo que espera de otros:**
+- que el cliente confirme los m² y la numeración antes de publicarlos;
+- la música de la presentación;
+- hacer privado el repo `Flouviamx/kalun` (hoy es público en GitHub).
+
+En Linear es el proyecto P-FLV-69 (FLV-155 mockup, FLV-156 contenido, FLV-157 publicar y FLV-158 recorrido 3D). Cada avance se anota en [`changelog.md`](./changelog.md).

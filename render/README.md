@@ -31,8 +31,8 @@ Desde el 13 dic todo el trabajo de render sigue en la PC de render (la Mac se su
 
 ### En la PC de render (Windows), una vez
 
-1. `git clone https://github.com/Flouviamx/kalun.git` y `npm ci` (Node 24). En Windows, `CLAUDE.md` llega como
-   un archivo con el texto `AGENTS.md`: la guía es `AGENTS.md`, y el plan, `docs/plan.md`.
+1. `git clone https://github.com/Flouviamx/kalun.git` y `npm ci` (Node 24). El plan completo está en
+   `docs/plan.md`.
 2. Blender 5.2 con Cycles en OptiX. Mientras renderiza, Windows no debe suspenderse (Energía → Suspender: Nunca).
 3. `python render/assets.py` (Python 3; usa el `curl` de Windows): ~1 GB de Poly Haven.
 4. El modelo: la carpeta «kalun material» (no va al repo) y el modelo ya convertido, `kalun.obj`, `.mtl` y
@@ -83,3 +83,19 @@ Arma con MPFB (MakeHuman para Blender) ocho personas variadas, dos de cada tres 
 debe tener. La ropa pierde su textura (algunas playeras traen el logo de MakeHuman) y toma un color sobrio.
 Pide la extensión MPFB 2.0.18 instalada en Blender y los assets de sistema de MakeHuman (CC0) en su carpeta de
 datos; en la PC de render se instalan igual y se corre el mismo comando, con la misma semilla.
+
+## Lo aprendido de la luz (hero, 12–13 dic)
+
+- **Cielo de hora dorada:** `kloppenheim_06_puresky`. El de antes (`qwantani_late_afternoon_puresky`) trae cirros
+  muy tenues que el contraste de AgX vuelve rayas en el cielo.
+- **El sol de lado** (215° en el hero) da la foto: un plano dorado y rasante y el otro en sombra fresca con los
+  cuartos encendidos. Con el sol detrás de la cámara, los planos se aplanan.
+- **El relleno del cielo, bajo** (0.36 en hora dorada): con 0.9 la sombra queda casi tan clara como la luz y todo
+  se ve pálido.
+- **Luces de los cuartos:** plafones al fondo, pegados al techo. Un foco cerca de la cortina deja un disco blanco
+  en la tela.
+- **Albedos reales:** asfalto de 0.075 a 0.13 y pasto un poco más claro; más oscuros, el suelo sale negro.
+- **Hojas comparativas:** al apilar renders en Blender, cada PNG de 16 bits se lee y se escribe como `Non-Color`.
+  Si no, la gamma se aplica dos veces y la hoja se ve más oscura y dramática que el render (pasó el 13 dic).
+- **Finales en la PC:** en la Mac, un 2560 × 1440 a 128 muestras tarda ~14 min, y si la Mac se suspende el render
+  se queda parado.

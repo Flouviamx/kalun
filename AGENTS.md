@@ -2,12 +2,12 @@
 
 Rediseño del sitio de **Kalún Apartments**: 20 departamentos amueblados en renta en Campestre, Mérida (lofts, 1 y 2 recámaras y un penthouse), con roof, alberca, gym y coworking. Lo comercializa y administra ALTHER Property. El sitio actual vive en kalunmerida.com; este repositorio es el **mockup** del rediseño que hace Flouvia.
 
-Este archivo es el **índice**. `CLAUDE.md` es un symlink a este mismo archivo. Aquí van las reglas globales; cada área tiene su documento en `docs/`.
+Este archivo es el **índice**. `CLAUDE.md` lo importa (`@AGENTS.md`), así que Claude Code lo lee igual en la Mac y en Windows. Aquí van las reglas globales; cada área tiene su documento en `docs/`. **El rediseño con renders nuevos (diciembre 2026) tiene su plan completo en [`docs/plan.md`](./docs/plan.md): léelo antes de tocarlo.**
 
 ## Inicio obligatorio
 
 1. `git pull --rebase` y `git status --short`: conserva cualquier trabajo local ajeno.
-2. Abre el documento de `docs/` que corresponde a la tarea.
+2. Abre el documento de `docs/` que corresponde a la tarea (para el rediseño y los renders, `docs/plan.md` y `render/README.md`).
 3. Verifica el dato en `src/data/` antes de cambiarlo.
 4. Al terminar, anota el cambio en [`docs/changelog.md`](./docs/changelog.md), corre `npm run verify` y haz commit.
 
