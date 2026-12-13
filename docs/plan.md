@@ -106,14 +106,14 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 - **El hero, en aprobación:**
   - hora dorada con `kloppenheim_06_puresky` y el sol de lado por la izquierda (215°, a 17° de altura);
   - el costado largo dorado y la fachada de la calle en sombra fresca con los cuartos encendidos;
-  - el pasto de jardín corto, al sol entre las sombras de los árboles;
-  - cuatro personas en la banqueta; la pareja que camina, de lino y arena.
+  - el pasto de jardín corto y tupido, al sol entre las sombras de los árboles;
+  - el grado de la hora dorada: lo naranja, más saturado antes de AgX, para que el costado al sol se vea dorado y no crema;
+  - cuatro personas en la banqueta, de ropa clara (lino y gris piedra).
 
-  André eligió la luz base (13 dic; `Punchy` oscurecía más el primer plano) y dos arreglos: el sol al frente y la gente en el sol. La primera toma con los dos es `render/build/hero-dorada-v2.png` (2560 × 1440); falta que la apruebe.
+  André eligió la luz base (13 dic; `Punchy` oscurecía más el primer plano) y cuatro arreglos: el sol al frente, la gente en el sol, la luz más cálida y el pasto más fino. La toma con todos es `render/build/hero-dorada-v3.png` (2560 × 1440; la anterior, `-v2`); falta que la apruebe.
 - **Lo que queda del hero** (visto en esa toma):
-  - el costado largo sigue más crema que dorado, y perdió la sombra del árbol en su base que tenía con el sol a 9°;
-  - de cerca, las matas de pasto se leen como puntos oscuros sobre el césped;
-  - el asfalto ocupa la esquina de abajo a la derecha, ahora cruzado por las sombras de los árboles.
+  - el costado perdió la sombra del árbol en su base que tenía con el sol a 9°;
+  - el asfalto ocupa la esquina de abajo a la derecha, cruzado por las sombras de los árboles.
 
 ## Lo que sigue
 

@@ -8,7 +8,7 @@
 - El trabajo de render sigue en la PC de render; cómo montarla, en `render/README.md`.
 - La PC de render quedó montada: el material del cliente fuera del repo, LibreDWG para Windows sin compilar, el modelo convertido (los 1,690 sólidos), Poly Haven, MPFB y las ocho personas. Con la RTX 3060 en OptiX, el hero a 2560 × 1440 y 128 muestras tarda menos de un minuto (en la Mac, ~14).
 - `scene.py` resuelve `--out` desde la carpeta de trabajo: con una ruta relativa, Blender en Windows guardaba en la raíz del disco.
-- El hero, con la luz base que eligió André y sus dos arreglos: el sol a 17° (`sun_el` en la toma, `--sun-el` para probar), pasto de jardín corto (el alto se hacía sombra y dejaba oscuro el primer plano) y la pareja que camina de lino y arena (un color de ropa opcional por toma en `PEOPLE`). La primera toma espera su aprobación.
+- El hero, con la luz base que eligió André y sus dos arreglos: el sol a 17° (`sun_el` en la toma, `--sun-el` para probar), pasto de jardín corto (el alto se hacía sombra y dejaba oscuro el primer plano) y la pareja que camina de lino y arena (un color de ropa opcional por toma en `PEOPLE`). Después, la luz más cálida y el pasto más fino: el grado de la hora dorada satura solo lo naranja antes de AgX (`WARM`, `--warm`), así el costado al sol se ve dorado y el cielo, el pasto y las sombras no cambian; el pasto es chico y tupido; la ropa, lino y gris piedra. La toma (`hero-dorada-v3`) espera su aprobación.
 - `CLAUDE.md` ya no es un symlink: importa `AGENTS.md` (`@AGENTS.md`), así la guía se lee igual en Windows.
 
 ## 21 nov 2026 · El croquis y la galería

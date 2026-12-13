@@ -82,6 +82,7 @@ solo en esa toma.
 
 - `--sun <grados>` cambia el azimut del sol de la toma (0 = +x), para probar la luz.
 - `--sun-el <grados>` cambia su altura mínima.
+- `--warm <factor>` cambia cuánto se satura lo naranja antes de AgX (1 = nada; en hora dorada, 1.4 de `WARM`).
 - `--no-plants` y `--no-people` quitan la vegetación o las personas (pruebas rápidas de luz y materiales).
 - `--save` guarda además el `.blend` armado.
 
@@ -106,10 +107,16 @@ datos; en la PC de render se instalan igual y se corre el mismo comando, con la 
   cuartos encendidos. Con el sol detrás de la cámara, los planos se aplanan.
 - **El sol a 17°, no a 9°:** más bajo, las sombras se alargan y tapan el primer plano. El dorado lo da el color
   de la lámpara, no su altura.
-- **Pasto de jardín, corto:** las matas altas (1.6 a 2.8 veces) se hacían sombra entre ellas con la luz rasante y
-  el pasto salía oscuro con cualquier sol. Se vio quitando las plantas (`--no-plants`): sin ellas, el suelo sí
-  estaba al sol.
-- **Gente de ropa clara:** de marino o negro, sobre pasto, no se lee.
+- **Pasto de jardín, corto y tupido:** las matas altas (1.6 a 2.8 veces) se hacían sombra entre ellas con la luz
+  rasante y el pasto salía oscuro con cualquier sol. Se vio quitando las plantas (`--no-plants`): sin ellas, el
+  suelo sí estaba al sol. Medianas y ralas, se leían como puntos; chicas (0.18 a 0.3) y a 450 por m², es césped.
+- **El dorado de la pared se pierde en AgX:** el cielo de este HDRI es de día y alumbra la pared al sol casi tanto
+  como la lámpara, con luz neutra, y AgX lleva al blanco lo claro y saturado. Un sol más naranja, menos relleno o
+  el balance de blancos casi no la movían (o apagaban las sombras y volvían café el pasto). Lo que sí: saturar solo
+  los naranjas en el compositor, antes de AgX (`WARM`, 1.4; a 1.6 el edificio parece pintado). Para medir, rendir
+  con la lámpara apagada o sin cielo y leer el mismo parche de pared.
+- **Gente de ropa clara y neutra:** de marino o negro, sobre pasto, no se lee; de arena, con el grado, sale
+  amarilla.
 - **El relleno del cielo, bajo** (0.36 en hora dorada): con 0.9 la sombra queda casi tan clara como la luz y todo
   se ve pálido.
 - **Luces de los cuartos:** plafones al fondo, pegados al techo. Un foco cerca de la cortina deja un disco blanco

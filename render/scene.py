@@ -644,10 +644,11 @@ def foliage_material(name: str):
     return mat
 
 
-# Las matas cerca de la cámara: pasto de jardín cuidado, corto. Altas (1.6 a 2.8 veces) parecían potrero y con la luz
-# rasante se hacían sombra entre ellas: el primer plano salía oscuro (13 dic).
-GRASS_SCALE = (0.5, 0.8)
-GRASS_DENSITY = 40.0
+# Las matas cerca de la cámara: pasto de jardín cuidado, corto y tupido. Altas (1.6 a 2.8 veces) parecían potrero y
+# con la luz rasante se hacían sombra entre ellas: el primer plano salía oscuro. Medianas y ralas (0.5 a 0.8, 40 por
+# m²) se leían como puntos oscuros sobre el césped (13 dic).
+GRASS_SCALE = (0.18, 0.3)
+GRASS_DENSITY = 450.0
 
 
 def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], center: Vector, radius: float) -> None:
@@ -970,13 +971,14 @@ PEOPLE_BLEND = HERE / "build" / "people.blend"
 # La banqueta del lado del edificio va de x 81.5 a 83.9, a 0.15 m; pocas personas y de paso, como en una foto de
 # arquitectura. El color, si va, cambia el de people.blend: en tonos claros se leen sobre el pasto sin llamar la
 # atención.
-LINEN, SAND = (0.8, 0.77, 0.71), (0.5, 0.42, 0.31)  # los de la paleta de people.py
+LINEN, STONE = (0.8, 0.77, 0.71), (0.34, 0.33, 0.31)  # lino y gris piedra, de la paleta de people.py
 PEOPLE = {
     "hero": [
-        # una pareja que viene por la banqueta, en el sol y de ropa clara (13 dic: de marino y negro no se leían)
+        # una pareja que viene por la banqueta, en el sol y de ropa clara (13 dic: de marino y negro no se leían; la
+        # arena, con el grado de la hora dorada, salía amarilla)
         ("persona.06.camina", 82.05, -5.6, -90, LINEN),
-        ("persona.01.camina", 82.85, -5.2, -90, SAND),
-        ("persona.07.camina", 82.2, 5.8, 90),  # alguien que va hacia la entrada
+        ("persona.01.camina", 82.85, -5.2, -90, STONE),
+        ("persona.07.camina", 82.2, 5.8, 90, LINEN),  # alguien que va hacia la entrada (su arena salía mostaza)
         ("persona.02.de pie", 82.7, 14.2, 0),  # alguien en la puerta, mirando a la calle
     ],
 }
@@ -1094,6 +1096,40 @@ def setup_render(res: str, samples: int, out: str, exposure: float = 0.0, look: 
     sc.render.image_settings.color_depth = "16"
 
 
+# Cuánto se satura lo naranja antes de AgX, por hora (1 = nada). AgX lleva al blanco los colores claros y saturados: la
+# pared de chukum al sol, con la lámpara dorada, salía crema. Medido el 13 dic: el cielo, que es de día, la alumbra
+# casi tanto como el sol y con luz neutra; ni un sol más naranja, ni bajar ese relleno, ni el balance de blancos la
+# doraban sin apagar las sombras o volver café el pasto. Saturar solo los naranjas (de rojo a ámbar) sí: la pared se
+# dora y el cielo, el pasto y las sombras se quedan igual. A 1.6 el edificio parece pintado de naranja.
+WARM = {"golden": 1.4}
+
+
+def setup_grade(warm: float) -> None:
+    """El grado de la hora en el compositor: más saturación solo en los naranjas, con la curva de Hue Correct."""
+    if warm == 1.0:
+        return
+    sc = bpy.context.scene
+    ng = bpy.data.node_groups.new("grado", "CompositorNodeTree")
+    ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    layers = ng.nodes.new("CompositorNodeRLayers")
+    hue = ng.nodes.new("CompositorNodeHueCorrect")
+    out = ng.nodes.new("NodeGroupOutput")
+    sat = hue.mapping.curves[1]  # H, S, V: la de saturación, por tono (0.5 = sin cambio)
+    while len(sat.points) > 2:
+        sat.points.remove(sat.points[1])
+    sat.points[0].location = (0.0, 0.5)
+    sat.points[1].location = (1.0, 0.5)
+    peak = 0.5 * warm
+    # La cima en el naranja de la pared al sol (tono 0.065); se apaga antes del amarillo verdoso del pasto (0.125).
+    for x, share in ((0.025, 0.5), (0.065, 1.0), (0.1, 0.4), (0.125, 0.0)):
+        sat.points.new(x, 0.5 + (peak - 0.5) * share)
+    hue.mapping.update()
+    ng.links.new(layers.outputs["Image"], hue.inputs["Image"])
+    ng.links.new(hue.outputs["Image"], out.inputs[0])
+    sc.compositing_node_group = ng
+    sc.render.use_compositing = True
+
+
 def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
@@ -1111,6 +1147,7 @@ def main() -> None:
     ap.add_argument("--sky", type=float, default=1.0, help="multiplica la luz del cielo (el relleno de las sombras)")
     ap.add_argument("--exposure", type=float, default=0.0)
     ap.add_argument("--look", default="Medium High Contrast", help="look de AgX: Punchy, High Contrast…")
+    ap.add_argument("--warm", type=float, help="cuánto se satura lo naranja (1 = nada; por defecto, el de la hora)")
     args = ap.parse_args(argv)
     # Blender resuelve una ruta relativa desde la raíz del disco (en Windows, C:\render\…): se resuelve aquí,
     # desde la carpeta de trabajo, igual en todas las máquinas.
@@ -1131,6 +1168,7 @@ def main() -> None:
         place_people(args.shot)
     setup_camera(args.shot)
     setup_render(args.res, args.samples, args.out, args.exposure, args.look)
+    setup_grade(args.warm if args.warm is not None else WARM.get(args.time, 1.0))
     if args.save:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args.out).with_suffix(".blend")))
     bpy.ops.render.render(write_still=True)
