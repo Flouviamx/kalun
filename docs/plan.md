@@ -104,16 +104,16 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
   - los recursos de Poly Haven (`render/assets.py`);
   - la PC de render, montada el 13 dic (`render/README.md`).
 - **El hero, en aprobación:**
-  - hora dorada con `kloppenheim_06_puresky` y el sol de lado por la izquierda (215°);
+  - hora dorada con `kloppenheim_06_puresky` y el sol de lado por la izquierda (215°, a 17° de altura);
   - el costado largo dorado y la fachada de la calle en sombra fresca con los cuartos encendidos;
-  - cuatro personas en la banqueta.
+  - el pasto de jardín corto, al sol entre las sombras de los árboles;
+  - cuatro personas en la banqueta; la pareja que camina, de lino y arena.
 
-  La luz base ya está en la escena; la alternativa más saturada es `--look Punchy`. Las dos ya salieron en alta en la PC (13 dic, 2560 × 1440, `render/build/hero-dorada-base.png` y `-punchy.png`); falta que André elija. `Punchy` oscurece más el primer plano.
-- **Lo que falta mejorar del hero** (visto en los finales del 13 dic):
-  - el primer plano (calle y pasto) queda oscuro;
-  - las personas se leen apenas: la pareja que camina viste oscuro sobre pasto en sombra;
-  - el costado largo sale más crema que dorado;
-  - el asfalto vacío ocupa la esquina de abajo a la derecha.
+  André eligió la luz base (13 dic; `Punchy` oscurecía más el primer plano) y dos arreglos: el sol al frente y la gente en el sol. La primera toma con los dos es `render/build/hero-dorada-v2.png` (2560 × 1440); falta que la apruebe.
+- **Lo que queda del hero** (visto en esa toma):
+  - el costado largo sigue más crema que dorado, y perdió la sombra del árbol en su base que tenía con el sol a 9°;
+  - de cerca, las matas de pasto se leen como puntos oscuros sobre el césped;
+  - el asfalto ocupa la esquina de abajo a la derecha, ahora cruzado por las sombras de los árboles.
 
 ## Lo que sigue
 

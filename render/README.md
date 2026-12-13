@@ -75,10 +75,13 @@ nivelada y el encuadre se corre, como en fotografía de arquitectura). Las tomas
 del sol que les conviene), las horas en `HDRI` y quién sale en cada toma en `PEOPLE`.
 
 El sol lo pone una lámpara: el cielo se gira para que su sol caiga en el azimut de la toma y se topa en su brillo
-normal (un solo sol, sin un segundo disco reflejado en los vidrios); la lámpara va al menos a 9° para que setos y
-árboles no dejen el suelo entero en sombra. La cámara ve el cielo a 70% de lo que alumbra, como con polarizador.
+normal (un solo sol, sin un segundo disco reflejado en los vidrios); la lámpara va al menos a 9° (o a lo que pida
+la toma con `sun_el`) para que setos y árboles no dejen el suelo entero en sombra. La cámara ve el cielo a 70% de
+lo que alumbra, como con polarizador. En `PEOPLE`, un quinto valor le da a la ropa de esa persona un color parejo
+solo en esa toma.
 
 - `--sun <grados>` cambia el azimut del sol de la toma (0 = +x), para probar la luz.
+- `--sun-el <grados>` cambia su altura mínima.
 - `--no-plants` y `--no-people` quitan la vegetación o las personas (pruebas rápidas de luz y materiales).
 - `--save` guarda además el `.blend` armado.
 
@@ -101,6 +104,12 @@ datos; en la PC de render se instalan igual y se corre el mismo comando, con la 
   muy tenues que el contraste de AgX vuelve rayas en el cielo.
 - **El sol de lado** (215° en el hero) da la foto: un plano dorado y rasante y el otro en sombra fresca con los
   cuartos encendidos. Con el sol detrás de la cámara, los planos se aplanan.
+- **El sol a 17°, no a 9°:** más bajo, las sombras se alargan y tapan el primer plano. El dorado lo da el color
+  de la lámpara, no su altura.
+- **Pasto de jardín, corto:** las matas altas (1.6 a 2.8 veces) se hacían sombra entre ellas con la luz rasante y
+  el pasto salía oscuro con cualquier sol. Se vio quitando las plantas (`--no-plants`): sin ellas, el suelo sí
+  estaba al sol.
+- **Gente de ropa clara:** de marino o negro, sobre pasto, no se lee.
 - **El relleno del cielo, bajo** (0.36 en hora dorada): con 0.9 la sombra queda casi tan clara como la luz y todo
   se ve pálido.
 - **Luces de los cuartos:** plafones al fondo, pegados al techo. Un foco cerca de la cortina deja un disco blanco

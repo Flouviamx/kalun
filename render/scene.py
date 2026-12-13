@@ -406,7 +406,7 @@ def sun_in_hdri(img: bpy.types.Image) -> tuple[float, float, float]:
     return azimuth, elevation, cap
 
 
-def setup_world(time_of_day: str, sun_azimuth_deg: float, sky: float = 1.0) -> None:
+def setup_world(time_of_day: str, sun_azimuth_deg: float, sky: float = 1.0, sun_min_el_deg: float = 9.0) -> None:
     name, strength = HDRI[time_of_day]
     strength *= sky
     world = bpy.data.worlds.new(time_of_day)
@@ -454,8 +454,9 @@ def setup_world(time_of_day: str, sun_azimuth_deg: float, sky: float = 1.0) -> N
         bpy.context.scene.collection.objects.link(ob)
         a = math.radians(sun_azimuth_deg)
         # Un sol pegado al horizonte deja el suelo entero en la sombra de setos y árboles: la lámpara va al menos a
-        # 9°, todavía luz dorada y rasante, aunque el cielo lo tenga más bajo.
-        el = max(el, math.radians(9))
+        # 9° (o a lo que pida la toma), todavía luz dorada y rasante, aunque el cielo lo tenga más bajo. El dorado
+        # lo da el color de la lámpara, no la altura.
+        el = max(el, math.radians(sun_min_el_deg))
         d = Vector((math.cos(el) * math.cos(a), math.cos(el) * math.sin(a), math.sin(el)))
         ob.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     print(f"cielo {name}: sol a {math.degrees(el):.1f}° de elevación, girado a {sun_azimuth_deg:.0f}°")
@@ -643,6 +644,12 @@ def foliage_material(name: str):
     return mat
 
 
+# Las matas cerca de la cámara: pasto de jardín cuidado, corto. Altas (1.6 a 2.8 veces) parecían potrero y con la luz
+# rasante se hacían sombra entre ellas: el primer plano salía oscuro (13 dic).
+GRASS_SCALE = (0.5, 0.8)
+GRASS_DENSITY = 40.0
+
+
 def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], center: Vector, radius: float) -> None:
     """Matas de pasto sobre el jardín, solo cerca de la cámara (más lejos basta el color del pasto)."""
     if not grass:
@@ -673,7 +680,7 @@ def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], c
     both = n.new("FunctionNodeBooleanMath")
     both.operation = "AND"
     dist_pts = n.new("GeometryNodeDistributePointsOnFaces")
-    dist_pts.inputs["Density"].default_value = 26.0
+    dist_pts.inputs["Density"].default_value = GRASS_DENSITY
     info = n.new("GeometryNodeCollectionInfo")
     info.inputs["Separate Children"].default_value = True
     info.inputs["Reset Children"].default_value = True
@@ -686,8 +693,7 @@ def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], c
     rnd_rot.inputs["Max"].default_value = (0, 0, math.tau)
     rnd_scale = n.new("FunctionNodeRandomValue")
     rnd_scale.data_type = "FLOAT"
-    rnd_scale.inputs["Min"].default_value = 1.6
-    rnd_scale.inputs["Max"].default_value = 2.8
+    rnd_scale.inputs["Min"].default_value, rnd_scale.inputs["Max"].default_value = GRASS_SCALE
     rnd_pick = n.new("FunctionNodeRandomValue")
     rnd_pick.data_type = "INT"
     rnd_pick.inputs["Min"].default_value = 0
@@ -960,12 +966,16 @@ def plant(objs: list[bpy.types.Object], seed: int = 7) -> None:
 # ── Personas ────────────────────────────────────────────────────────────────────────────────────────────────
 
 PEOPLE_BLEND = HERE / "build" / "people.blend"
-# Quién va en cada toma: (persona de people.blend, x, y, hacia dónde mira en grados, 0 = +x). La banqueta del lado
-# del edificio va de x 81.5 a 83.9, a 0.15 m; pocas personas y de paso, como en una foto de arquitectura.
+# Quién va en cada toma: (persona de people.blend, x, y, hacia dónde mira en grados, 0 = +x[, color de su ropa]).
+# La banqueta del lado del edificio va de x 81.5 a 83.9, a 0.15 m; pocas personas y de paso, como en una foto de
+# arquitectura. El color, si va, cambia el de people.blend: en tonos claros se leen sobre el pasto sin llamar la
+# atención.
+LINEN, SAND = (0.8, 0.77, 0.71), (0.5, 0.42, 0.31)  # los de la paleta de people.py
 PEOPLE = {
     "hero": [
-        ("persona.06.camina", 82.05, -5.6, -90),  # una pareja que viene por la banqueta
-        ("persona.01.camina", 82.85, -5.2, -90),
+        # una pareja que viene por la banqueta, en el sol y de ropa clara (13 dic: de marino y negro no se leían)
+        ("persona.06.camina", 82.05, -5.6, -90, LINEN),
+        ("persona.01.camina", 82.85, -5.2, -90, SAND),
         ("persona.07.camina", 82.2, 5.8, 90),  # alguien que va hacia la entrada
         ("persona.02.de pie", 82.7, 14.2, 0),  # alguien en la puerta, mirando a la calle
     ],
@@ -986,22 +996,43 @@ def place_people(shot: str) -> None:
     with bpy.data.libraries.load(str(PEOPLE_BLEND), link=False) as (src, dst):
         dst.collections = [c for c in src.collections if c in names]
     by_name = {c.name: c for c in dst.collections}
-    for name, x, y, heading in cast:
+    for name, x, y, heading, *wear in cast:
         if name in by_name:
+            if wear:
+                dress(by_name[name], wear[0])
             # MakeHuman mira hacia -y (-90°): se gira lo que falta para que mire a `heading`.
             instance(by_name[name], Vector((x, y, 0.15)), 1.0, math.radians(heading + 90))
     print(f"personas: {len(cast)} en la toma {shot}")
 
 
+def dress(coll: bpy.types.Collection, color) -> None:
+    """Le da a la ropa de una persona (no a los zapatos) un color parejo; las arrugas (la normal) se quedan."""
+    for o in coll.all_objects:
+        if o.type != "MESH" or not any(k in o.name.lower() for k in ("suit", "casual", "elegant")):
+            continue
+        for slot in o.material_slots:
+            if not slot.material or not slot.material.use_nodes:
+                continue
+            mat = slot.material = slot.material.copy()  # una copia: dos personas pueden compartir la prenda
+            for node in mat.node_tree.nodes:
+                if node.type == "BSDF_PRINCIPLED":
+                    socket = node.inputs["Base Color"]
+                    for link in list(socket.links):
+                        mat.node_tree.links.remove(link)
+                    socket.default_value = (*color, 1)
+
+
 # ── Cámaras ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-# Cada toma: posición, punto al que mira, lente (mm) y el azimut del sol que le conviene (grados, 0 = +x).
+# Cada toma: posición, punto al que mira, lente (mm), el azimut del sol que le conviene (grados, 0 = +x) y, si la
+# pide, la altura mínima del sol (`sun_el`, grados; si no, 9).
 _CURRENT_SHOT = "hero"
 SHOTS = {
     # El hero: la fachada de la calle (+x) y el costado largo con la celosía, en 3/4 desde la calle, como la foto
     # actual del sitio. El sol entra de lado por la izquierda: el costado largo dorado y rasante, la fachada de la
-    # calle en sombra fresca con los cuartos encendidos, y las nubes del lado del sol encendidas.
-    "hero": dict(loc=(102.0, -17.0, 4.5), target=(68.0, 17.0, 11.0), lens=26, sun=215),
+    # calle en sombra fresca con los cuartos encendidos, y las nubes del lado del sol encendidas. A 17° (no a 9°)
+    # la luz alcanza el pasto, la banqueta y la calle entre las sombras de los árboles (13 dic).
+    "hero": dict(loc=(102.0, -17.0, 4.5), target=(68.0, 17.0, 11.0), lens=26, sun=215, sun_el=17),
     "hero-banqueta": dict(loc=(87.5, -22.0, 1.6), target=(70.0, 15.0, 11.0), lens=24, sun=215),
     "hero-alto": dict(loc=(104.0, -20.0, 14.0), target=(66.0, 20.0, 9.0), lens=26, sun=215),
     "frente": dict(loc=(64.5, 70.0, 6.0), target=(64.5, 20.0, 10.0), lens=32, sun=110),
@@ -1076,6 +1107,7 @@ def main() -> None:
     ap.add_argument("--no-plants", action="store_true")
     ap.add_argument("--no-people", action="store_true")
     ap.add_argument("--sun", type=float, help="azimut del sol en grados (por defecto, el de la toma)")
+    ap.add_argument("--sun-el", type=float, help="altura mínima del sol en grados (por defecto, la de la toma o 9)")
     ap.add_argument("--sky", type=float, default=1.0, help="multiplica la luz del cielo (el relleno de las sombras)")
     ap.add_argument("--exposure", type=float, default=0.0)
     ap.add_argument("--look", default="Medium High Contrast", help="look de AgX: Punchy, High Contrast…")
@@ -1089,7 +1121,10 @@ def main() -> None:
     _CURRENT_SHOT = args.shot
     objs = load_model(Path(args.obj))
     dress_windows(objs, args.time)
-    setup_world(args.time, args.sun if args.sun is not None else SHOTS[args.shot]["sun"], args.sky)
+    shot = SHOTS[args.shot]
+    sun_az = args.sun if args.sun is not None else shot["sun"]
+    sun_el = args.sun_el if args.sun_el is not None else shot.get("sun_el", 9.0)
+    setup_world(args.time, sun_az, args.sky, sun_el)
     if not args.no_plants:
         plant(objs)
     if not args.no_people:
