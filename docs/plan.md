@@ -126,6 +126,8 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 
   **El patio, aprobado** (`render/build/patio-dia.png`, 13 dic): de frente a la celosía desde el jardín, a 1.6 m, con lente de 14 mm. El sol de mediodía (71°) baja por la celosía hasta las plataneras; el jardín queda en sombra suave y los muros, neutros. Las plantas son las de los renders del arquitecto: plataneras, anturios, calateas, helechos y pasto. Sin personas. André la aprobó así; lo más flojo es el pasto, que de cerca se ve punteado.
 
+  **El roof, en aprobación** (`render/build/roof-azul.png`, 13 dic): desde la esquina noroeste de la terraza, sobre la alberca elevada, mirando a la barra con lente de 20 mm. La alberca, encendida con tres luces de nicho en su muro este; la barra (la capa `3D-ONIX` del modelo) brilla desde dentro con vetas de ónix; el gimnasio, con sus puertas de vidrio encendidas. Los muebles son los de los renders del arquitecto, hechos por código: tres mesas de teca con patas de acero y cuatro sillones tejidos cada una, y cuatro bancos en la barra. Sin personas ni plantas. Lo más flojo: la terraza está alumbrada pareja, sin que se vea de dónde sale la luz, y se lee menos como hora azul que el cielo; los muros del fondo son planos grandes sin nada, y los muebles se ven sencillos de cerca. En los renders del arquitecto la barra es de mármol café oscuro, no de ónix.
+
 ## Lo que sigue
 
 | # | Qué | Estimado |

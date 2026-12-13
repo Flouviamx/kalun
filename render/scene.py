@@ -463,7 +463,8 @@ def sun_in_hdri(img: bpy.types.Image) -> tuple[float, float, float]:
     return azimuth, elevation, cap
 
 
-def setup_world(time_of_day: str, sun_azimuth_deg: float, sky: float = 1.0, sun_min_el_deg: float = 9.0) -> None:
+def setup_world(time_of_day: str, sun_azimuth_deg: float, sky: float = 1.0, sun_min_el_deg: float = 9.0,
+                sky_seen: float | None = None) -> None:
     name, strength = HDRI[time_of_day]
     strength *= sky
     world = bpy.data.worlds.new(time_of_day)
@@ -487,7 +488,9 @@ def setup_world(time_of_day: str, sun_azimuth_deg: float, sky: float = 1.0, sun_
     path = nt.nodes.new("ShaderNodeLightPath")
     seen = nt.nodes.new("ShaderNodeMath")
     seen.operation = "MULTIPLY_ADD"
-    seen.inputs[1].default_value = (SKY_SEEN.get(time_of_day, 0.7) - 1.0) * strength
+    if sky_seen is None:
+        sky_seen = SKY_SEEN.get(time_of_day, 0.7)
+    seen.inputs[1].default_value = (sky_seen - 1.0) * strength
     seen.inputs[2].default_value = strength
     nt.links.new(path.outputs["Is Camera Ray"], seen.inputs[0])
     nt.links.new(seen.outputs["Value"], bg.inputs["Strength"])
@@ -1240,6 +1243,207 @@ def plant_patio(objs: list[bpy.types.Object]) -> None:
             instance(rnd.choice(kinds[kind]), loc, size, math.radians(rot))
 
 
+# ── El roof ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+# La terraza de amenidades (nivel 6, piso a +17.4): la mitad norte del ala izquierda, de x 47.3 a 62 y de y 17.5 a
+# 25.1. La alberca, elevada (el agua a +18.59), al poniente; la barra de ónix (x 57.6 a 60.6) al centro, con la cara
+# de los clientes al poniente (x 57.58); el gimnasio y el coworking, cerrados, al sur.
+ROOF_Z = 17.4
+POOL = {"x": (49.19, 51.17), "y": (18.53, 23.58), "floor": 17.45, "water": 18.59}
+
+
+def light_roof(objs: list[bpy.types.Object], time_of_day: str) -> None:
+    """En hora azul, la alberca encendida (tres luces en el muro largo del oriente, bajo el agua, como las de nicho) y la barra de
+    ónix con luz cálida por dentro: el ónix es traslúcido y, con luz detrás, sus vetas brillan en los frentes (la
+    cubierta no)."""
+    if time_of_day != "blue":
+        return
+    (x0, x1), (y0, y1) = POOL["x"], POOL["y"]
+    for k in range(3):
+        lamp = bpy.data.lights.new("alberca", "POINT")
+        lamp.energy = POOL_LIGHT
+        lamp.shadow_soft_size = 0.07
+        lamp.color = (0.72, 0.9, 1.0)
+        ob = bpy.data.objects.new("alberca", lamp)
+        ob.location = (x1 - 0.1, y0 + (y1 - y0) * (k + 0.5) / 3, POOL["water"] - 0.45)
+        bpy.context.scene.collection.objects.link(ob)
+    onyx = next((o for o in objs if o.name == "3D-ONIX"), None)
+    if onyx is None or not onyx.data.materials:
+        return
+    mat = onyx.data.materials[0]
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    # Las vetas: nubes y venas torcidas, como el ónix con luz detrás (bandas regulares parecían arena).
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 1.6
+    noise.inputs["Detail"].default_value = 9.0
+    noise.inputs["Roughness"].default_value = 0.62
+    noise.inputs["Distortion"].default_value = 2.2
+    nt.links.new(coord.outputs["Object"], noise.inputs["Vector"])
+    veins = nt.nodes.new("ShaderNodeMapRange")
+    veins.inputs["From Min"].default_value = 0.38
+    veins.inputs["From Max"].default_value = 0.68
+    veins.inputs["To Min"].default_value = 0.25
+    veins.inputs["To Max"].default_value = 1.0
+    nt.links.new(noise.outputs["Fac"], veins.inputs["Value"])
+    # Solo los frentes: la cubierta, horizontal, no lleva luz detrás.
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geo.outputs["Normal"], sep.inputs["Vector"])
+    side = nt.nodes.new("ShaderNodeMath")
+    side.operation = "ABSOLUTE"
+    nt.links.new(sep.outputs["Z"], side.inputs[0])
+    front = nt.nodes.new("ShaderNodeMath")
+    front.operation = "SUBTRACT"
+    front.inputs[0].default_value = 1.0
+    nt.links.new(side.outputs[0], front.inputs[1])
+    glow = nt.nodes.new("ShaderNodeMath")
+    glow.operation = "MULTIPLY"
+    nt.links.new(veins.outputs["Result"], glow.inputs[0])
+    nt.links.new(front.outputs[0], glow.inputs[1])
+    power = nt.nodes.new("ShaderNodeMath")
+    power.operation = "MULTIPLY"
+    power.inputs[1].default_value = ONYX_GLOW
+    nt.links.new(glow.outputs[0], power.inputs[0])
+    bsdf.inputs["Emission Color"].default_value = (1.0, 0.64, 0.33, 1)
+    nt.links.new(power.outputs[0], bsdf.inputs["Emission Strength"])
+    print("roof: alberca y barra encendidas")
+
+
+# Los muebles de la terraza, como en los renders del arquitecto (Poly Haven no tiene un juego de exterior así): mesas
+# cuadradas de tablones con patas delgadas de acero, sillones de madera con asiento y respaldo tejidos, y bancos altos
+# en la barra. (x, y, giro en grados) de cada mesa; los sillones van alrededor.
+ROOF_TABLES = [(54.2, 19.5, 0), (54.6, 22.3, 12), (55.9, 24.3, -8)]
+ROOF_STOOLS = [(57.05, 19.3), (57.05, 20.25), (57.05, 21.2), (57.05, 22.15)]
+
+
+def _box(bm: bmesh.types.BMesh, center, size, mat_index: int = 0) -> None:
+    geom = bmesh.ops.create_cube(bm, size=1.0)
+    verts = geom["verts"]
+    bmesh.ops.scale(bm, vec=size, verts=verts)
+    bmesh.ops.translate(bm, vec=center, verts=verts)
+    for f in {f for v in verts for f in v.link_faces}:
+        f.material_index = mat_index
+
+
+def teak_material():
+    """La madera de los muebles: el mismo nogal, más oscuro y apagado (con la luz cálida, el claro salía naranja)."""
+    mat = bpy.data.materials.get("madera muebles")
+    return mat or textured("madera muebles", "european_walnut_veneer_04", 0.9, tint=(0.95, 0.85, 0.78), value=0.32,
+                           rough_mul=0.8)
+
+
+def rope_material():
+    """El tejido de cuerda de los sillones: beige con su trama en relieve."""
+    mat = bpy.data.materials.get("cuerda")
+    if mat:
+        return mat
+    mat, nt, bsdf = _nodes("cuerda")
+    bsdf.inputs["Base Color"].default_value = (0.36, 0.31, 0.24, 1)
+    bsdf.inputs["Roughness"].default_value = 0.9
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    # La trama: dos juegos de cordones cruzados (bandas en x y en y), cada uno de 1 cm.
+    weave = nt.nodes.new("ShaderNodeTexWave")
+    weave.wave_type = "BANDS"
+    weave.bands_direction = "DIAGONAL"
+    weave.inputs["Scale"].default_value = 90.0
+    nt.links.new(coord.outputs["Object"], weave.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.8
+    nt.links.new(weave.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def _piece(name: str, build, mats) -> bpy.types.Collection:
+    coll = bpy.data.collections.get(name)
+    if coll:
+        return coll
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    build(bm)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    for m in mats:
+        ob.data.materials.append(m)
+    # Cantos redondeados: un mueble de aristas vivas se ve de maqueta; el bisel atrapa la luz en el borde.
+    bevel = ob.modifiers.new("canto", "BEVEL")
+    bevel.width = 0.006
+    bevel.segments = 2
+    bevel.limit_method = "ANGLE"
+    for poly in me.polygons:
+        poly.use_smooth = True
+    coll = bpy.data.collections.new(name)
+    coll.objects.link(ob)
+    return coll
+
+
+def make_table() -> bpy.types.Collection:
+    """Mesa de 0.9 × 0.9 m: cuatro tablones de madera con su junta, sobre un marco y patas de acero de 3 cm."""
+    def build(bm):
+        for i in range(4):
+            _box(bm, (-0.3375 + i * 0.225, 0, 0.73), (0.215, 0.9, 0.035), 0)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                _box(bm, (sx * 0.41, sy * 0.41, 0.355), (0.03, 0.03, 0.71), 1)
+            _box(bm, (sx * 0.41, 0, 0.695), (0.025, 0.82, 0.03), 1)
+            _box(bm, (0, sx * 0.41, 0.695), (0.82, 0.025, 0.03), 1)
+    return _piece("mesa", build, [teak_material(), bpy.data.materials["acero"]])
+
+
+def make_armchair() -> bpy.types.Collection:
+    """Sillón de comedor de exterior: patas y brazos delgados de madera, asiento y respaldo tejidos dentro de su
+    marco. Mira hacia +x."""
+    def build(bm):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                _box(bm, (sx * 0.235, sy * 0.25, 0.3), (0.032, 0.032, 0.6), 0)  # patas, hasta el brazo
+            _box(bm, (0.01, sx * 0.265, 0.615), (0.54, 0.055, 0.028), 0)  # brazos
+            _box(bm, (0, sx * 0.235, 0.4), (0.47, 0.03, 0.04), 0)  # marco del asiento, a los lados
+            _box(bm, (sx * 0.22, 0, 0.4), (0.03, 0.47, 0.04), 0)  # y al frente y atrás
+        _box(bm, (0, 0, 0.4), (0.44, 0.44, 0.022), 1)  # asiento tejido
+        _box(bm, (-0.245, 0, 0.62), (0.022, 0.44, 0.24), 1)  # respaldo tejido
+        _box(bm, (-0.25, 0, 0.765), (0.04, 0.55, 0.045), 0)  # el travesaño del respaldo
+    return _piece("sillón", build, [teak_material(), rope_material()])
+
+
+def make_stool() -> bpy.types.Collection:
+    """Banco alto de barra: asiento de madera a 0.75 m, cuatro patas, reposapiés y un respaldo bajo. Mira hacia +x."""
+    def build(bm):
+        _box(bm, (0, 0, 0.75), (0.38, 0.36, 0.035), 0)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                _box(bm, (sx * 0.155, sy * 0.145, 0.37), (0.03, 0.03, 0.74), 0)
+            _box(bm, (sx * 0.155, 0, 0.27), (0.022, 0.29, 0.022), 0)
+            _box(bm, (0, sx * 0.145, 0.27), (0.31, 0.022, 0.022), 0)
+        _box(bm, (-0.175, 0, 0.9), (0.025, 0.32, 0.09), 0)
+        for sy in (-1, 1):
+            _box(bm, (-0.175, sy * 0.14, 0.83), (0.025, 0.025, 0.14), 0)
+    return _piece("banco", build, [teak_material()])
+
+
+def furnish_roof() -> None:
+    """Pone las mesas con sus cuatro sillones y los bancos de la barra (ROOF_TABLES y ROOF_STOOLS)."""
+    table, chair, stool = make_table(), make_armchair(), make_stool()
+    rnd = random.Random(3)
+    for x, y, rot in ROOF_TABLES:
+        r = math.radians(rot)
+        instance(table, Vector((x, y, ROOF_Z)), 1.0, r)
+        for k in range(4):
+            a = r + k * math.pi / 2
+            d = 0.68 + rnd.uniform(-0.03, 0.08)
+            pos = Vector((x + math.cos(a) * d, y + math.sin(a) * d, ROOF_Z))
+            instance(chair, pos, 1.0, a + math.pi + rnd.uniform(-0.12, 0.12))
+    for x, y in ROOF_STOOLS:
+        instance(stool, Vector((x, y, ROOF_Z)), 1.0, rnd.uniform(-0.1, 0.1))
+
+
+ONYX_GLOW = 2.0
+POOL_LIGHT = 120.0
+
+
 # ── Personas ────────────────────────────────────────────────────────────────────────────────────────────────
 
 PEOPLE_BLEND = HERE / "build" / "people.blend"
@@ -1323,6 +1527,16 @@ SHOTS = {
     "frente": dict(loc=(64.5, 70.0, 6.0), target=(64.5, 20.0, 10.0), lens=32, sun=110),
     "aerea": dict(loc=(10.0, 75.0, 42.0), target=(60.0, 20.0, 6.0), lens=30, sun=130),
     "acceso": dict(loc=(25.0, 20.0, 1.6), target=(55.0, 20.0, 6.5), lens=24, sun=150),
+    # El roof en hora azul, desde la esquina del poniente a 3.2 m del piso (como el fotógrafo en su escalera): la alberca
+    # encendida al frente, las mesas, la barra de ónix con su luz cálida y el gimnasio encendido al fondo. La alberca
+    # está elevada: a la altura de los ojos el agua no se ve. La terraza ve todo el cielo, así que la exposición baja
+    # (-1.3) y la cámara ve el cielo más claro de lo que alumbra (`sky_seen`), como el cielo de otra toma en una foto
+    # de crepúsculo. El resplandor del poniente a 250° (unos 80° del eje, como en el hero) deja el cielo azul y lila
+    # en el horizonte; con él detrás de la cámara salía gris (13 dic).
+    "roof": dict(
+        loc=(48.3, 24.6, 20.6), target=(59.0, 19.0, 18.2), lens=20, sun=250, exposure=-1.3, sky_seen=1.7,
+        grade={"blue": (1.2, 2.2)},
+    ),
     # El patio central, desde el jardín (nivel 01) a la altura de los ojos, de frente a la celosía. El sol alto (71°,
     # el de mediodía en primavera o verano) baja por la celosía hasta las plataneras: la madera se enciende y el
     # jardín queda en sombra suave. Con el sol más alto el pasto salía blanco y su rebote verdeaba los muros; con el
@@ -1462,10 +1676,12 @@ def main() -> None:
     _CURRENT_SHOT = args.shot
     objs = load_model(Path(args.obj))
     dress_windows(objs, args.time)
+    light_roof(objs, args.time)
     shot = SHOTS[args.shot]
     sun_az = args.sun if args.sun is not None else shot.get("sun_by_time", {}).get(args.time, shot["sun"])
     sun_el = args.sun_el if args.sun_el is not None else shot.get("sun_el", 9.0)
-    setup_world(args.time, sun_az, args.sky, sun_el)
+    setup_world(args.time, sun_az, args.sky, sun_el, shot.get("sky_seen"))
+    furnish_roof()
     if not args.no_plants:
         plant(objs)
         plant_patio(objs)
@@ -1476,7 +1692,7 @@ def main() -> None:
     look = args.look or shot.get("look", "Medium High Contrast")
     white = tuple(float(v) for v in args.white.split(",")) if args.white else shot.get("white")
     setup_render(args.res, args.samples, args.out, exposure, look, white)
-    warm, cool = GRADE.get(args.time, (1.0, 1.0))
+    warm, cool = shot.get("grade", {}).get(args.time) or GRADE.get(args.time, (1.0, 1.0))
     setup_grade(args.warm if args.warm is not None else warm, args.cool if args.cool is not None else cool)
     if args.save:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args.out).with_suffix(".blend")))

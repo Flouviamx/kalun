@@ -75,7 +75,10 @@ Haven, setos y pasto cerca de la cámara), pone a las personas y encuadra con ve
 nivelada y el encuadre se corre, como en fotografía de arquitectura). Las tomas viven en `SHOTS` (con el azimut
 del sol que les conviene), las horas en `HDRI` y quién sale en cada toma en `PEOPLE`. Una toma puede pedir además su
 exposición (`exposure`), su look de AgX (`look`), su balance de blancos (`white`: temperatura y tinte) y cuánto pasto
-y de qué tamaño (`grass`). El jardín del patio central se siembra siempre, con lo que dice `PATIO_PLANTS`.
+y de qué tamaño (`grass`), cuánto ve del cielo (`sky_seen`, en lugar del de su hora en `SKY_SEEN`) y su grado
+(`grade`, por hora, en lugar del de `GRADE`). El jardín del patio central se siembra siempre, con lo que dice
+`PATIO_PLANTS`, y el roof se amuebla siempre (`ROOF_TABLES`, `ROOF_STOOLS`); en hora azul se encienden la alberca
+(`POOL_LIGHT`) y la barra de ónix (`ONYX_GLOW`).
 
 El sol lo pone una lámpara: el cielo se gira para que su sol caiga en el azimut de la toma y se topa en su brillo
 normal (un solo sol, sin un segundo disco reflejado en los vidrios); la lámpara va al menos a 9° (o a lo que pida
@@ -145,6 +148,12 @@ datos; en la PC de render se instalan igual y se corre el mismo comando, con la 
   35) vuelve salmón la madera y apaga las plantas. El pasto, de cerca, fino y tupido sobre un suelo más claro: con el
   verde oscuro de los jardines de lejos, los huecos entre las matas se leían como grava. El bermuda de Poly Haven
   sale café fuera de su sistema de nodos.
+- **El roof (13 dic):** a hora azul, con la exposición de la toma en 0 la terraza sale quemada: va a -1.3, y el
+  cielo, que así queda gris, se ve a 1.7 (`sky_seen`) con el azul del grado a 2.2. Un balance de blancos más
+  frío (7500 K) amarillea todo. El ónix a 3 alumbra la terraza entera y la vuelve blanca; a 2, y solo en sus caras
+  de lado (no en la cubierta), brilla sin alumbrar de más. Sus vetas son ruido: con ondas regulares parecía arena.
+  Las luces de la alberca a media agua se ven como bolas flotando; pegadas al muro, como nichos, se leen como luz
+  de alberca.
 - **Albedos reales:** asfalto de 0.075 a 0.13 y pasto un poco más claro; más oscuros, el suelo sale negro.
 - **Hojas comparativas:** al apilar renders en Blender, cada PNG de 16 bits se lee y se escribe como `Non-Color`.
   Si no, la gamma se aplica dos veces y la hoja se ve más oscura y dramática que el render (pasó el 13 dic).
