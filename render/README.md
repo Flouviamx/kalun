@@ -42,7 +42,29 @@ blender -b -P render/scene.py -- --shot hero --time golden --res 1600x900 --samp
 ```
 
 `scene.py` importa el OBJ (con su giro pasado a la malla: z arriba, en metros), asigna un material por capa
-(chukum, celosía de madera, cristal, aluminio, veneciano…), pone el cielo de la hora con su sol alineado a la
-toma, planta (árboles y matas de Poly Haven, palmeras y setos por código, pasto cerca de la cámara) y encuadra
-con verticales rectas (la cámara va nivelada y el encuadre se corre, como en fotografía de arquitectura).
-Las tomas viven en `SHOTS` y las horas en `HDRI`.
+(chukum, celosía de madera, cristal, aluminio, veneciano…), viste las ventanas (cortinas translúcidas y, según la
+hora, plafones encendidos), pone el cielo de la hora, planta (ficus y palmeras por código, árboles de isla de Poly
+Haven, setos y pasto cerca de la cámara), pone a las personas y encuadra con verticales rectas (la cámara va
+nivelada y el encuadre se corre, como en fotografía de arquitectura). Las tomas viven en `SHOTS` (con el azimut
+del sol que les conviene), las horas en `HDRI` y quién sale en cada toma en `PEOPLE`.
+
+El sol lo pone una lámpara: el cielo se gira para que su sol caiga en el azimut de la toma y se topa en su brillo
+normal (un solo sol, sin un segundo disco reflejado en los vidrios); la lámpara va al menos a 9° para que setos y
+árboles no dejen el suelo entero en sombra. La cámara ve el cielo a 70% de lo que alumbra, como con polarizador.
+
+- `--sun <grados>` cambia el azimut del sol de la toma (0 = +x), para probar la luz.
+- `--no-plants` y `--no-people` quitan la vegetación o las personas (pruebas rápidas de luz y materiales).
+- `--save` guarda además el `.blend` armado.
+
+## Las personas (MakeHuman)
+
+```bash
+blender -b -P render/people.py -- --count 8
+```
+
+Arma con MPFB (MakeHuman para Blender) ocho personas variadas, dos de cada tres caminando, y las guarda en
+`render/build/people.blend` (fuera de git, ~130 MB, con sus texturas dentro), una colección por persona
+(`persona.NN.camina` o `persona.NN.de pie`). Las poses salen por código: cada hueso se apunta a la dirección que
+debe tener. La ropa pierde su textura (algunas playeras traen el logo de MakeHuman) y toma un color sobrio.
+Pide la extensión MPFB 2.0.18 instalada en Blender y los assets de sistema de MakeHuman (CC0) en su carpeta de
+datos; en la PC de render se instalan igual y se corre el mismo comando, con la misma semilla.

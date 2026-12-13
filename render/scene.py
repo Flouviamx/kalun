@@ -29,7 +29,7 @@ SITE = {"x": (-12.0, 110.0), "y": (-22.0, 64.0)}
 TOWER = {"x": (47.3, 82.3), "y": (12.6, 27.6)}
 
 HDRI = {
-    "golden": ("qwantani_late_afternoon_puresky", 0.55),
+    "golden": ("kloppenheim_06_puresky", 0.9),
     "morning": ("qwantani_morning_puresky", 1.0),
     "day": ("kloofendal_48d_partly_cloudy_puresky", 1.0),
     "blue": ("qwantani_dusk_2_puresky", 1.6),
@@ -149,8 +149,8 @@ def lawn(name: str):
     noise.inputs["Scale"].default_value = 0.35
     noise.inputs["Detail"].default_value = 8.0
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.05, 0.085, 0.02, 1)
-    ramp.color_ramp.elements[1].color = (0.11, 0.15, 0.045, 1)
+    ramp.color_ramp.elements[0].color = (0.065, 0.1, 0.028, 1)
+    ramp.color_ramp.elements[1].color = (0.13, 0.17, 0.055, 1)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.9
@@ -158,7 +158,7 @@ def lawn(name: str):
 
 
 def asphalt(name: str):
-    """Asfalto nuevo de calle residencial: gris carbón parejo con su grano fino, sin grietas."""
+    """Asfalto de calle residencial con algunos años: gris parejo con su grano fino, sin grietas."""
     mat, nt, bsdf = _nodes(name)
     coord = nt.nodes.new("ShaderNodeTexCoord")
     grain = nt.nodes.new("ShaderNodeTexNoise")
@@ -167,8 +167,8 @@ def asphalt(name: str):
     patch = nt.nodes.new("ShaderNodeTexNoise")
     patch.inputs["Scale"].default_value = 0.08
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.035, 0.035, 0.036, 1)
-    ramp.color_ramp.elements[1].color = (0.075, 0.074, 0.072, 1)
+    ramp.color_ramp.elements[0].color = (0.075, 0.074, 0.073, 1)
+    ramp.color_ramp.elements[1].color = (0.13, 0.126, 0.12, 1)
     mix = nt.nodes.new("ShaderNodeMath")
     mix.operation = "MULTIPLY_ADD"
     mix.inputs[1].default_value = 0.6
@@ -240,6 +240,8 @@ def build_materials() -> dict[str, bpy.types.Material]:
 
 def load_model(obj_path: Path) -> list[bpy.types.Object]:
     bpy.ops.wm.obj_import(filepath=str(obj_path))
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH" and o.name == "0"]:
+        bpy.data.objects.remove(o)
     objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     # El importador gira el objeto en vez de las coordenadas: se pasa el giro a la malla, así lo local es el mundo
     # (z arriba, en metros, como en el modelo del arquitecto) y lo que sigue puede medir sobre los vértices.
@@ -265,24 +267,143 @@ def load_model(obj_path: Path) -> list[bpy.types.Object]:
     return objs
 
 
+# ── Ventanas habitadas: cortinas y luces ────────────────────────────────────────────────────────────────────
+
+TOWER_CENTER = Vector((64.8, 20.1, 0))
+# Cuántas ventanas tienen luz encendida y cuánta, según la hora.
+INTERIOR = {"golden": (0.22, 35.0), "morning": (0.0, 0.0), "day": (0.0, 0.0), "blue": (0.82, 140.0)}
+
+
+def sheer_material():
+    mat = bpy.data.materials.get("cortina")
+    if mat:
+        return mat
+    mat, nt, bsdf = _nodes("cortina")
+    bsdf.inputs["Base Color"].default_value = (0.93, 0.9, 0.85, 1)
+    bsdf.inputs["Roughness"].default_value = 0.9
+    trans = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    trans.inputs["Color"].default_value = (0.95, 0.9, 0.82, 1)
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.inputs["Fac"].default_value = 0.55
+    nt.links.new(bsdf.outputs["BSDF"], mix.inputs[1])
+    nt.links.new(trans.outputs["BSDF"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], nt.nodes["Material Output"].inputs["Surface"])
+    return mat
+
+
+def _islands(bm: bmesh.types.BMesh) -> list[list[bmesh.types.BMFace]]:
+    seen: set[int] = set()
+    out = []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        stack, island = [f], []
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            island.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index)
+                        stack.append(h)
+        out.append(island)
+    return out
+
+
+def dress_windows(objs: list[bpy.types.Object], time_of_day: str, seed: int = 11) -> None:
+    """Cada ventana alta (un grupo de caras de cristal de más de 1.3 m) lleva por dentro una cortina translúcida
+    con pliegues, corrida a un lado; una parte, según la hora, lleva además una luz cálida encendida."""
+    glass = next((o for o in objs if o.name == "3D-CRISTAL"), None)
+    if glass is None:
+        return
+    rnd = random.Random(seed)
+    ratio, watts = INTERIOR[time_of_day]
+    bm = bmesh.new()
+    bm.from_mesh(glass.data)
+    bm.faces.ensure_lookup_table()
+    me = bpy.data.meshes.new("cortinas")
+    cb = bmesh.new()
+    lights = 0
+    for island in _islands(bm):
+        verts = {v for f in island for v in f.verts}
+        zs = [v.co.z for v in verts]
+        z0, z1 = min(zs), max(zs)
+        if z1 - z0 < 1.3 or z0 < 2.5:  # barandales y planta baja: sin cortina
+            continue
+        side = max((f for f in island if abs(f.normal.z) < 0.2), key=lambda f: f.calc_area(), default=None)
+        if side is None:
+            continue
+        n = side.normal.copy()
+        n.z = 0
+        n.normalize()
+        center = sum((v.co for v in verts), Vector()) / len(verts)
+        inward = n if (TOWER_CENTER - center).dot(n) > 0 else -n
+        tangent = Vector((-inward.y, inward.x, 0))
+        ts = [(v.co - center).dot(tangent) for v in verts]
+        t0, t1 = min(ts), max(ts)
+        width = t1 - t0
+        if width < 0.5:
+            continue
+        cover = rnd.uniform(0.3, 0.75)
+        start = t0 if rnd.random() < 0.5 else t1 - width * cover
+        base = center + inward * 0.28
+        cols = max(4, int(width * cover / 0.07))
+        grid = []
+        for i in range(cols + 1):
+            t = start + width * cover * i / cols
+            fold = 0.045 * math.sin(i * math.pi / 1.3)
+            row = []
+            for z in (z0 + 0.05, z1 - 0.05):
+                co = base + tangent * t + inward * fold
+                co.z = z
+                row.append(cb.verts.new(co))
+            grid.append(row)
+        for a, b in zip(grid, grid[1:]):
+            cb.faces.new((a[0], b[0], b[1], a[1]))
+        if ratio and rnd.random() < ratio:
+            # Un plafón cálido a 2.4 m de la ventana, pegado al techo y alumbrando hacia abajo: se ve el cuarto
+            # encendido a través de la cortina. (Un foco cerca de la cortina dejaba un disco blanco en la tela.)
+            lamp = bpy.data.lights.new("interior", "AREA")
+            lamp.shape = "DISK"
+            lamp.size = 0.9
+            lamp.energy = watts * 2.5 * rnd.uniform(0.7, 1.2)
+            lamp.color = (1.0, 0.72, 0.45)
+            ob = bpy.data.objects.new("interior", lamp)
+            ob.location = center + inward * 2.4
+            ob.location.z = z1 - 0.12
+            ob.visible_camera = False  # se ve su luz, no la lámpara
+            bpy.context.scene.collection.objects.link(ob)
+            lights += 1
+    cb.to_mesh(me)
+    cb.free()
+    bm.free()
+    ob = bpy.data.objects.new("cortinas", me)
+    ob.data.materials.append(sheer_material())
+    bpy.context.scene.collection.objects.link(ob)
+    print(f"ventanas: {len(me.polygons)} paños de cortina, {lights} luces")
+
+
 # ── Cielo y sol ─────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def sun_in_hdri(img: bpy.types.Image) -> tuple[float, float]:
-    """La dirección del sol en el HDRI (azimut y elevación en radianes): el píxel más brillante."""
+def sun_in_hdri(img: bpy.types.Image) -> tuple[float, float, float]:
+    """La dirección del sol en el HDRI (azimut y elevación en radianes, del píxel más brillante) y un tope de brillo
+    para el cielo: lo que pasa de él es el disco del sol y su halo, que aporta la lámpara."""
     import numpy as np
 
     w, h = img.size
     px = np.empty(w * h * 4, dtype=np.float32)
     img.pixels.foreach_get(px)
     px = px.reshape(-1, 4)
-    bi = int(np.argmax(px[:, 0] * 0.2126 + px[:, 1] * 0.7152 + px[:, 2] * 0.0722))
+    lum = px[:, 0] * 0.2126 + px[:, 1] * 0.7152 + px[:, 2] * 0.0722
+    bi = int(np.argmax(lum))
+    cap = float(np.percentile(lum, 99.7))
     x, y = bi % w, bi // w
-    # Blender lee un equirectangular con u = atan2(y, -x) / 2π + 0.5: de ahí el azimut (desde +x, antihorario).
-    phi = (x / w - 0.5) * 2 * math.pi
-    azimuth = math.pi - phi
+    # Cycles lee un equirectangular con u = 0.5 - atan2(y, x) / 2π: de ahí el azimut (desde +x, antihorario).
+    azimuth = (0.5 - x / w) * 2 * math.pi
     elevation = (y / h - 0.5) * math.pi
-    return azimuth, elevation
+    return azimuth, elevation, cap
 
 
 def setup_world(time_of_day: str, sun_azimuth_deg: float) -> None:
@@ -295,7 +416,7 @@ def setup_world(time_of_day: str, sun_azimuth_deg: float) -> None:
     env.image = bpy.data.images.load(str(ASSETS / "hdri" / f"{name}_4k.exr"))
     coord = nt.nodes.new("ShaderNodeTexCoord")
     mapping = nt.nodes.new("ShaderNodeMapping")
-    az, el = sun_in_hdri(env.image)
+    az, el, cap = sun_in_hdri(env.image)
     # Gira el cielo para que su sol quede en el azimut que pide la toma (el mapeo gira el vector de lectura, así
     # que el cielo se mueve al revés del ángulo).
     rot = az - math.radians(sun_azimuth_deg)
@@ -303,16 +424,37 @@ def setup_world(time_of_day: str, sun_azimuth_deg: float) -> None:
     nt.links.new(coord.outputs["Generated"], mapping.inputs["Vector"])
     nt.links.new(mapping.outputs["Vector"], env.inputs["Vector"])
     bg = nt.nodes["Background"]
-    bg.inputs["Strength"].default_value = strength
-    nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    # La cámara ve el cielo a 70% de lo que alumbra (como con un polarizador): azul profundo y sombras abiertas.
+    path = nt.nodes.new("ShaderNodeLightPath")
+    seen = nt.nodes.new("ShaderNodeMath")
+    seen.operation = "MULTIPLY_ADD"
+    seen.inputs[1].default_value = -0.3 * strength
+    seen.inputs[2].default_value = strength
+    nt.links.new(path.outputs["Is Camera Ray"], seen.inputs[0])
+    nt.links.new(seen.outputs["Value"], bg.inputs["Strength"])
+    sky = env.outputs["Color"]
+    if time_of_day != "blue" and el > math.radians(1):
+        # El sol del HDRI se quita (el cielo se topa en su brillo normal) y lo pone la lámpara: un solo sol, con su
+        # sombra nítida y sin un segundo disco reflejado en los vidrios.
+        clamp = nt.nodes.new("ShaderNodeMix")
+        clamp.data_type = "RGBA"
+        clamp.blend_type = "DARKEN"
+        clamp.inputs["Factor"].default_value = 1.0
+        clamp.inputs["B"].default_value = (cap, cap, cap, 1)
+        nt.links.new(sky, clamp.inputs["A"])
+        sky = clamp.outputs["Result"]
+    nt.links.new(sky, bg.inputs["Color"])
     if time_of_day != "blue" and el > math.radians(1):
         sun = bpy.data.lights.new("sol", "SUN")
         sun.angle = math.radians(0.6)
-        sun.energy = {"golden": 3.6, "morning": 3.0, "day": 4.6}[time_of_day]
-        sun.color = {"golden": (1.0, 0.66, 0.4), "morning": (1.0, 0.9, 0.8), "day": (1.0, 0.97, 0.93)}[time_of_day]
+        sun.energy = {"golden": 5.2, "morning": 3.0, "day": 4.6}[time_of_day]
+        sun.color = {"golden": (1.0, 0.58, 0.32), "morning": (1.0, 0.9, 0.8), "day": (1.0, 0.97, 0.93)}[time_of_day]
         ob = bpy.data.objects.new("sol", sun)
         bpy.context.scene.collection.objects.link(ob)
         a = math.radians(sun_azimuth_deg)
+        # Un sol pegado al horizonte deja el suelo entero en la sombra de setos y árboles: la lámpara va al menos a
+        # 9°, todavía luz dorada y rasante, aunque el cielo lo tenga más bajo.
+        el = max(el, math.radians(9))
         d = Vector((math.cos(el) * math.cos(a), math.cos(el) * math.sin(a), math.sin(el)))
         ob.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     print(f"cielo {name}: sol a {math.degrees(el):.1f}° de elevación, girado a {sun_azimuth_deg:.0f}°")
@@ -444,6 +586,11 @@ def hedge(name: str, a: Vector, b: Vector, height: float, depth: float) -> None:
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=(length, depth, height), verts=bm.verts)
     bmesh.ops.translate(bm, vec=(0, 0, height / 2), verts=bm.verts)
+    # Resolución de ~15 cm en cada dirección: sin ella, el relieve de hojas no tiene dónde moverse.
+    for axis, size in ((0, length), (1, depth), (2, height)):
+        edges = [e for e in bm.edges if abs((e.verts[0].co - e.verts[1].co)[axis]) > 1e-4]
+        cuts = max(1, int(size / 0.15))
+        bmesh.ops.subdivide_edges(bm, edges=edges, cuts=cuts, use_grid_fill=True)
     bm.to_mesh(me)
     bm.free()
     ob = bpy.data.objects.new(name, me)
@@ -454,15 +601,15 @@ def hedge(name: str, a: Vector, b: Vector, height: float, depth: float) -> None:
     bev.width = min(0.18, height * 0.2)
     bev.segments = 3
     sub = ob.modifiers.new("detalle", "SUBSURF")
-    sub.levels = sub.render_levels = 3
-    sub.subdivision_type = "SIMPLE"
-    tex = bpy.data.textures.new(f"{name}.hojas", "VORONOI")
-    tex.noise_scale = 0.09
-    disp = ob.modifiers.new("hojas", "DISPLACE")
-    disp.texture = tex
-    disp.strength = 0.07
-    disp.mid_level = 0.5
-    ob.data.materials.append(foliage_material("seto"))
+    sub.levels = sub.render_levels = 1
+    for i, (kind, size, strength) in enumerate((("CLOUDS", 0.4, 0.2), ("VORONOI", 0.07, 0.07))):
+        tex = bpy.data.textures.new(f"{name}.hojas{i}", kind)
+        tex.noise_scale = size
+        disp = ob.modifiers.new(f"hojas{i}", "DISPLACE")
+        disp.texture = tex
+        disp.strength = strength
+        disp.mid_level = 0.5
+    leafify(ob, 110.0, 0.06, 0.032)
 
 
 def foliage_material(name: str):
@@ -473,12 +620,21 @@ def foliage_material(name: str):
     vor = nt.nodes.new("ShaderNodeTexVoronoi")
     vor.inputs["Scale"].default_value = 28.0
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.025, 0.06, 0.015, 1)
-    ramp.color_ramp.elements[1].color = (0.09, 0.16, 0.035, 1)
+    ramp.color_ramp.elements[0].color = (0.012, 0.03, 0.008, 1)
+    ramp.color_ramp.elements[1].color = (0.05, 0.095, 0.022, 1)
     nt.links.new(vor.outputs["Distance"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    # Los huecos entre hojas, más oscuros: la oclusión multiplica el color.
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.25
+    shade = nt.nodes.new("ShaderNodeMix")
+    shade.data_type = "RGBA"
+    shade.blend_type = "MULTIPLY"
+    shade.inputs["Factor"].default_value = 0.85
+    nt.links.new(ramp.outputs["Color"], shade.inputs["A"])
+    nt.links.new(ao.outputs["AO"], shade.inputs["B"])
+    nt.links.new(shade.outputs["Result"], bsdf.inputs["Base Color"])
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.8
+    bump.inputs["Strength"].default_value = 1.0
     nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     bsdf.inputs["Roughness"].default_value = 0.6
@@ -529,12 +685,12 @@ def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], c
     rnd_rot.inputs["Max"].default_value = (0, 0, math.tau)
     rnd_scale = n.new("FunctionNodeRandomValue")
     rnd_scale.data_type = "FLOAT"
-    rnd_scale.inputs[2].default_value = 1.6
-    rnd_scale.inputs[3].default_value = 2.8
+    rnd_scale.inputs["Min"].default_value = 1.6
+    rnd_scale.inputs["Max"].default_value = 2.8
     rnd_pick = n.new("FunctionNodeRandomValue")
     rnd_pick.data_type = "INT"
-    rnd_pick.inputs[4].default_value = 0
-    rnd_pick.inputs[5].default_value = 999
+    rnd_pick.inputs["Min"].default_value = 0
+    rnd_pick.inputs["Max"].default_value = 999
     join = n.new("GeometryNodeJoinGeometry")
     links = gn.links
     links.new(pos.outputs[0], dist.inputs[0])
@@ -548,13 +704,204 @@ def scatter_grass(ground: bpy.types.Object, grass: list[bpy.types.Collection], c
     links.new(dist_pts.outputs["Points"], inst.inputs["Points"])
     links.new(info.outputs[0], inst.inputs["Instance"])
     links.new(rnd_rot.outputs["Value"], inst.inputs["Rotation"])
-    links.new(rnd_scale.outputs[1], inst.inputs["Scale"])
-    links.new(rnd_pick.outputs[2], inst.inputs["Instance Index"])
+    links.new(rnd_scale.outputs["Value"], inst.inputs["Scale"])
+    links.new(rnd_pick.outputs["Value"], inst.inputs["Instance Index"])
     links.new(gin.outputs[0], join.inputs[0])
     links.new(inst.outputs[0], join.inputs[0])
     links.new(join.outputs[0], gout.inputs[0])
     mod = ground.modifiers.new("pasto", "NODES")
     mod.node_group = gn
+
+
+def leaf_material():
+    """La hoja: verde con su variación por hoja (cada instancia toma un tono) y luz que la atraviesa."""
+    mat = bpy.data.materials.get("hoja")
+    if mat:
+        return mat
+    mat, nt, bsdf = _nodes("hoja")
+    info = nt.nodes.new("ShaderNodeObjectInfo")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.026, 0.06, 0.016, 1)
+    ramp.color_ramp.elements[1].color = (0.09, 0.15, 0.035, 1)
+    mid = ramp.color_ramp.elements.new(0.8)
+    mid.color = (0.14, 0.19, 0.05, 1)
+    nt.links.new(info.outputs["Random"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.45
+    bsdf.inputs["Specular IOR Level"].default_value = 0.6
+    trans = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    nt.links.new(ramp.outputs["Color"], trans.inputs["Color"])
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.inputs["Fac"].default_value = 0.4  # a contraluz, el borde de la copa se enciende
+    nt.links.new(bsdf.outputs["BSDF"], mix.inputs[1])
+    nt.links.new(trans.outputs["BSDF"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], nt.nodes["Material Output"].inputs["Surface"])
+    return mat
+
+
+def leaf_mesh(length: float, width: float, count: int = 10) -> bpy.types.Object:
+    """Un ramito: `count` hojas elípticas y un poco curvadas que salen de un mismo punto en distintas direcciones.
+    Instanciar ramitos en vez de hojas sueltas da el mismo follaje con diez veces menos instancias."""
+    name = f"ramito {length:.2f}"
+    ob = bpy.data.objects.get(name)
+    if ob:
+        return ob
+    rnd = random.Random(int(length * 1000))
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    n = 8
+    for k in range(count):
+        yaw = k / count * math.tau + rnd.uniform(-0.3, 0.3)
+        pitch = rnd.uniform(-0.5, 0.6)
+        size = rnd.uniform(0.8, 1.15)
+        rot = Euler((0, -pitch, yaw)).to_matrix()
+        offset = Vector((math.cos(yaw), math.sin(yaw), rnd.uniform(-0.2, 0.4))) * length * 0.35
+        ring = []
+        for i in range(n):
+            t = i / n * math.tau
+            x = (math.cos(t) * 0.5 + 0.5) * length * size
+            y = math.sin(t) * width * size * 0.5
+            z = -0.18 * width * (math.cos(t) * 0.5 + 0.5) ** 2
+            ring.append(bm.verts.new(rot @ Vector((x, y, z)) + offset))
+        bm.faces.new(ring)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    ob.data.materials.append(leaf_material())
+    return ob
+
+
+def leafify(ob: bpy.types.Object, density: float, length: float, width: float) -> None:
+    """Cubre una superficie (copa o seto) de hojas instanciadas: puntos repartidos sobre ella, cada uno con una hoja
+    orientada hacia afuera con un giro al azar y su propio tamaño. La superficie queda debajo, oscura, como el
+    interior en sombra del follaje."""
+    leaf = leaf_mesh(length, width)
+    gn = bpy.data.node_groups.get("hojas")
+    if gn is None:
+        gn = bpy.data.node_groups.new("hojas", "GeometryNodeTree")
+        gn.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+        gn.interface.new_socket("Densidad", in_out="INPUT", socket_type="NodeSocketFloat")
+        gn.interface.new_socket("Hoja", in_out="INPUT", socket_type="NodeSocketObject")
+        gn.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        n, links = gn.nodes, gn.links
+        gin, gout = n.new("NodeGroupInput"), n.new("NodeGroupOutput")
+        dist = n.new("GeometryNodeDistributePointsOnFaces")
+        obinfo = n.new("GeometryNodeObjectInfo")
+        inst = n.new("GeometryNodeInstanceOnPoints")
+        align = n.new("FunctionNodeAlignRotationToVector")
+        align.axis = "Z"
+        rnd_rot = n.new("FunctionNodeRandomValue")
+        rnd_rot.data_type = "FLOAT_VECTOR"
+        rnd_rot.inputs["Min"].default_value = (-0.9, -0.9, 0)
+        rnd_rot.inputs["Max"].default_value = (0.9, 0.9, math.tau)
+        rotate = n.new("FunctionNodeRotateRotation")
+        rotate.rotation_space = "LOCAL"
+        e2r = n.new("FunctionNodeEulerToRotation")
+        rnd_scale = n.new("FunctionNodeRandomValue")
+        rnd_scale.data_type = "FLOAT"
+        rnd_scale.inputs["Min"].default_value = 0.7
+        rnd_scale.inputs["Max"].default_value = 1.3
+        join = n.new("GeometryNodeJoinGeometry")
+        links.new(gin.outputs["Geometry"], dist.inputs["Mesh"])
+        links.new(gin.outputs["Densidad"], dist.inputs["Density"])
+        links.new(gin.outputs["Hoja"], obinfo.inputs["Object"])
+        links.new(dist.outputs["Normal"], align.inputs["Vector"])
+        links.new(rnd_rot.outputs["Value"], e2r.inputs["Euler"])
+        links.new(align.outputs["Rotation"], rotate.inputs["Rotation"])
+        links.new(e2r.outputs["Rotation"], rotate.inputs["Rotate By"])
+        links.new(dist.outputs["Points"], inst.inputs["Points"])
+        links.new(obinfo.outputs["Geometry"], inst.inputs["Instance"])
+        links.new(rotate.outputs["Rotation"], inst.inputs["Rotation"])
+        links.new(rnd_scale.outputs["Value"], inst.inputs["Scale"])
+        links.new(gin.outputs["Geometry"], join.inputs["Geometry"])
+        links.new(inst.outputs["Instances"], join.inputs["Geometry"])
+        links.new(join.outputs["Geometry"], gout.inputs["Geometry"])
+    mod = ob.modifiers.new("hojas", "NODES")
+    mod.node_group = gn
+    ids = {s.name: s.identifier for s in gn.interface.items_tree if getattr(s, "in_out", "") == "INPUT"}
+    # Blender 5: las entradas del modificador se asignan por su identificador, en .value.
+    getattr(mod.properties.inputs, ids["Densidad"]).value = density
+    getattr(mod.properties.inputs, ids["Hoja"]).value = leaf
+    # La superficie de abajo, en sombra: el interior del follaje.
+    ob.data.materials.clear()
+    ob.data.materials.append(flat_cached("follaje interior", (0.008, 0.018, 0.005), 0.9))
+
+
+def flat_cached(name: str, color, rough: float):
+    return bpy.data.materials.get(name) or flat(name, color, rough=rough)
+
+
+def make_ficus(seed: int) -> bpy.types.Collection:
+    """Un árbol de jardín de Mérida (ficus o laurel): tronco corto que se abre en ramas y una copa ancha y baja,
+    hecha de muchas masas de follaje separadas, con huecos por donde pasa la luz. Ninguna masa es una esfera lisa:
+    cada una lleva su propio relieve y encima el mismo follaje de hojas que los setos."""
+    rnd = random.Random(seed)
+    coll = bpy.data.collections.new(f"ficus.{seed}")
+    bark = palm_material("corteza ficus", (0.16, 0.14, 0.12), bark=True)
+
+    def branch(a: Vector, b: Vector, r0: float, r1: float) -> None:
+        curve = bpy.data.curves.new("rama", "CURVE")
+        curve.dimensions = "3D"
+        curve.bevel_depth = 1.0
+        curve.bevel_resolution = 2
+        spl = curve.splines.new("POLY")
+        spl.points.add(1)
+        spl.points[0].co = (*a, 1)
+        spl.points[0].radius = r0
+        spl.points[1].co = (*b, 1)
+        spl.points[1].radius = r1
+        ob = bpy.data.objects.new("rama", curve)
+        ob.data.materials.append(bark)
+        coll.objects.link(ob)
+
+    trunk_h = rnd.uniform(1.8, 2.6)
+    radius = rnd.uniform(3.0, 4.2)  # radio horizontal de la copa
+    half = radius * rnd.uniform(0.42, 0.55)  # media altura de la copa
+    cz = trunk_h + half * 1.1
+    top = Vector((rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25), trunk_h))
+    branch(Vector((0, 0, 0)), top, 0.26, 0.2)
+    for i in range(rnd.randint(14, 20)):
+        a = rnd.uniform(0, math.tau)
+        e = rnd.uniform(-0.35, 1.0)  # seno de la elevación: más masas arriba y en el borde que abajo
+        d = rnd.uniform(0.5, 1.0)
+        ce = math.sqrt(1 - e * e)
+        c = Vector((math.cos(a) * ce * radius * d, math.sin(a) * ce * radius * d, cz + e * half * d))
+        r = radius * rnd.uniform(0.22, 0.4)
+        me = bpy.data.meshes.new("copa")
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
+        bm.to_mesh(me)
+        bm.free()
+        blob = bpy.data.objects.new("copa", me)
+        blob.location = c
+        blob.scale = (1, 1, rnd.uniform(0.65, 0.85))
+        tex = bpy.data.textures.new(f"ficus.{seed}.{i}", "CLOUDS")
+        tex.noise_scale = r * 0.55
+        disp = blob.modifiers.new("forma", "DISPLACE")
+        disp.texture = tex
+        disp.strength = r * 0.55
+        coll.objects.link(blob)
+        leafify(blob, 70.0, 0.085, 0.045)
+        if i % 2 == 0:  # las ramas que se asoman entre las masas
+            branch(top, top.lerp(c, 0.75), 0.13, 0.05)
+    return coll
+
+
+def far_sidewalk() -> None:
+    """La banqueta del otro lado de la calle (el modelo llega hasta el arroyo): guarnición, banqueta y arriate."""
+    pieces = [("guarnición", 104.6, 104.8, 0.18, "concreto"), ("banqueta enfrente", 104.8, 107.6, 0.16, "banqueta")]
+    for name, x0, x1, h, mat_name in pieces:
+        me = bpy.data.meshes.new(name)
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=(x1 - x0, 130, h), verts=bm.verts)
+        bmesh.ops.translate(bm, vec=((x0 + x1) / 2, 20, h / 2 - 0.02), verts=bm.verts)
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new(name, me)
+        ob.data.materials.append(bpy.data.materials.get(mat_name))
+        bpy.context.scene.collection.objects.link(ob)
+    hedge("arriate enfrente", Vector((108.2, -45, 0)), Vector((108.2, 85, 0)), 0.9, 1.2)
 
 
 def near_tower(x: float, y: float, margin: float) -> bool:
@@ -563,28 +910,14 @@ def near_tower(x: float, y: float, margin: float) -> bool:
 
 
 def plant(objs: list[bpy.types.Object], seed: int = 7) -> None:
-    """Planta árboles y arbustos en el jardín a nivel de suelo (capa 3D-JARDIN) y palmeras junto a la torre."""
+    """Planta árboles en los jardines vecinos (capa 3D-JARDIN), setos en los linderos, pasto cerca de la cámara y
+    palmeras junto a la torre."""
     rnd = random.Random(seed)
     random.seed(seed)
     garden = next((o for o in objs if o.name == "3D-JARDIN"), None)
-    trees = append_variants("island_tree_01", "LOD1") + append_variants("island_tree_03", "LOD1")
-    shrubs = []
-    for o_name in ("pachira_aquatica_01",):
-        path = ASSETS / "models" / o_name / f"{o_name}_2k.blend"
-        if path.exists():
-            with bpy.data.libraries.load(str(path), link=False) as (src, dst):
-                dst.objects = list(src.objects)
-            # La pachira trae cuatro ejemplares (tronco + hojas) en fila: uno por colección, centrado.
-            groups: dict[str, list] = {}
-            for o in dst.objects:
-                groups.setdefault(o.name.rsplit("_", 1)[-1], []).append(o)
-            for key, objs_ in groups.items():
-                c = bpy.data.collections.new(f"{o_name}_{key}")
-                off = Vector(objs_[0].location)
-                for o in objs_:
-                    o.location = Vector(o.location) - off
-                    c.objects.link(o)
-                shrubs.append(c)
+    trees = [make_ficus(s) for s in range(5)]
+    # Los árboles de isla de Poly Haven (ramosos y abiertos, de unos 4.7 m) al doble: contrastan con la copa densa.
+    airy = append_variants("island_tree_01", "LOD1") + append_variants("island_tree_02", "LOD1")
     grass = append_variants("grass_medium_01", "LOD1")
     palms = [make_palm(rnd.uniform(8.5, 11.0), rnd.uniform(-0.6, 0.6), s) for s in range(4)]
     if garden is None:
@@ -602,23 +935,61 @@ def plant(objs: list[bpy.types.Object], seed: int = 7) -> None:
         for _ in range(count):
             yield Vector((rnd.uniform(x0, x1), rnd.uniform(y0, y1), 0.02))
 
-    # Jardines vecinos: árboles maduros a 9 m o más de la torre (no tapan las fachadas) y matas tropicales.
+    # Jardines vecinos: árboles maduros a 9 m o más de la torre (no tapan las fachadas), dos de cada tres ficus.
     for region in (((16, 78), (-18, 2)), ((16, 104), (37, 60))):
         for pt in sample(region, 50):
-            if trees and free(pt, 10.0):
-                instance(rnd.choice(trees), pt, rnd.uniform(1.25, 1.6))
-        for pt in sample(region, 90):
-            if shrubs and free(pt, 3.5):
-                instance(rnd.choice(shrubs), pt, rnd.uniform(1.4, 2.2))
+            if not free(pt, 10.0):
+                continue
+            if airy and rnd.random() < 0.35:
+                instance(rnd.choice(airy), pt, rnd.uniform(1.8, 2.2))
+            else:
+                instance(rnd.choice(trees), pt, rnd.uniform(0.9, 1.2))
     # Setos recortados en los linderos y al pie de la torre: el jardín cuidado de Campestre.
-    hedge("seto lindero sur", Vector((16, 11.2, 0)), Vector((82.2, 11.2, 0)), 1.6, 0.9)
-    hedge("seto lindero norte", Vector((16, 29.4, 0)), Vector((82.2, 29.4, 0)), 1.6, 0.9)
+    hedge("seto lindero sur", Vector((16, 11.2, 0)), Vector((81.4, 11.2, 0)), 1.6, 0.9)
+    hedge("seto lindero norte", Vector((16, 29.4, 0)), Vector((81.4, 29.4, 0)), 1.6, 0.9)
     hedge("seto calle sur", Vector((83.2, 3.0, 0)), Vector((83.2, 10.6, 0)), 1.1, 0.8)
     hedge("seto calle norte", Vector((83.2, 29.8, 0)), Vector((83.2, 37.0, 0)), 1.1, 0.8)
+    far_sidewalk()
     scatter_grass(garden, grass, Vector(SHOTS.get(_CURRENT_SHOT, SHOTS["hero"])["loc"]), 34.0)
     # Palmeras junto a las esquinas de la torre, como en el proyecto.
     for i, (x, y) in enumerate([(46.0, 29.5), (83.5, 29.8), (45.6, 10.4), (83.8, 10.6)]):
         instance(palms[i % len(palms)], Vector((x, y, 0)), 1.0)
+
+
+# ── Personas ────────────────────────────────────────────────────────────────────────────────────────────────
+
+PEOPLE_BLEND = HERE / "build" / "people.blend"
+# Quién va en cada toma: (persona de people.blend, x, y, hacia dónde mira en grados, 0 = +x). La banqueta del lado
+# del edificio va de x 81.5 a 83.9, a 0.15 m; pocas personas y de paso, como en una foto de arquitectura.
+PEOPLE = {
+    "hero": [
+        ("persona.06.camina", 82.05, -5.6, -90),  # una pareja que viene por la banqueta
+        ("persona.01.camina", 82.85, -5.2, -90),
+        ("persona.07.camina", 82.2, 5.8, 90),  # alguien que va hacia la entrada
+        ("persona.02.de pie", 82.7, 14.2, 0),  # alguien en la puerta, mirando a la calle
+    ],
+}
+PEOPLE["hero-banqueta"] = PEOPLE["hero"]
+
+
+def place_people(shot: str) -> None:
+    """Trae las personas de MakeHuman (render/people.py) y las pone en la banqueta. Sin people.blend, la toma sale
+    sin gente."""
+    cast = PEOPLE.get(shot, [])
+    if not cast:
+        return
+    if not PEOPLE_BLEND.exists():
+        print("sin personas: falta render/build/people.blend (corre render/people.py)")
+        return
+    names = {name for name, *_ in cast}
+    with bpy.data.libraries.load(str(PEOPLE_BLEND), link=False) as (src, dst):
+        dst.collections = [c for c in src.collections if c in names]
+    by_name = {c.name: c for c in dst.collections}
+    for name, x, y, heading in cast:
+        if name in by_name:
+            # MakeHuman mira hacia -y (-90°): se gira lo que falta para que mire a `heading`.
+            instance(by_name[name], Vector((x, y, 0.15)), 1.0, math.radians(heading + 90))
+    print(f"personas: {len(cast)} en la toma {shot}")
 
 
 # ── Cámaras ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -626,10 +997,11 @@ def plant(objs: list[bpy.types.Object], seed: int = 7) -> None:
 # Cada toma: posición, punto al que mira, lente (mm) y el azimut del sol que le conviene (grados, 0 = +x).
 _CURRENT_SHOT = "hero"
 SHOTS = {
-    # El hero: la fachada de los balcones y el muro de acento, en 3/4 desde el jardín, a la altura de los ojos.
-    # El hero: la fachada de la calle (+x) y el costado largo con la celosía, en 3/4 desde la banqueta de enfrente,
-    # como la foto actual del sitio. El sol entra rasante por el costado largo.
-    "hero": dict(loc=(96.5, -9.0, 1.7), target=(66.0, 20.0, 11.0), lens=24, sun=335),
+    # El hero: la fachada de la calle (+x) y el costado largo con la celosía, en 3/4 desde la calle, como la foto
+    # actual del sitio. El sol entra de lado por la izquierda: el costado largo dorado y rasante, la fachada de la
+    # calle en sombra fresca con los cuartos encendidos, y las nubes del lado del sol encendidas.
+    "hero": dict(loc=(102.0, -17.0, 4.5), target=(68.0, 17.0, 11.0), lens=26, sun=215),
+    "hero-banqueta": dict(loc=(87.5, -22.0, 1.6), target=(70.0, 15.0, 11.0), lens=24, sun=215),
     "hero-alto": dict(loc=(104.0, -20.0, 14.0), target=(66.0, 20.0, 9.0), lens=26, sun=215),
     "frente": dict(loc=(64.5, 70.0, 6.0), target=(64.5, 20.0, 10.0), lens=32, sun=110),
     "aerea": dict(loc=(10.0, 75.0, 42.0), target=(60.0, 20.0, 6.0), lens=30, sun=130),
@@ -683,7 +1055,7 @@ def setup_render(res: str, samples: int, out: str) -> None:
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.resolution_percentage = 100
     sc.view_settings.view_transform = "AgX"
-    sc.view_settings.look = "AgX - Base Contrast"
+    sc.view_settings.look = "AgX - Medium High Contrast"
     sc.view_settings.exposure = 0.0
     sc.render.filepath = out
     sc.render.image_settings.file_format = "PNG"
@@ -701,15 +1073,20 @@ def main() -> None:
     ap.add_argument("--out", default=str(HERE / "build" / "hero.png"))
     ap.add_argument("--save", action="store_true")
     ap.add_argument("--no-plants", action="store_true")
+    ap.add_argument("--no-people", action="store_true")
+    ap.add_argument("--sun", type=float, help="azimut del sol en grados (por defecto, el de la toma)")
     args = ap.parse_args(argv)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     global _CURRENT_SHOT
     _CURRENT_SHOT = args.shot
     objs = load_model(Path(args.obj))
-    setup_world(args.time, SHOTS[args.shot]["sun"])
+    dress_windows(objs, args.time)
+    setup_world(args.time, args.sun if args.sun is not None else SHOTS[args.shot]["sun"])
     if not args.no_plants:
         plant(objs)
+    if not args.no_people:
+        place_people(args.shot)
     setup_camera(args.shot)
     setup_render(args.res, args.samples, args.out)
     if args.save:

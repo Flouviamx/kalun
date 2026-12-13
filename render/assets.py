@@ -22,7 +22,7 @@ UA = "kalun-render"
 
 # Cielos para las cuatro horas del día (solo cielo, sin suelo: el suelo es el del modelo).
 HDRIS = {
-    "qwantani_late_afternoon_puresky": "hora dorada",
+    "kloppenheim_06_puresky": "hora dorada (sol en el horizonte, nubes chicas)",
     "qwantani_morning_puresky": "mañana suave",
     "kloofendal_48d_partly_cloudy_puresky": "día soleado",
     "qwantani_dusk_2_puresky": "hora azul",
