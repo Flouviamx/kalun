@@ -25,7 +25,7 @@ HDRIS = {
     "kloppenheim_06_puresky": "hora dorada (sol en el horizonte, nubes chicas)",
     "qwantani_morning_puresky": "mañana suave",
     "kloofendal_48d_partly_cloudy_puresky": "día soleado",
-    "qwantani_dusk_2_puresky": "hora azul",
+    "qwantani_dawn_puresky": "hora azul (el sol abajo del horizonte, cielo despejado)",
 }
 # Texturas a 2K: color, rugosidad, normal (OpenGL) y desplazamiento.
 TEXTURES = {

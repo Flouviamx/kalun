@@ -82,7 +82,8 @@ solo en esa toma.
 
 - `--sun <grados>` cambia el azimut del sol de la toma (0 = +x), para probar la luz.
 - `--sun-el <grados>` cambia su altura mínima.
-- `--warm <factor>` cambia cuánto se satura lo naranja antes de AgX (1 = nada; en hora dorada, 1.4 de `WARM`).
+- `--warm <factor>` y `--cool <factor>` cambian cuánto se satura lo naranja y lo azul antes de AgX (1 = nada; los
+  de cada hora están en `GRADE`).
 - `--no-plants` y `--no-people` quitan la vegetación o las personas (pruebas rápidas de luz y materiales).
 - `--save` guarda además el `.blend` armado.
 
@@ -113,8 +114,11 @@ datos; en la PC de render se instalan igual y se corre el mismo comando, con la 
 - **El dorado de la pared se pierde en AgX:** el cielo de este HDRI es de día y alumbra la pared al sol casi tanto
   como la lámpara, con luz neutra, y AgX lleva al blanco lo claro y saturado. Un sol más naranja, menos relleno o
   el balance de blancos casi no la movían (o apagaban las sombras y volvían café el pasto). Lo que sí: saturar solo
-  los naranjas en el compositor, antes de AgX (`WARM`, 1.4; a 1.6 el edificio parece pintado). Para medir, rendir
+  los naranjas en el compositor, antes de AgX (`GRADE`, 1.4; a 1.6 el edificio parece pintado). Para medir, rendir
   con la lámpara apagada o sin cielo y leer el mismo parche de pared.
+- **Hora azul:** un cielo con el sol ya abajo del horizonte (`qwantani_dawn_puresky`) y muy bajo (0.17): más alto,
+  el cielo sale gris pálido y los cuartos no ganan. El que había (`qwantani_dusk_2`) es un atardecer con el sol
+  arriba. AgX lo deja gris: el grado le sube el azul (1.5) y un poco el naranja de los cuartos (1.2).
 - **Gente de ropa clara y neutra:** de marino o negro, sobre pasto, no se lee; de arena, con el grado, sale
   amarilla.
 - **El relleno del cielo, bajo** (0.36 en hora dorada): con 0.9 la sombra queda casi tan clara como la luz y todo

@@ -32,7 +32,10 @@ HDRI = {
     "golden": ("kloppenheim_06_puresky", 0.36),  # relleno bajo: sombra fresca y fachada dorada (13 dic)
     "morning": ("qwantani_morning_puresky", 1.0),
     "day": ("kloofendal_48d_partly_cloudy_puresky", 1.0),
-    "blue": ("qwantani_dusk_2_puresky", 1.6),
+    # Hora azul: el sol ya se metió (su resplandor queda en el horizonte, del lado del sol de la toma) y el cielo, bajo,
+    # deja que ganen los cuartos encendidos. Más alto, el cielo sale gris pálido; el de antes (qwantani_dusk_2) es un
+    # atardecer con el sol todavía arriba (13 dic).
+    "blue": ("qwantani_dawn_puresky", 0.17),
 }
 
 
@@ -1096,17 +1099,19 @@ def setup_render(res: str, samples: int, out: str, exposure: float = 0.0, look: 
     sc.render.image_settings.color_depth = "16"
 
 
-# Cuánto se satura lo naranja antes de AgX, por hora (1 = nada). AgX lleva al blanco los colores claros y saturados: la
-# pared de chukum al sol, con la lámpara dorada, salía crema. Medido el 13 dic: el cielo, que es de día, la alumbra
-# casi tanto como el sol y con luz neutra; ni un sol más naranja, ni bajar ese relleno, ni el balance de blancos la
+# El grado de cada hora: cuánto se saturan lo naranja y lo azul antes de AgX (1 = nada). AgX lleva al blanco los colores
+# claros y saturados. En hora dorada, la pared de chukum al sol salía crema: el cielo, que es de día, la alumbra casi
+# tanto como el sol y con luz neutra, y ni un sol más naranja, ni bajar ese relleno, ni el balance de blancos la
 # doraban sin apagar las sombras o volver café el pasto. Saturar solo los naranjas (de rojo a ámbar) sí: la pared se
-# dora y el cielo, el pasto y las sombras se quedan igual. A 1.6 el edificio parece pintado de naranja.
-WARM = {"golden": 1.4}
+# dora y el cielo, el pasto y las sombras se quedan igual; a 1.6 el edificio parece pintado de naranja. En hora azul,
+# el cielo salía gris: un poco de azul lo vuelve azul profundo y un poco de naranja calienta los cuartos (13 dic).
+GRADE = {"golden": (1.4, 1.0), "blue": (1.2, 1.5)}
 
 
-def setup_grade(warm: float) -> None:
-    """El grado de la hora en el compositor: más saturación solo en los naranjas, con la curva de Hue Correct."""
-    if warm == 1.0:
+def setup_grade(warm: float, cool: float) -> None:
+    """El grado de la hora en el compositor: más saturación solo en los naranjas y en los azules, con la curva de Hue
+    Correct."""
+    if warm == 1.0 and cool == 1.0:
         return
     sc = bpy.context.scene
     ng = bpy.data.node_groups.new("grado", "CompositorNodeTree")
@@ -1119,10 +1124,14 @@ def setup_grade(warm: float) -> None:
         sat.points.remove(sat.points[1])
     sat.points[0].location = (0.0, 0.5)
     sat.points[1].location = (1.0, 0.5)
-    peak = 0.5 * warm
-    # La cima en el naranja de la pared al sol (tono 0.065); se apaga antes del amarillo verdoso del pasto (0.125).
-    for x, share in ((0.025, 0.5), (0.065, 1.0), (0.1, 0.4), (0.125, 0.0)):
-        sat.points.new(x, 0.5 + (peak - 0.5) * share)
+    # Lo naranja, con la cima en la pared al sol (tono 0.065), se apaga antes del amarillo verdoso del pasto (0.125); lo
+    # azul, con la cima en el cielo (0.62), se apaga antes del cian y del violeta.
+    bumps = ((warm, ((0.025, 0.5), (0.065, 1.0), (0.1, 0.4), (0.125, 0.0))),
+             (cool, ((0.5, 0.0), (0.56, 0.6), (0.62, 1.0), (0.68, 0.6), (0.75, 0.0))))
+    for factor, shape in bumps:
+        if factor != 1.0:
+            for x, share in shape:
+                sat.points.new(x, 0.5 + 0.5 * (factor - 1.0) * share)
     hue.mapping.update()
     ng.links.new(layers.outputs["Image"], hue.inputs["Image"])
     ng.links.new(hue.outputs["Image"], out.inputs[0])
@@ -1148,6 +1157,7 @@ def main() -> None:
     ap.add_argument("--exposure", type=float, default=0.0)
     ap.add_argument("--look", default="Medium High Contrast", help="look de AgX: Punchy, High Contrast…")
     ap.add_argument("--warm", type=float, help="cuánto se satura lo naranja (1 = nada; por defecto, el de la hora)")
+    ap.add_argument("--cool", type=float, help="cuánto se satura lo azul (1 = nada; por defecto, el de la hora)")
     args = ap.parse_args(argv)
     # Blender resuelve una ruta relativa desde la raíz del disco (en Windows, C:\render\…): se resuelve aquí,
     # desde la carpeta de trabajo, igual en todas las máquinas.
@@ -1168,7 +1178,8 @@ def main() -> None:
         place_people(args.shot)
     setup_camera(args.shot)
     setup_render(args.res, args.samples, args.out, args.exposure, args.look)
-    setup_grade(args.warm if args.warm is not None else WARM.get(args.time, 1.0))
+    warm, cool = GRADE.get(args.time, (1.0, 1.0))
+    setup_grade(args.warm if args.warm is not None else warm, args.cool if args.cool is not None else cool)
     if args.save:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args.out).with_suffix(".blend")))
     bpy.ops.render.render(write_still=True)
