@@ -228,6 +228,76 @@ MODELS = {
             ("planta", 0.65, 1.15, 4.65, 5.15, "down"),
         ],
     },
+    # El penthouse, nivel 5 (DEM-ARQ-114), en el marco que comparte con el 6; `frame` encuadra solo su planta. La escalera es la de la lámina: 18 peraltes de 17.5 cm, el primer tramo
+    # desde la sala y el segundo, después del descanso, sube al 6 (lo que pasa del corte sale cortado, en negro). La
+    # cocina en línea con su isla y tres bancos; la sala y el comedor redondo bajo la doble altura; la recámara
+    # principal con su vestidor y su baño. La alberca es elevada: la terraza y la alberca tienen el mismo N.P.T. y
+    # sus seis escalones suben a la caja de concreto, como en el render del arquitecto; la jardinera va contra el
+    # barandal.
+    "ph-pb": {
+        "frame": (6.35, 0.30, 19.80, 13.88),
+        "floors": [
+            (6.35, 0.30, 15.15, 9.88, "piso"),
+            (6.35, 9.73, 18.50, 13.88, "piso"),
+            (15.15, 1.73, 19.30, 9.73, "exterior"),
+            (18.50, 9.73, 19.80, 13.88, "exterior"),
+        ],
+        "cut_walls": [(6.37, 4.15, 6.55, 8.15)],  # el muro del pasillo del edificio: la lámina no lo rellena
+        "glass": [
+            (15.05, 2.03, 15.15, 9.73, 0.0, None),  # el ventanal de la sala a la terraza
+            (18.40, 9.95, 18.50, 13.58, 0.0, None),  # la recámara a su balcón
+            (6.35, 12.18, 6.45, 13.18, 1.6, None),  # la del baño, alta
+        ],
+        "walls": [(6.35, 12.18, 6.45, 13.18, 1.6)],
+        "rails": [(19.20, 1.80, 19.24, 9.73), (15.15, 1.78, 19.24, 1.82), (19.73, 9.88, 19.77, 13.73)],
+        "door": (6.38, 8.20, 6.48, 9.68),  # la de la entrada, cerrada
+        # (x donde arranca, hacia dónde, y0, y1, número del primer peralte, cuántas huellas, peralte, huella, material)
+        "stairs": [
+            (13.75, -1, 0.45, 1.73, 1, 8, 0.175, 0.30, "piso"),
+            (10.15, -1, 0.45, 1.73, 10, 8, 0.175, 0.30, "piso"),
+            (15.70, 1, 2.03, 2.63, 1, 4, 0.18, 0.30, "exterior"),
+        ],
+        "landings": [(10.15, 0.45, 11.35, 1.73, 9 * 0.175)],
+        "pool": {"box": (16.90, 1.82, 18.80, 9.65), "water": (17.20, 4.43, 18.70, 9.35), "top": 0.9, "steps": 4,
+                 "planter": (18.80, 1.82, 19.18, 9.65)},
+        "items": [
+            ("lavadero", 6.55, 7.09, 2.33, 2.85, "right"),
+            ("lavadora", 6.55, 7.35, 3.05, 3.73, "right"),
+            ("refrigerador", 8.25, 9.03, 2.94, 3.71, "right"),
+            ("cocina", 8.25, 8.95, 3.85, 8.15, "right", {"tarja": (8.6, 6.0)}),
+            ("alacena", 8.25, 8.60, 3.85, 8.15, "right"),
+            ("isla", 9.95, 10.65, 3.85, 8.15, "left", {"parrilla": (10.29, 4.70)}),
+            ("banco", 10.70, 11.16, 5.61, 6.07, "left"),
+            ("banco", 10.70, 11.16, 6.40, 6.86, "left"),
+            ("banco", 10.70, 11.16, 7.24, 7.70, "left"),
+            ("sofa", 11.52, 13.55, 2.03, 2.82, "down"),
+            ("tapete", 11.45, 14.05, 2.95, 4.75, "down"),
+            ("mesa-redonda", 12.45, 13.05, 3.27, 3.87, "down"),
+            ("sillon", 11.48, 12.18, 4.015, 4.715, 135),
+            ("sillon", 13.33, 14.03, 4.015, 4.715, -135),
+            ("comedor-redondo", 12.28, 13.68, 6.40, 7.80, "down"),
+            ("wc", 6.55, 7.45, 4.45, 5.01, "right"),
+            ("lavabo", 6.55, 7.15, 5.33, 6.53, "right"),
+            ("closet", 6.55, 7.10, 6.70, 8.15, "right"),
+            ("regadera", 6.50, 8.15, 9.88, 11.12, "down"),
+            ("wc", 6.50, 7.40, 11.54, 12.10, "right"),
+            ("lavabo", 6.60, 8.15, 13.18, 13.73, "up"),
+            ("closet", 8.30, 8.90, 9.88, 12.18, "right"),
+            ("closet", 8.90, 11.75, 9.88, 10.45, "down"),
+            ("closet", 11.75, 12.35, 9.88, 12.18, "left"),
+            ("closet", 8.25, 12.37, 13.18, 13.73, "up"),
+            ("isla-vestidor", 9.70, 10.95, 11.25, 12.18, "down"),
+            ("closet", 12.50, 13.52, 11.03, 11.58, "down"),
+            ("closet", 12.50, 13.52, 13.18, 13.73, "up"),
+            ("cama", 15.07, 17.00, 11.70, 13.73, "up"),
+            ("buro", 14.56, 15.02, 13.27, 13.73, "up"),
+            ("buro", 17.05, 17.51, 13.27, 13.73, "up"),
+            ("mueble-tv", 15.19, 16.89, 9.88, 10.33, "down"),
+            # en la cabecera de la alberca, sobre la caja
+            ("mesa-lateral", 17.00, 17.44, 2.48, 2.92, "down", {"z": 0.9}),
+            ("sillon-terraza", 17.47, 18.03, 2.685, 3.415, -35, {"z": 0.9}),
+        ],
+    },
 }
 
 
@@ -309,6 +379,10 @@ def materials() -> dict[str, bpy.types.Material]:
         "maceta": S.flat("maceta", (0.42, 0.36, 0.3), rough=0.8),
         "laton": S.flat("latón", (0.62, 0.47, 0.25), rough=0.3, metallic=1.0),
         "barro": S.flat("barro", (0.24, 0.16, 0.11), rough=0.7),
+        "chukum": S.flat("chukum", (0.66, 0.62, 0.55), rough=0.9),
+        "mosaico": S.mosaic("mosaico corte"),
+        "agua": S.water("agua corte"),
+        "tierra": S.flat("tierra", (0.05, 0.04, 0.03), rough=1.0),
         "libro": S.flat("libro", (0.36, 0.3, 0.24), rough=0.9),
     }
 
@@ -323,7 +397,7 @@ class Kit:
         self.H = H
         self.mats = mats
         self.bms: dict[tuple[str, float], bmesh.types.BMesh] = {}
-        self.no_shadow: set[str] = {"vidrio"}
+        self.no_shadow: set[str] = {"vidrio", "agua"}
 
     def bm(self, mat: str, bevel: float) -> bmesh.types.BMesh:
         return self.bms.setdefault((mat, bevel), bmesh.new())
@@ -606,6 +680,42 @@ def p_lampara(k: Kit, m, w, d):
     k.cyl(m, (0, 0, 1.28), 0.2, 0.3, "lino", r2=0.17)
 
 
+def p_banco(k: Kit, m, w, d):
+    """Banco alto de barra: asiento redondo tapizado sobre un pie negro."""
+    k.cyl(m, (0, 0, 0.0), 0.16, 0.015, "negro")
+    k.cyl(m, (0, 0, 0.015), 0.022, 0.6, "negro")
+    k.cyl(m, (0, 0, 0.6), 0.19, 0.07, "cabecera", bevel=0.012)
+
+
+def p_mesa_redonda(k: Kit, m, w, d):
+    """Mesa de centro redonda: cubierta de mármol sobre un pie de nogal, con libros."""
+    k.cyl(m, (0, 0, 0.0), w * 0.28, 0.34, "nogal", bevel=0.004)
+    k.cyl(m, (0, 0, 0.34), w / 2, 0.03, "marmol", bevel=0.004, sides=48)
+    books(k, m, -0.06, 0.02, 0.37)
+
+
+def p_comedor_redondo(k: Kit, m, w, d):
+    """Mesa redonda de mármol con pie negro y seis sillas alrededor (la huella es la cubierta), con un frutero de barro."""
+    r = w / 2
+    k.cyl(m, (0, 0, 0.0), 0.3, 0.03, "negro")
+    k.cyl(m, (0, 0, 0.03), 0.06, 0.71, "negro")
+    k.cyl(m, (0, 0, 0.74), r, 0.03, "marmol", bevel=0.006, sides=64)
+    k.cyl(m, (0, 0, 0.77), 0.12, 0.07, "barro", r2=0.2)
+    for i in range(6):
+        cm = m @ Matrix.Rotation(math.radians(60 * i), 4, "Z") @ Matrix.Translation((0, -(r + 0.12), 0))
+        p_silla(k, cm @ Matrix.Rotation(math.radians(180), 4, "Z"))
+
+
+def p_isla_vestidor(k: Kit, m, w, d):
+    """La isla del vestidor: cajonera de nogal con cubierta de mármol y cajones por los dos lados."""
+    k.box(m, (0, 0, 0.45), (w, d, 0.86), "nogal")
+    k.box(m, (0, 0, 0.9), (w + 0.02, d + 0.02, 0.03), "marmol", 0.004)
+    for rot in (0, 180):
+        sm = m @ Matrix.Rotation(math.radians(rot), 4, "Z")
+        fronts(k, sm, w, -d / 2, 0.02, 0.88, drawer=0.6)
+        k.box(sm, (0, -d / 2 - 0.002, 0.32), (w, 0.006, 0.005), "corte", 0.0)
+
+
 def p_refrigerador(k: Kit, m, w, d):
     h = min(1.84, CUT - 0.06)
     k.box(m, (0, 0, h / 2), (w - 0.04, d - 0.04, h), "acero")
@@ -692,7 +802,8 @@ PIECES = {
     "cocina": p_cocina, "alacena": p_alacena, "isla": p_isla, "refrigerador": p_refrigerador,
     "lavadora": p_lavadora, "lavadero": p_lavadero, "lavabo": p_lavabo, "wc": p_wc, "regadera": p_regadera,
     "comedor-4": p_comedor4, "despensa": p_despensa, "sillon": p_sillon, "sillon-terraza": p_sillon_terraza,
-    "mesa-lateral": p_mesa_lateral, "lampara": p_lampara,
+    "mesa-lateral": p_mesa_lateral, "lampara": p_lampara, "banco": p_banco, "mesa-redonda": p_mesa_redonda,
+    "comedor-redondo": p_comedor_redondo, "isla-vestidor": p_isla_vestidor,
 }
 
 
@@ -726,6 +837,41 @@ def prism(kit: Kit, x0, y0, x1, y1, z0, z1, top: str, side: str) -> None:
                 bm.faces.new((v[3], v[2], v[1], v[0]))
 
 
+def stair(kit: Kit, x0, sign, y0, y1, first, n, rise, tread, mat) -> None:
+    """Un tramo recto a lo largo de x: cada huella es un bloque macizo hasta su altura; lo que pasa del corte sale
+    cortado, con la cara de arriba en negro, como los muros."""
+    for i in range(n):
+        a, b = x0 + sign * tread * i, x0 + sign * tread * (i + 1)
+        z = (first + i) * rise
+        prism(kit, min(a, b), y0, max(a, b), y1, 0.0, min(z, CUT), mat if z <= CUT else "corte", "muro")
+
+
+def pool(kit: Kit, spec: dict) -> None:
+    """La alberca elevada: la caja de concreto con su borde, el veneciano por dentro, los escalones para entrar en la
+    cabecera, el agua y la jardinera contra el barandal, con sus palmas."""
+    bx0, by0, bx1, by1 = spec["box"]
+    wx0, wy0, wx1, wy1 = spec["water"]
+    top, floor, skin = spec["top"], 0.08, 0.02
+    for x0, y0, x1, y1 in ((bx0, by0, bx1, wy0), (bx0, wy1, bx1, by1), (bx0, wy0, wx0, wy1), (wx1, wy0, bx1, wy1)):
+        prism(kit, x0, y0, x1, y1, 0.0, top, "exterior", "chukum")
+    prism(kit, wx0, wy0, wx1, wy1, 0.0, floor, "mosaico", "mosaico")
+    for x0, y0, x1, y1 in ((wx0, wy0, wx1, wy0 + skin), (wx0, wy1 - skin, wx1, wy1), (wx0, wy0, wx0 + skin, wy1),
+                           (wx1 - skin, wy0, wx1, wy1)):
+        prism(kit, x0, y0, x1, y1, floor, top - 0.04, "mosaico", "mosaico")
+    n = spec["steps"]
+    for i in range(n):
+        z = top - 0.04 - (i + 1) * (top - 0.04 - floor) / (n + 1)
+        prism(kit, wx0 + skin, wy0 + skin, wx1 - skin, wy0 + 0.3 * (i + 1), floor, z, "mosaico", "mosaico")
+    c = kit.world((wx0 + wx1) / 2, (wy0 + wy1) / 2)
+    kit.box(Matrix.Identity(4), (c.x, c.y, top - 0.1), (wx1 - wx0 - 0.03, wy1 - wy0 - 0.03, 0.01), "agua", 0.0)
+    if planter := spec.get("planter"):
+        px0, py0, px1, py1 = planter
+        prism(kit, px0, py0, px1, py1, 0.0, top - 0.3, "tierra", "chukum")
+        for i, y in enumerate((2.9, 4.9, 6.9, 8.9)):
+            p = kit.world((px0 + px1) / 2, y)
+            S.instance(S.make_areca(80 + i, 1.3), Vector((p.x, p.y, top - 0.3)), 1.0, math.radians(37 * i))
+
+
 def build(model_id: str, mats) -> tuple[Kit, float, float]:
     spec = MODELS[model_id]
     W, H, rects = wall_rects(model_id)
@@ -734,8 +880,16 @@ def build(model_id: str, mats) -> tuple[Kit, float, float]:
         prism(kit, x0, y0, x1, y1, -SLAB, 0.0, mat, "corte")
     for x0, y0, x1, y1 in rects:
         prism(kit, x0, y0, x1, y1, 0.0, CUT, "corte", "muro")
+    for x0, y0, x1, y1 in spec.get("cut_walls", []):
+        prism(kit, x0, y0, x1, y1, 0.0, CUT, "corte", "muro")
     for x0, y0, x1, y1, z in spec.get("walls", []):
         prism(kit, x0, y0, x1, y1, 0.0, z, "muro", "muro")
+    for flight in spec.get("stairs", []):
+        stair(kit, *flight)
+    for x0, y0, x1, y1, z in spec.get("landings", []):
+        prism(kit, x0, y0, x1, y1, 0.0, min(z, CUT), "piso" if z <= CUT else "corte", "muro")
+    if "pool" in spec:
+        pool(kit, spec["pool"])
     ident = Matrix.Identity(4)
     for x0, y0, x1, y1, z0, z1 in spec["glass"]:
         z1 = CUT if z1 is None else z1
@@ -766,8 +920,12 @@ def build(model_id: str, mats) -> tuple[Kit, float, float]:
     pots = plants()
     for kind, x0, x1, y0, y1, facing, *extra in spec["items"]:
         m, w, d = placement(kit, x0, x1, y0, y1, facing)
-        # Las opciones son puntos del plano (la tarja, la parrilla): a la pieza le llega su x local.
-        opts = {k_: (m.inverted() @ kit.world(*pt)).x for k_, pt in (extra[0] if extra else {}).items()}
+        # Las opciones son puntos del plano (la tarja, la parrilla): a la pieza le llega su x local. `z` sube la pieza
+        # sobre lo que la carga (el sillón y la mesa sobre la caja de la alberca).
+        raw = dict(extra[0]) if extra else {}
+        if z := raw.pop("z", 0.0):
+            m = Matrix.Translation((0, 0, z)) @ m
+        opts = {k_: (m.inverted() @ kit.world(*pt)).x for k_, pt in raw.items()}
         if kind in PLANTS:
             _, _, height, pot = PLANTS[kind]
             lift = 0.0
@@ -816,8 +974,9 @@ def light(sun_az: float, sun_el: float) -> None:
     bpy.context.scene.render.film_transparent = True
 
 
-def camera(W: float, H: float, elev: float, az: float, aspect: float) -> None:
-    """Cámara ortográfica que mira desde arriba con la elevación y el giro dados, y encuadra toda la planta."""
+def camera(bounds, elev: float, az: float, aspect: float) -> None:
+    """Cámara ortográfica que mira desde arriba con la elevación y el giro dados, y encuadra `bounds` (x0, y0, x1, y1
+    en el mundo)."""
     cam = bpy.data.cameras.new("corte")
     cam.type = "ORTHO"
     ob = bpy.data.objects.new("corte", cam)
@@ -826,7 +985,8 @@ def camera(W: float, H: float, elev: float, az: float, aspect: float) -> None:
     bpy.context.scene.camera = ob
     rot = ob.rotation_euler.to_matrix()
     right, up, fwd = rot @ Vector((1, 0, 0)), rot @ Vector((0, 1, 0)), rot @ Vector((0, 0, -1))
-    corners = [Vector((x, y, z)) for x in (0, W) for y in (0, H) for z in (-SLAB, CUT)]
+    bx0, by0, bx1, by1 = bounds
+    corners = [Vector((x, y, z)) for x in (bx0, bx1) for y in (by0, by1) for z in (-SLAB, CUT)]
     xs = [c.dot(right) for c in corners]
     ys = [c.dot(up) for c in corners]
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
@@ -863,7 +1023,8 @@ def main() -> None:
     _, W, H = build(args.model, mats)
     light(args.sun_az, args.sun_el)
     w, h = (int(v) for v in args.res.split("x"))
-    camera(W, H, args.elev, args.az, w / h)
+    fx0, fy0, fx1, fy1 = MODELS[args.model].get("frame", (0.0, 0.0, W, H))
+    camera((fx0, H - fy1, fx1, H - fy0), args.elev, args.az, w / h)
     S.setup_render(args.res, args.samples, out, args.exposure, "Medium High Contrast")
     sc = bpy.context.scene
     sc.render.image_settings.color_mode = "RGBA"
