@@ -64,17 +64,19 @@ export const amenities: Amenity[] = [
 ];
 
 export interface Destination {
+  /** El lugar en el mapa de Ubicación (src/data/mapa.json › dest); las universidades no tienen uno solo. */
+  id: 'periferico' | 'montejo' | 'hospitales' | 'plazas' | 'universidades' | 'aeropuerto';
   place: Localized;
   time: string;
 }
 
 export const destinations: Destination[] = [
-  { place: { es: 'Periférico', en: 'Periférico ring road' }, time: '5 min' },
-  { place: { es: 'Paseo de Montejo y Prolongación Montejo', en: 'Paseo de Montejo and Prolongación Montejo' }, time: '5–10 min' },
-  { place: { es: 'Hospitales del norte (Star Médica, Faro del Mayab)', en: 'Northern hospitals (Star Médica, Faro del Mayab)' }, time: '10–15 min' },
-  { place: { es: 'Plaza Altabrisa, La Isla y Galerías', en: 'Altabrisa, La Isla and Galerías malls' }, time: '10–15 min' },
-  { place: { es: 'Universidades privadas del norte', en: 'Private universities in the north' }, time: '10–20 min' },
-  { place: { es: 'Aeropuerto', en: 'Airport' }, time: '25–30 min' },
+  { id: 'periferico', place: { es: 'Periférico', en: 'Periférico ring road' }, time: '5 min' },
+  { id: 'montejo', place: { es: 'Paseo de Montejo y Prolongación Montejo', en: 'Paseo de Montejo and Prolongación Montejo' }, time: '5–10 min' },
+  { id: 'hospitales', place: { es: 'Hospitales del norte (Star Médica, Faro del Mayab)', en: 'Northern hospitals (Star Médica, Faro del Mayab)' }, time: '10–15 min' },
+  { id: 'plazas', place: { es: 'Plaza Altabrisa, La Isla y Galerías', en: 'Altabrisa, La Isla and Galerías malls' }, time: '10–15 min' },
+  { id: 'universidades', place: { es: 'Universidades privadas del norte', en: 'Private universities in the north' }, time: '10–20 min' },
+  { id: 'aeropuerto', place: { es: 'Aeropuerto', en: 'Airport' }, time: '25–30 min' },
 ];
 
 export interface Step {

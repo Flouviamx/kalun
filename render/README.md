@@ -150,6 +150,24 @@ solo en esa toma.
 - `--no-plants` y `--no-people` quitan la vegetación o las personas (pruebas rápidas de luz y materiales).
 - `--save` guarda además el `.blend` armado.
 
+## El mapa de Ubicación (`mapa.py`)
+
+```bash
+py render/mapa.py           # en la Mac, python3
+```
+
+Baja de OpenStreetMap por Overpass (© colaboradores de OpenStreetMap, ODbL) las vías del norte de Mérida y los
+lugares que nombra el sitio, y escribe `src/assets/mapa/norte.svg` (las vías en cuatro grosores y, aparte, el
+Periférico y la Prolongación Montejo con `data-via`) y `src/data/mapa.json` (Kalún, los lugares, dónde va el
+nombre de cada vía y el aeropuerto, fuera del cuadro, en % del mapa). Kalún es el centro del lote de `context.py`.
+Solo usa la biblioteca estándar y curl.
+
+- **El cuadro** (`FRAME`) va de 3.2 km al oeste a 6 km al este y de 2.3 km al sur a 5.3 km al norte de Kalún, con
+  el norte arriba. Lo que queda fuera (el aeropuerto) va al borde, en la línea que lo une con Kalún.
+- **Los lugares** se buscan por su nombre en OSM (`PLACES`); si OSM cambia un nombre, el script avisa y se detiene.
+- Lo bajado se guarda en `render/build/cache/mapa/`; para bajarlo de nuevo, se borra esa carpeta. Si
+  overpass-api.de está saturado (502 o una página en lugar de JSON), se espera unos minutos y se corre de nuevo.
+
 ## Las personas (MakeHuman)
 
 ```bash

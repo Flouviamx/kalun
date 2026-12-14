@@ -84,7 +84,16 @@ export interface HomeCopy {
     more: string;
   };
   /** El titular va a tamaños mezclados (ui/MixedTitle.astro): las palabras chicas entre guiones bajos. */
-  location: { title: string; lead: string; directions: string; note: string; prev: string; next: string };
+  location: {
+    title: string;
+    lead: string;
+    directions: string;
+    note: string;
+    prev: string;
+    next: string;
+    /** El enlace a la página de Ubicación. */
+    more: string;
+  };
   steps: { a: string; b: string };
   faq: { a: string };
   contact: {
@@ -261,6 +270,7 @@ export const home: Record<Lang, HomeCopy> = {
       note: 'Tiempos aproximados en auto.',
       prev: 'Anterior',
       next: 'Siguiente',
+      more: 'Ver el mapa',
     },
     steps: { a: 'De la visita a las llaves', b: 'en una semana.' },
     faq: { a: 'Preguntas frecuentes.' },
@@ -296,7 +306,7 @@ export const home: Record<Lang, HomeCopy> = {
             { label: 'Penthouse', href: '#penthouse' },
             { label: 'Amenidades', href: '/amenidades' },
             { label: 'Galería', href: '/galeria' },
-            { label: 'Ubicación', href: '#ubicacion' },
+            { label: 'Ubicación', href: '/ubicacion' },
           ],
         },
         {
@@ -462,6 +472,7 @@ export const home: Record<Lang, HomeCopy> = {
       note: 'Approximate driving times.',
       prev: 'Previous',
       next: 'Next',
+      more: 'See the map',
     },
     steps: { a: 'From the visit to the keys', b: 'in a week.' },
     faq: { a: 'Questions.' },
@@ -497,7 +508,7 @@ export const home: Record<Lang, HomeCopy> = {
             { label: 'Penthouse', href: '#penthouse' },
             { label: 'Amenities', href: '/amenidades' },
             { label: 'Gallery', href: '/galeria' },
-            { label: 'Location', href: '#ubicacion' },
+            { label: 'Location', href: '/ubicacion' },
           ],
         },
         {

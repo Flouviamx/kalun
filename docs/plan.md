@@ -159,6 +159,13 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 - **La cuadrícula alterna anchos** (una a todo lo ancho, dos a la mitad, la del roof a todo lo ancho y seis en tercios): las nuestras van grandes y las del arquitecto, de 1364 px, en tercios, donde no se ven suaves.
 - **La galería a pantalla completa enseña la foto entera**, sin recortarla, sobre el verde de noche del sitio. En el teléfono vertical, la foto queda chica a lo ancho: se ve completa girando el teléfono.
 
+**Ubicación, primera versión** (13 dic), también sin preguntarle:
+- **Un mapa propio, no uno de Google incrustado:** las calles del norte de Mérida de OpenStreetMap, con el trazo y los colores del sitio (`render/mapa.py`), su atribución al pie y «Cómo llegar» para abrir Google Maps. Un mapa incrustado trae su propio estilo, sus anuncios de negocios y cookies; este pesa 34 KB.
+- **Solo lo que el sitio ya nombra:** Kalún, el Periférico, la Prolongación Montejo, Galerías, Plaza Altabrisa, La Isla, Star Médica y el Faro del Mayab. Las universidades no se marcan, porque el sitio no dice cuáles son. El aeropuerto queda a unos 10 km al sur: en lugar de alejar el mapa hasta él, va al borde con una flecha hacia donde queda.
+- **Los tiempos son los de la portada**, al lado del mapa. Al pasar por uno, el mapa enciende su vía o sus lugares en verde; en el teléfono los nombres ya están escritos.
+- **La navbar no cambió:** en la página marca Ubicación y sus otras secciones llevan a la portada. La portada enlaza al mapa junto a la nota de los tiempos y el pie lleva a la página.
+- **Lo más flojo:** el Periférico y Montejo tienen dos carriles en OSM y de cerca se leen como doble línea; en el teléfono el mapa es chico (los nombres bajan a 11 px) y no se puede acercar.
+
 ## Lo que sigue
 
 | # | Qué | Estimado |
@@ -166,7 +173,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 | 1 | ~~Aprobar la luz del hero~~ (13 dic) | listo |
 | 2 | Exteriores: el hero en las cuatro horas, aérea, patio y roof | 2–3 días |
 | 3 | ~~Datos reales: m² de los planos y las 20 unidades numeradas por nivel~~ (13 dic, sin publicar hasta que el cliente confirme; falta medir el penthouse) | listo |
-| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados y cada modelo tiene su página; Amenidades ya tiene la suya, con el plano del roof, y Galería la suya) | 3–4 días |
+| 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados y cada modelo tiene su página; Amenidades ya tiene la suya, con el plano del roof, Galería la suya y Ubicación la suya, con un mapa propio) | 3–4 días |
 | 5 | Interiores y cortes isométricos de los cinco modelos | ~1 semana |
 | 6 | El edificio 3D interactivo con las 20 unidades | 3–4 días |
 | 7 | Videos (tres formatos) y giro fotorrealista | 2–3 días de armado, más horas de render |

@@ -1,0 +1,62 @@
+{
+  "w": 9200,
+  "h": 7600,
+  "kalun": {
+    "x": 34.78,
+    "y": 69.74
+  },
+  "places": [
+    {
+      "id": "galerias",
+      "dest": "plazas",
+      "x": 19.86,
+      "y": 38.24
+    },
+    {
+      "id": "altabrisa",
+      "dest": "plazas",
+      "x": 73.48,
+      "y": 69.28
+    },
+    {
+      "id": "la-isla",
+      "dest": "plazas",
+      "x": 60.43,
+      "y": 13.07
+    },
+    {
+      "id": "star-medica",
+      "dest": "hospitales",
+      "x": 73.1,
+      "y": 72.25
+    },
+    {
+      "id": "faro",
+      "dest": "hospitales",
+      "x": 53.64,
+      "y": 31.76
+    }
+  ],
+  "vias": [
+    {
+      "id": "periferico",
+      "dest": "periferico",
+      "x": 18.59,
+      "y": 25.47
+    },
+    {
+      "id": "montejo",
+      "dest": "montejo",
+      "x": 39.2,
+      "y": 88.73
+    }
+  ],
+  "away": [
+    {
+      "id": "aeropuerto",
+      "dest": "aeropuerto",
+      "x": 22.32,
+      "y": 100.0
+    }
+  ]
+}

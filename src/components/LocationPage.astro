@@ -1,0 +1,275 @@
+---
+// La página de Ubicación (/ubicacion, compartida por los dos idiomas): el mapa del norte de Mérida con trazo
+// propio (render/mapa.py, de OpenStreetMap) con Kalún, las vías y los lugares que publica el sitio, y al lado los
+// tiempos en auto. Al pasar por una fila, el mapa enciende lo suyo (src/scripts/location.ts). Cierra con Agenda
+// tu visita, como la portada.
+import mapaSvg from '../assets/mapa/norte.svg?raw';
+import { destinations } from '../data/details';
+import { locationPage } from '../data/locationPage';
+import mapa from '../data/mapa.json';
+import { site } from '../data/site';
+import type { Lang } from '../i18n';
+import Dock from './layout/Dock.astro';
+import Finder from './layout/Finder.astro';
+import Footer from './layout/Footer.astro';
+import Nav from './layout/Nav.astro';
+import Contact from './sections/Contact.astro';
+import Icon from './ui/Icon.astro';
+import Title from './ui/Title.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = locationPage[lang];
+const path = '/ubicacion';
+const svg = mapaSvg.replace('<svg ', '<svg aria-hidden="true" preserveAspectRatio="xMidYMid meet" ');
+const at = (p: { x: number; y: number }) => `left:${p.x}%;top:${p.y}%`;
+// Plaza Altabrisa y Star Médica quedan a 200 m: un nombre va arriba de su punto y el otro abajo.
+const side: Record<string, string> = { altabrisa: 'up', 'star-medica': 'down' };
+// Hacia dónde queda lo que está fuera del mapa, visto desde Kalún (la flecha apunta hacia abajo sin girar).
+const toward = (p: { x: number; y: number }) =>
+  (Math.atan2(-(p.x - mapa.kalun.x) * mapa.w, (p.y - mapa.kalun.y) * mapa.h) * 180) / Math.PI;
+// «5–10 min» se lee como la cifra («5–10») y su unidad chica («min»).
+const split = (time: string) => {
+  const m = time.match(/^(.*?)\s*(min)$/);
+  return m ? { n: m[1], unit: m[2] } : { n: time, unit: '' };
+};
+---
+
+<Nav lang={lang} path={path} current="ubicacion" />
+<main>
+  <section class="mx-auto max-w-[1600px] px-2.5 pt-28 md:px-4 md:pt-36">
+    <div class="grid gap-8 px-2.5 md:px-4 lg:grid-cols-[1.25fr_1fr] lg:items-end" data-hero>
+      <Title as="h1" a={t.a} b={t.b} class="max-w-[22ch]" />
+      <div class="flex flex-col items-start gap-6 lg:items-end" data-reveal>
+        <p class="max-w-[44ch] text-subtitulo text-ink-2 lg:text-right">{t.lead}</p>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-4 lg:justify-end">
+          <address class="flex items-start gap-3 not-italic text-texto text-ink">
+            <Icon name="map-pin" class="mt-0.5 size-5 text-green" />
+            <span>{site.address.street}<br />{site.address.area}, {site.address.city}</span>
+          </address>
+          <a href={site.mapsUrl} target="_blank" rel="noopener" class="pill pill-ink">
+            {t.directions}
+            <Icon name="arrow-up-right" class="arrow-up size-4" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-bloque grid gap-2.5 md:gap-4 lg:grid-cols-[1.75fr_1fr]">
+      <figure class="relative flex flex-col overflow-hidden rounded-[1.5rem] bg-white p-3 md:rounded-card md:p-6" data-map data-reveal>
+        <div class="map-box relative w-full" style={`aspect-ratio:${mapa.w}/${mapa.h}`} role="img" aria-label={t.map}>
+          <Fragment set:html={svg} />
+          <div aria-hidden="true">
+            {
+              mapa.vias.map((v) => (
+                <span class="map-via" style={at(v)} data-dest={v.dest}>
+                  {t.vias[v.id as keyof typeof t.vias]}
+                </span>
+              ))
+            }
+            {
+              mapa.places.map((p) => (
+                <span class="map-place" style={at(p)} data-dest={p.dest} data-side={side[p.id]} data-end={p.x > 65 || undefined}>
+                  <span class="map-dot" />
+                  <span class="map-name">{t.places[p.id as keyof typeof t.places]}</span>
+                </span>
+              ))
+            }
+            {
+              mapa.away.map((p) => (
+                <span class="map-away" style={at(p)} data-dest={p.dest}>
+                  <span class="inline-flex" style={`rotate:${toward(p).toFixed(1)}deg`}>
+                    <Icon name="arrow-down" class="size-3.5" />
+                  </span>
+                  {t.places[p.id as keyof typeof t.places]}
+                </span>
+              ))
+            }
+            <span class="map-kalun" style={at(mapa.kalun)}>
+              <span class="ring size-4 bg-green text-green"></span>
+              <span class="map-kalun-name">Kalún</span>
+            </span>
+          </div>
+        </div>
+        <figcaption class="mt-3 text-right text-texto text-mute md:mt-4">
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="transition-colors hover:text-ink">{t.attribution}</a>
+        </figcaption>
+      </figure>
+
+      <article class="flex flex-col rounded-[1.5rem] bg-white p-6 md:rounded-card md:p-10" data-reveal>
+        <h2 class="text-subtitulo text-ink">{t.times}</h2>
+        <ul class="mt-pieza border-t border-line">
+          {
+            destinations.map((d) => {
+              const { n, unit } = split(d.time);
+              return (
+                <li class="dest-row flex items-baseline justify-between gap-6 border-b border-line py-4" data-dest-row={d.id} data-on="false">
+                  <span class="dest-name max-w-[26ch] text-texto text-ink-2 transition-colors duration-500">{d.place[lang]}</span>
+                  <span class="flex shrink-0 items-baseline gap-1.5 whitespace-nowrap">
+                    <span class="text-subtitulo text-ink tabular-nums">{n}</span>
+                    {unit && <span class="text-texto text-ink-2">{unit}</span>}
+                  </span>
+                </li>
+              );
+            })
+          }
+        </ul>
+        <p class="mt-auto pt-8 text-texto text-ink-2">{t.note}</p>
+      </article>
+    </div>
+  </section>
+
+  <Contact lang={lang} />
+</main>
+<Footer lang={lang} path={path} />
+<Dock lang={lang} />
+<Finder lang={lang} />
+
+<script>
+  import { initLocation } from '../scripts/location';
+  import { initPage } from '../scripts/page';
+  initPage();
+  initLocation();
+</script>
+
+<style>
+  /* Solo el mapa: la flecha del aeropuerto también es un svg dentro de la caja. */
+  .map-box > :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .map-box > :global(svg path) {
+    vector-effect: non-scaling-stroke;
+    transition:
+      stroke 0.5s var(--ease-out-soft),
+      opacity 0.5s var(--ease-out-soft);
+  }
+  .map-box :global(.v3) {
+    stroke: var(--color-line);
+  }
+  .map-box :global(.v2) {
+    stroke: color-mix(in srgb, var(--color-mute) 55%, transparent);
+  }
+  .map-box :global(.v1) {
+    stroke: var(--color-mute);
+  }
+  .map-box :global(.v0) {
+    stroke: var(--color-ink-2);
+  }
+  .map-box :global(.via) {
+    stroke: var(--color-ink);
+  }
+  [data-map][data-active] :global(.via:not([data-on='true'])) {
+    opacity: 0.35;
+  }
+  .map-box :global(.via[data-on='true']) {
+    stroke: var(--color-green);
+  }
+
+  /* Las etiquetas del mapa, como las de los planos: fuera de la escala de tres tamaños, chicas. */
+  .map-via,
+  .map-name,
+  .map-away,
+  .map-kalun-name {
+    position: absolute;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    border-radius: 999px;
+    padding: 0.15rem 0.55rem;
+    transition:
+      background-color 0.5s var(--ease-out-soft),
+      color 0.5s var(--ease-out-soft),
+      opacity 0.5s var(--ease-out-soft);
+  }
+  .map-via {
+    transform: translate(-50%, -50%);
+    background: var(--color-paper);
+    color: var(--color-ink-2);
+  }
+  .map-place,
+  .map-kalun {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .map-dot {
+    position: absolute;
+    left: -0.3rem;
+    top: -0.3rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    box-shadow: 0 0 0 3px #fff;
+    transition: background-color 0.5s var(--ease-out-soft);
+  }
+  .map-name {
+    left: 0.6rem;
+    top: 0;
+    transform: translateY(-50%);
+    background: rgb(255 255 255 / 0.9);
+    color: var(--color-ink);
+  }
+  .map-place[data-side='up'] .map-name {
+    transform: translateY(-105%);
+  }
+  .map-place[data-side='down'] .map-name {
+    transform: translateY(5%);
+  }
+  .map-away {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transform: translate(-50%, calc(-100% - 0.5rem));
+    background: var(--color-paper);
+    color: var(--color-ink-2);
+  }
+  .map-kalun .ring {
+    position: absolute;
+    left: -0.5rem;
+    top: -0.5rem;
+    --ring: var(--color-green);
+  }
+  .map-kalun-name {
+    left: 1.1rem;
+    top: 0;
+    transform: translateY(-50%);
+    background: var(--color-green);
+    color: #fff;
+  }
+  [data-map][data-active] :is(.map-via, .map-place, .map-away):not([data-on='true']) {
+    opacity: 0.3;
+  }
+  .map-place[data-on='true'] .map-dot {
+    background: var(--color-green);
+  }
+  .map-place[data-on='true'] .map-name,
+  .map-via[data-on='true'],
+  .map-away[data-on='true'] {
+    background: var(--color-green);
+    color: #fff;
+  }
+  .dest-row[data-on='true'] .dest-name {
+    color: var(--color-ink);
+  }
+  @media (max-width: 767px) {
+    .map-via,
+    .map-name,
+    .map-away,
+    .map-kalun-name {
+      font-size: 0.6875rem;
+      padding: 0.1rem 0.4rem;
+    }
+    /* En el teléfono, el nombre de lo que queda cerca del borde derecho va a la izquierda de su punto. */
+    .map-place[data-end] .map-name {
+      left: auto;
+      right: 0.6rem;
+    }
+  }
+</style>

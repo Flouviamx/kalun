@@ -60,6 +60,20 @@ Todo el contenido sale del sitio actual de Kalún (kalunmerida.com, revisado el 
 
 `/galeria` y `/en/galeria` (`components/GalleryPage.astro`, textos en `galleryPage.ts`): las diez fotos del proyecto en una cuadrícula, numeradas y con su pie, y al tocar una, la galería a pantalla completa con la foto entera, el contador y las flechas (`scripts/gallery.ts › initViewer`, la misma de la portada en un `<dialog>`). Primero nuestros renders aprobados (las dos fachadas, el patio y el roof en hora azul) y después los del arquitecto (la alberca, el roof al atardecer y de noche, la caseta, el acceso y el estacionamiento). La fachada de noche del arquitecto no entra: es otro edificio junto a los nuestros. Los pies son los de la galería de la portada, que enlaza a la página, igual que el pie.
 
+## La página de Ubicación
+
+`/ubicacion` y `/en/ubicacion` (`components/LocationPage.astro`, textos en `locationPage.ts`, que toma la frase y la dirección de `home.ts › location`):
+
+| Pieza | Componente | Datos |
+|---|---|---|
+| Título, la frase, la dirección y «Cómo llegar» (Google Maps) | `LocationPage.astro` | `locationPage.ts`, `site.ts › address` y `mapsUrl` |
+| El mapa del norte de Mérida con Kalún, las dos vías y los lugares | `LocationPage.astro` | `src/assets/mapa/norte.svg` y `src/data/mapa.json` (de `render/mapa.py`) |
+| Los tiempos en auto | `LocationPage.astro` | `details.ts › destinations` (los mismos de la portada) |
+
+- **El mapa** es trazo propio sobre OpenStreetMap, con su atribución al pie: las calles en cuatro grosores y, encima, el Periférico y la Prolongación Montejo. Los lugares son los que nombran los tiempos: Galerías, Plaza Altabrisa, La Isla, Star Médica y el Faro del Mayab. El aeropuerto queda fuera del cuadro: va al borde, con una flecha hacia donde queda. Las universidades no se marcan: el sitio no dice cuáles son.
+- Al pasar el cursor por una fila de los tiempos se encienden en verde su vía o sus lugares y lo demás se atenúa; al pasar por un lugar, se enciende su fila (`scripts/location.ts`). En el teléfono no hace falta: los nombres ya están escritos.
+- La navbar marca Ubicación; la portada enlaza a la página junto a la nota de los tiempos («Ver el mapa») y el pie la lista en lugar de la sección.
+
 ## La maqueta y el esquema del edificio
 
 La maqueta 3D de Departamentos (y su respaldo en HTML) enciende los niveles que publica el cliente para cada modelo: Loft 1 a 5, 1 recámara 1 a 4, 2 recámaras con balcón 2 a 5, 2 recámaras con terraza nivel 1 y el penthouse en los dos últimos niveles. Su forma es la de los planos: planta baja y seis niveles; en el 5 y el 6 el edificio se parte en dos alas, el penthouse en la de la calle y, en la del jardín, departamentos en el 5 y el roof en el 6 (alberca, terraza con barra, gimnasio y coworking). Nada va encima del penthouse. El estacionamiento va en sótano y planta baja. Es un esquema ilustrativo: no dice cuántas unidades hay por nivel ni dónde está cada una, porque ese dato no está publicado.

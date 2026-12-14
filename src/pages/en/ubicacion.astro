@@ -1,0 +1,11 @@
+---
+import LocationPage from '../../components/LocationPage.astro';
+import { locationPage } from '../../data/locationPage';
+import Layout from '../../layouts/Layout.astro';
+
+const t = locationPage.en;
+---
+
+<Layout lang="en" title={t.meta.title} description={t.meta.description} path="/ubicacion">
+  <LocationPage lang="en" />
+</Layout>
