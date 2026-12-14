@@ -141,6 +141,18 @@ más cercanos al edificio llevan hojas: con hojas, cada ficus son ~14 mil ramito
 tumban a Blender. La toma puede pedir bruma (`haze`: inicio, profundidad y cuánto), que funde lo lejano en el color
 del aire de su hora (`HAZE_COLOR`), con el pase de niebla.
 
+**El giro** (`--orbit`): la cámara le da la vuelta al punto de la toma a su misma distancia y altura, con el sol
+quieto, y escribe un cuadro por paso con su número. La toma `giro` es la de la aérea (su luz, su bruma y el entorno
+real), más cerca (100 m, 25° arriba) y con lente de 50 mm, y gira alrededor del centro de la torre:
+
+```bash
+blender -b -P render/scene.py -- --shot giro --orbit 72 --res 960x540 --samples 32 --out render/build/giro/vista.png
+blender -b -P render/scene.py -- --shot giro --orbit 72 --frames 0,18,36,54 …   # solo esos cuadros
+```
+
+La vista previa (960 × 540, 32 muestras) tarda unos 11 s por cuadro en la RTX 3060 (72 cuadros, ~13 min); la
+escena se arma una sola vez.
+
 ## El entorno real (`context.py`)
 
 ```bash

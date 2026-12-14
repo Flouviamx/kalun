@@ -174,6 +174,11 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 - **Dónde iría:** en la página de cada modelo, junto al plano. No va al sitio hasta que André lo apruebe.
 - **Ya están amueblados el loft, el de 1 recámara y el de 2 con terraza** (13 dic, en isométrico y en planta; los cuatro en una hoja, `render/build/revision/cortes.jpg`), con lo que dice cada lámina: en el loft y el de 1 recámara, la mesa cuadrada a 45° con cuatro sillas; en el de 1 recámara, la cocina en línea contra el baño, con el refrigerador de lado, y el sillón de la recámara; en el de terraza, el sillón de exterior y su mesa redonda. En el T04 y el de terraza se sumó la barra del cuarto de lavado, que la lámina dibuja con la cocina, y los excusados quedaron a su largo (72 cm). Falta el penthouse: son dos niveles y la sala a doble altura, y su corte se decide después de que André elija entre A y B.
 
+**El giro, vista previa** (13 dic, sin publicar; para verlo, `render/build/revision/giro.html`, que se arrastra, o `giro.mp4`), también sin preguntarle:
+- **Lo adelanté porque la PC estaba libre** y no depende de lo que espera aprobación: son los 72 cuadros. Cómo convive el giro con el 3D en tiempo real en la página se le propone a André antes de construirlo, como dice el plan.
+- **La toma:** la luz, la bruma y el entorno real de la aérea (una mañana de diciembre, con el sol a 17°), más cerca (a 100 m y 25° arriba) y con lente de 50 mm, para que el edificio llene el cuadro de cualquier lado. Gira alrededor del centro de la torre, un cuadro cada 5°. El sol se queda quieto: el costado de la celosía sale dorado, la fachada de la calle en sombra con los cuartos encendidos y la parte de atrás a contraluz.
+- **Lo más flojo:** los vecinos son volúmenes blancos sin ventanas, como en la aérea, y desde aquí se ven más, como maqueta. La parte de atrás (el muro de chukum gris y las ventanas chicas) es la vista más plana. Es una vista previa con pocas muestras: la final va a 1920 × 1080 cuando André apruebe la toma. Si la aérea cambia, el giro cambia con ella.
+
 ## Lo que sigue
 
 | # | Qué | Estimado |
@@ -184,7 +189,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 | 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados y cada modelo tiene su página; Amenidades ya tiene la suya, con el plano del roof, Galería la suya y Ubicación la suya, con un mapa propio) | 3–4 días |
 | 5 | Interiores y cortes isométricos de los cinco modelos (13 dic: la primera toma del corte del T04, en aprobación; el loft, el de 1 recámara y el de terraza ya amueblados con la misma pieza; falta el penthouse) | ~1 semana |
 | 6 | El edificio 3D interactivo con las 20 unidades | 3–4 días |
-| 7 | Videos (tres formatos) y giro fotorrealista | 2–3 días de armado, más horas de render |
+| 7 | Videos (tres formatos) y giro fotorrealista (13 dic: la vista previa del giro, en aprobación) | 2–3 días de armado, más horas de render |
 
 Con los pasos 1 a 4 la página ya se ve como se quiere (~1 semana); el total son 2 a 3 semanas.
 

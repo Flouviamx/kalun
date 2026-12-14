@@ -2294,6 +2294,11 @@ SHOTS = {
     # alumbra el mismo costado que en el hero (13 dic).
     "aerea": dict(loc=(180.0, -36.0, 72.0), target=(64.0, 18.0, 8.0), lens=35, sun=256, sun_el=17, context="real",
                   haze=(170.0, 650.0, 0.55)),
+    # El giro (`--orbit`): la luz y el entorno de la aérea, más cerca y con lente más largo, para que el edificio llene
+    # el cuadro de cualquier lado. Gira alrededor del centro de la torre (entre sus cuatro palmeras), a 100 m y 25°
+    # arriba; el cuadro 0 mira desde donde la aérea (13 dic).
+    "giro": dict(loc=(155.4, -22.1, 46.0), target=(64.7, 20.1, 11.0), lens=50, sun=256, sun_el=17, context="real",
+                 haze=(140.0, 650.0, 0.55)),
     "acceso": dict(loc=(25.0, 20.0, 1.6), target=(55.0, 20.0, 6.5), lens=24, sun=150),
     # El roof en hora azul, desde el extremo +y de la barra a la altura de los ojos, como el render del arquitecto:
     # la barra de mármol a la izquierda, las mesas, la alberca encendida al fondo con la jardinera y el barandal de
@@ -2333,6 +2338,23 @@ def setup_camera(shot: str) -> None:
     pitch = math.atan2(direction.z, direction.xy.length)
     cam_data.shift_y = math.tan(pitch) * cam_data.lens / cam_data.sensor_width
     bpy.context.scene.camera = cam
+
+
+def orbit(shot: str, n: int, frames: list[int], out: str) -> None:
+    """El giro: la cámara da la vuelta al punto de la toma a su misma distancia y altura, con el sol quieto, y cada
+    cuadro sale con su número (`giro-000.png`…). El cuadro 0 es la toma; los demás avanzan en sentido antihorario."""
+    s = SHOTS[shot]
+    cam = bpy.context.scene.camera
+    target, loc = Vector(s["target"]), Vector(s["loc"])
+    r = (loc - target).xy.length
+    a0 = math.atan2(loc.y - target.y, loc.x - target.x)
+    base = Path(out)
+    for i in frames:
+        a = a0 + 2 * math.pi * i / n
+        cam.location = (target.x + r * math.cos(a), target.y + r * math.sin(a), loc.z)
+        cam.rotation_euler = (math.pi / 2, 0, a + math.pi / 2)  # nivelada, de frente al punto
+        bpy.context.scene.render.filepath = str(base.with_name(f"{base.stem}-{i:03d}{base.suffix}"))
+        bpy.ops.render.render(write_still=True)
 
 
 # ── Render ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2455,6 +2477,8 @@ def main() -> None:
     ap.add_argument("--white", help="balance de blancos, temperatura,tinte (por defecto, el de la toma o ninguno)")
     ap.add_argument("--warm", type=float, help="cuánto se satura lo naranja (1 = nada; por defecto, el de la hora)")
     ap.add_argument("--cool", type=float, help="cuánto se satura lo azul (1 = nada; por defecto, el de la hora)")
+    ap.add_argument("--orbit", type=int, help="el giro: N cuadros alrededor del punto de la toma (ver `orbit`)")
+    ap.add_argument("--frames", help="los cuadros del giro que se hacen: 0-35 o 0,18,36 (por defecto, todos)")
     args = ap.parse_args(argv)
     # Blender resuelve una ruta relativa desde la raíz del disco (en Windows, C:\render\…): se resuelve aquí,
     # desde la carpeta de trabajo, igual en todas las máquinas.
@@ -2491,7 +2515,14 @@ def main() -> None:
                 shot.get("haze"), args.time)
     if args.save:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args.out).with_suffix(".blend")))
-    bpy.ops.render.render(write_still=True)
+    if args.orbit:
+        frames = []
+        for part in (args.frames or f"0-{args.orbit - 1}").split(","):
+            first, _, last = part.partition("-")
+            frames += range(int(first), int(last or first) + 1)
+        orbit(args.shot, args.orbit, frames, args.out)
+    else:
+        bpy.ops.render.render(write_still=True)
 
 
 # Con la guarda, corte.py importa los materiales y las piezas sin armar la escena.
