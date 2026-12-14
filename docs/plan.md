@@ -92,7 +92,15 @@ Los renders del arquitecto pueden ir en la galería mientras llegan los nuestros
 | T02 | 1 recámara | la misma huella | 4 (N1–N4) |
 | T03 | 2 recámaras con terraza | 12.00 × 8.025 m, ~96 m² + ~15 m² de terraza | 2 (N1) |
 | T04 | 2 recámaras con balcón | ~96 m² + 3 balcones | 6 (N2 ×2, N3, N4 ×2, N5) |
-| PH | Penthouse | 3 recámaras, 3½ baños, sala a doble altura y terraza con alberca propia | 1 (N5–N6) |
+| PH | Penthouse | 3 recámaras, 3½ baños, sala a doble altura y terraza con alberca propia. ~130 m² en N5 y ~124 en N6 (~254 m²), + ~36 m² de terraza con alberca y 2 balcones de ~5 m² | 1 (N5–N6) |
+
+**Cómo se midió el penthouse (13 dic, decidido sin André).** No es un rectángulo, así que no sale de dos cotas como los demás: se sumaron los rectángulos entre los ejes de sus muros de afuera, en las dos láminas (DEM-ARQ-114 y 115) y con sus cotas de control (12.80 m de los ejes 1 a 8 y 13.425 m de H a A en el nivel 5; 19.35 m de los ejes 8 a 15 en el 6).
+
+- **Nivel 5, ~130 m²:** la zona social con cocina, lavado, medio baño y la franja de la escalera (8.65 × 9.425 m), más la franja de la recámara con baño y vestidor (12.09 × 4.00 m, hasta el ventanal del balcón).
+- **Nivel 6, ~124 m²:** la sala de TV con la escalera, sin el vacío de la doble altura (~26.6 m²), más la franja de las dos recámaras con sus baños (13.54 × 4.00 m), el baño largo de la recámara de la izquierda (4.60 × 1.875 m) y un cuarto angosto junto a la sala de TV (1.45 × 4.55 m).
+- **Afuera:** la terraza con la alberca, ~36 m² (4.65 × 7.80 m, alberca incluida), y un balcón de ~5 m² por nivel. En `models.ts` el exterior es solo la terraza, como en el de 2 recámaras con terraza.
+
+Lo que el cliente tiene que confirmar: si cuenta la escalera en los dos niveles (aquí sí), si el cuarto angosto del nivel 6 es del penthouse o del edificio (la lámina no lo nombra; tiene puerta a la sala de TV) y si sus m² son a ejes o interiores. Con esas tres dudas, el total puede bajar a unos 245 m².
 
 Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propietario y del perito que aparecen en ellos nunca van en el sitio. El material del cliente no se sube al repo.
 
@@ -185,7 +193,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 |---|---|---|
 | 1 | ~~Aprobar la luz del hero~~ (13 dic) | listo |
 | 2 | Exteriores: el hero en las cuatro horas, aérea, patio y roof | 2–3 días |
-| 3 | ~~Datos reales: m² de los planos y las 20 unidades numeradas por nivel~~ (13 dic, sin publicar hasta que el cliente confirme; falta medir el penthouse) | listo |
+| 3 | ~~Datos reales: m² de los planos y las 20 unidades numeradas por nivel~~ (13 dic, sin publicar hasta que el cliente confirme; el penthouse se midió después, ver abajo) | listo |
 | 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados y cada modelo tiene su página; Amenidades ya tiene la suya, con el plano del roof, Galería la suya y Ubicación la suya, con un mapa propio) | 3–4 días |
 | 5 | Interiores y cortes isométricos de los cinco modelos (13 dic: la primera toma del corte del T04, en aprobación; el loft, el de 1 recámara y el de terraza ya amueblados con la misma pieza; falta el penthouse) | ~1 semana |
 | 6 | El edificio 3D interactivo con las 20 unidades | 3–4 días |

@@ -44,7 +44,7 @@ export interface Area {
   outdoor?: number;
 }
 
-/** Las superficies salen de los planos (12.80 × 3.975 m y 12.00 × 8.025 m a ejes); el cliente no las ha confirmado. */
+/** Las superficies salen de los planos (12.80 × 3.975 m, 12.00 × 8.025 m y las dos plantas del penthouse, a ejes); el cliente no las ha confirmado. */
 export const areasConfirmed = false;
 
 const parking1: Spec = { label: { es: 'Estacionamiento', en: 'Parking' }, value: { es: '1 cajón techado', en: '1 covered space' } };
@@ -136,7 +136,9 @@ export const models: Model[] = [
       parking2,
     ],
     note: { es: 'Con sala de TV. Precio por solicitud.', en: 'With a TV room. Price on request.' },
-    area: { interior: null },
+    // A ejes, en sus dos láminas (DEM-ARQ-114 y 115): ~130 m² en el nivel 5 y ~124 en el 6, sin el vacío de la doble
+    // altura y con la escalera en los dos. Afuera, la terraza con la alberca; sus dos balcones (~5 m² cada uno) aparte.
+    area: { interior: 254, outdoor: 36 },
   },
 ];
 

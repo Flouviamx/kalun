@@ -96,7 +96,7 @@ La sección del patio central no estaba en el sitio actual: sale de los planos y
 
 ## Las cifras de cada modelo
 
-La ficha y el buscador muestran cifras grandes (`models.ts › figures`): recámaras, baños, balcón y, en el penthouse, sus dos niveles. Son las que publica Kalún. Los metros cuadrados serían la cifra principal: ya salieron de los planos (`models.ts › area`, a ejes: ~51 m² el loft y el de 1 recámara, ~96 m² los de 2 recámaras y ~15 m² la terraza; el penthouse falta medirlo), pero no se publican mientras `areasConfirmed` sea false.
+La ficha y el buscador muestran cifras grandes (`models.ts › figures`): recámaras, baños, balcón y, en el penthouse, sus dos niveles. Son las que publica Kalún. Los metros cuadrados serían la cifra principal: ya salieron de los planos (`models.ts › area`, a ejes: ~51 m² el loft y el de 1 recámara, ~96 m² los de 2 recámaras y ~15 m² la terraza; el penthouse ~254 m² en sus dos niveles y ~36 m² de terraza con alberca), pero no se publican mientras `areasConfirmed` sea false.
 
 ## Las 20 unidades (sin publicar)
 
