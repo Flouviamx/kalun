@@ -106,8 +106,7 @@ La ficha y el buscador muestran cifras grandes (`models.ts › figures`): recám
 
 - Fotos reales. Que confirme las superficies de los planos y la posición de cada unidad (ya en `src/data/`, sin publicar) y si quiere numerarlas como proponemos.
 - Que el despacho (Cabrera Arqs) autoriza publicar los planos redibujados: sus láminas piden autorización por escrito para reproducirlos. Mientras sea maqueta, el sitio no se indexa.
-- Los metros cuadrados de cada modelo.
 - Precios por modelo, si los quieren publicar.
 - Instagram y demás redes, para el pie.
 - El aviso de privacidad completo (responsable y domicilio), para enlazarlo desde el formulario.
-- Para el recorrido 3D completo (edificio en su contexto, departamentos clicables y los interiores en corte): el modelo 3D del arquitecto, los planos con medidas de los 5 modelos, la ubicación de cada unidad por piso y fotos o lista de los muebles.
+- Para el recorrido 3D, el modelo del arquitecto y los planos ya llegaron (dic). Falta, si la hay, la lista o fotos de los muebles: mientras, los cortes los toman de los símbolos de las láminas y de los materiales de los renders del arquitecto.

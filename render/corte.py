@@ -66,10 +66,11 @@ MODELS = {
         "items": [
             ("lavadora", 2.06, 2.74, 0.45, 1.25, "down"),
             ("lavadero", 2.82, 3.34, 0.45, 0.99, "down"),
+            ("cocina", 1.85, 3.55, 2.55, 3.10, "up"),  # la barra del cuarto de lavado
             ("refrigerador", 3.76, 4.54, 0.47, 1.24, "down"),
-            ("cocina", 4.60, 6.35, 0.45, 1.15, "down"),
+            ("cocina", 4.60, 6.35, 0.45, 1.15, "down", {"tarja": (5.79, 0.78)}),
             ("alacena", 4.60, 6.35, 0.45, 0.80, "down"),
-            ("isla", 3.70, 6.35, 2.55, 3.25, "down"),
+            ("isla", 3.70, 6.35, 2.55, 3.25, "down", {"parrilla": (5.0, 2.9)}),
             ("comedor", 8.22, 9.21, 1.37, 3.22, "down"),
             ("sofa", 10.49, 13.01, 0.97, 1.89, "down"),
             ("tapete", 10.70, 12.80, 2.05, 3.70, "down"),
@@ -88,11 +89,142 @@ MODELS = {
             ("comoda", 11.21, 12.91, 4.50, 4.95, "down"),
             ("closet", 9.775, 10.32, 5.725, 8.325, "right"),
             ("lavabo", 7.15, 7.75, 5.72, 6.63, "left"),
-            ("wc", 6.95, 7.75, 6.73, 7.29, "left"),
+            ("wc", 7.03, 7.75, 6.73, 7.29, "left"),
             ("regadera", 6.025, 7.75, 7.38, 8.325, "up"),
             ("lavabo", 7.90, 8.50, 5.72, 6.63, "right"),
-            ("wc", 7.90, 8.70, 6.73, 7.29, "right"),
+            ("wc", 7.90, 8.62, 6.73, 7.29, "right"),
             ("regadera", 7.90, 9.625, 7.38, 8.325, "up"),
+        ],
+    },
+    # El loft (DEM-ARQ-110): un solo espacio, con el balcón a la izquierda y el baño a la derecha.
+    "t01": {
+        "floors": [
+            (1.10, 0.30, 13.25, 4.425, "piso"),
+            (0.30, 0.30, 1.10, 2.40, "piso"),
+            (0.30, 2.40, 1.10, 4.425, "exterior"),
+        ],
+        "glass": [
+            (1.10, 2.40, 1.18, 4.275, 0.0, None),  # al balcón
+            (8.55, 0.30, 9.55, 0.45, 1.05, None),  # sobre la tarja
+            (11.45, 0.30, 11.90, 0.45, 1.6, None),  # la del baño, alta
+        ],
+        "walls": [(8.55, 0.30, 9.55, 0.45, 1.05), (11.45, 0.30, 11.90, 0.45, 1.6)],
+        "rails": [(0.32, 2.40, 0.36, 4.275)],
+        "door": (13.16, 3.29, 13.24, 4.26),
+        "items": [
+            ("closet", 0.45, 1.10, 0.45, 2.25, "right"),
+            ("buro", 1.62, 2.08, 0.45, 0.91, "down"),
+            ("cama", 2.13, 3.65, 0.45, 2.48, "down"),
+            ("buro", 3.70, 4.16, 0.45, 0.91, "down"),
+            ("closet", 4.40, 5.10, 0.45, 1.10, "down"),
+            ("mueble-tv", 5.13, 7.025, 0.45, 1.10, "down"),
+            ("tapete", 5.20, 7.35, 1.35, 2.75, "down"),
+            ("mesa-centro", 5.72, 6.72, 1.57, 2.08, "down"),
+            ("sofa", 5.03, 7.54, 2.57, 3.49, "up"),
+            ("cocina", 7.325, 9.55, 0.45, 1.10, "down", {"tarja": (9.05, 0.78), "parrilla": (7.9, 0.78)}),
+            ("alacena", 7.325, 8.55, 0.45, 0.80, "down"),
+            ("refrigerador", 9.64, 10.41, 0.47, 1.24, "down"),
+            ("despensa", 10.45, 11.30, 0.45, 1.34, "down"),
+            ("comedor-4", 8.66, 9.66, 2.05, 3.05, 45),
+            ("planta", 1.25, 1.75, 3.65, 4.15, "down"),
+            ("regadera", 11.45, 13.10, 0.45, 1.40, "down"),
+            ("wc", 12.37, 13.10, 1.57, 2.13, "left"),
+            ("lavabo", 12.50, 13.10, 2.27, 3.13, "left"),
+        ],
+    },
+    # 1 recámara (DEM-ARQ-111): la sala y el comedor a la izquierda, la cocina contra el baño y la recámara con
+    # su balcón a la derecha.
+    "t02": {
+        "floors": [
+            (0.30, 0.30, 12.45, 4.425, "piso"),
+            (12.45, 0.30, 13.25, 2.40, "piso"),
+            (12.45, 2.40, 13.25, 4.425, "exterior"),
+        ],
+        "glass": [
+            (12.37, 2.40, 12.45, 4.275, 0.0, None),  # al balcón
+            (3.45, 0.30, 4.45, 0.45, 0.9, None),  # la de la sala
+            (7.63, 0.30, 8.18, 0.45, 1.6, None),  # la del baño, alta
+        ],
+        "walls": [(3.45, 0.30, 4.45, 0.45, 0.9), (7.63, 0.30, 8.18, 0.45, 1.6)],
+        "rails": [(13.17, 2.40, 13.21, 4.275)],
+        "door": (0.31, 3.27, 0.39, 4.26),
+        "items": [
+            ("sofa", 0.45, 1.36, 0.60, 3.12, "right"),
+            ("tapete", 1.55, 2.75, 0.95, 2.75, "down"),
+            ("mesa-centro", 1.81, 2.31, 1.29, 2.29, "right"),
+            ("comedor-4", 3.47, 4.47, 1.295, 2.295, 45),
+            ("planta", 4.70, 5.20, 0.55, 1.05, "down"),
+            ("refrigerador", 5.40, 6.10, 0.46, 1.24, "left"),
+            ("cocina", 5.60, 6.30, 1.30, 3.25, "left", {"tarja": (5.95, 1.76), "parrilla": (5.94, 2.80)}),
+            ("regadera", 6.45, 8.175, 0.45, 1.40, "down"),
+            ("wc", 6.47, 7.20, 1.57, 2.13, "right"),
+            ("lavabo", 6.45, 7.05, 2.25, 3.10, "right"),
+            ("closet", 8.325, 8.875, 0.45, 3.10, "right"),
+            ("buro", 9.34, 9.80, 0.45, 0.91, "down"),
+            ("cama", 9.85, 11.38, 0.45, 2.48, "down"),
+            ("buro", 11.43, 11.88, 0.45, 0.91, "down"),
+            ("sillon", 11.98, 12.58, 1.06, 1.66, "left"),
+            ("closet", 12.65, 13.10, 0.45, 2.25, "left"),
+            ("comoda", 9.76, 11.46, 3.85, 4.30, "up"),
+        ],
+    },
+    # 2 recámaras con terraza (DEM-ARQ-112): el mismo reparto del de balcón, con la terraza a la izquierda.
+    "t03": {
+        "floors": [
+            (4.05, 0.30, 16.20, 8.475, "piso"),
+            (16.20, 0.30, 17.00, 6.55, "exterior"),
+            (0.30, 4.325, 4.05, 8.475, "exterior"),
+        ],
+        "glass": [
+            (16.10, 0.45, 16.20, 4.25, 0.0, None),
+            (16.10, 4.55, 16.20, 6.45, 0.0, None),
+            (4.05, 4.55, 4.15, 6.45, 0.0, None),  # la recámara a la terraza
+            (6.925, 8.325, 7.525, 8.475, 0.0, None),
+            (12.725, 8.325, 13.325, 8.475, 0.0, None),
+            (8.325, 8.325, 8.875, 8.475, 1.6, None),
+            (11.375, 8.325, 11.925, 8.475, 1.6, None),
+        ],
+        "walls": [(8.325, 8.325, 8.875, 8.475, 1.6), (11.375, 8.325, 11.925, 8.475, 1.6)],
+        "rails": [
+            (16.92, 0.45, 16.96, 4.33),
+            (16.92, 4.47, 16.96, 6.51),
+            (16.20, 6.47, 16.96, 6.51),
+            (0.45, 8.39, 4.05, 8.43),
+        ],
+        "door": (4.08, 3.27, 4.16, 4.23),
+        "items": [
+            ("lavadora", 4.36, 5.04, 0.45, 1.25, "down"),
+            ("lavadero", 5.12, 5.64, 0.45, 0.99, "down"),
+            ("cocina", 4.15, 5.80, 2.55, 3.10, "up"),
+            ("refrigerador", 6.01, 6.79, 0.47, 1.24, "down"),
+            ("cocina", 6.85, 8.65, 0.45, 1.15, "down", {"tarja": (8.09, 0.78)}),
+            ("alacena", 6.85, 8.65, 0.45, 0.80, "down"),
+            ("isla", 5.95, 8.65, 2.55, 3.25, "down", {"parrilla": (7.3, 2.9)}),
+            ("comedor", 10.33, 11.33, 1.37, 3.22, "down"),
+            ("sofa", 12.84, 15.36, 0.97, 1.89, "down"),
+            ("tapete", 13.05, 15.15, 2.05, 3.70, "down"),
+            ("mesa-centro", 13.60, 14.60, 2.74, 3.24, "down"),
+            ("mueble-tv", 13.25, 14.95, 3.88, 4.33, "up"),
+            ("planta", 15.55, 16.05, 0.55, 1.05, "down"),
+            ("cama", 5.13, 6.65, 6.29, 8.32, "up"),
+            ("buro", 4.62, 5.08, 7.87, 8.32, "up"),
+            ("buro", 6.70, 7.16, 7.87, 8.32, "up"),
+            ("comoda", 5.04, 6.74, 4.47, 4.92, "down"),
+            ("closet", 7.63, 8.175, 5.725, 8.325, "left"),
+            ("lavabo", 9.47, 10.05, 5.72, 6.55, "left"),
+            ("wc", 9.33, 10.05, 6.68, 7.24, "left"),
+            ("regadera", 8.325, 10.05, 7.38, 8.325, "up"),
+            ("lavabo", 10.20, 10.78, 5.72, 6.55, "right"),
+            ("wc", 10.20, 10.92, 6.68, 7.24, "right"),
+            ("regadera", 10.20, 11.925, 7.38, 8.325, "up"),
+            ("closet", 12.075, 12.63, 5.725, 8.325, "right"),
+            ("cama", 13.60, 15.13, 6.29, 8.32, "up"),
+            ("buro", 13.09, 13.55, 7.87, 8.32, "up"),
+            ("buro", 15.18, 15.63, 7.87, 8.32, "up"),
+            ("comoda", 13.51, 15.21, 4.47, 4.92, "down"),
+            ("sillon-terraza", 2.93, 3.49, 7.465, 8.215, -123),  # mira hacia la terraza, de espaldas a la recámara
+            ("mesa-lateral", 3.375, 3.825, 7.155, 7.605, "down"),
+            ("planta", 0.65, 1.15, 4.65, 5.15, "down"),
         ],
     },
 }
@@ -232,11 +364,17 @@ class Kit:
             bpy.context.scene.collection.objects.link(ob)
 
 
-def placement(kit: Kit, x0, x1, y0, y1, facing: str):
-    """La matriz de una pieza puesta en su huella del plano y su ancho y fondo locales (el frente mira a -y local)."""
-    rot = FACING[facing]
+def placement(kit: Kit, x0, x1, y0, y1, facing):
+    """La matriz de una pieza puesta en su huella del plano y su ancho y fondo locales (el frente mira a -y local).
+    `facing` es una de las cuatro direcciones o un giro en grados: entonces la huella es la de la pieza antes de
+    girarla, con su centro donde la pone la lámina (la mesa a 45° del loft, el sillón de la terraza)."""
     c = kit.world((x0 + x1) / 2, (y0 + y1) / 2)
-    w, d = (x1 - x0, y1 - y0) if facing in ("down", "up") else (y1 - y0, x1 - x0)
+    if isinstance(facing, (int, float)):
+        rot = facing
+        w, d = x1 - x0, y1 - y0
+    else:
+        rot = FACING[facing]
+        w, d = (x1 - x0, y1 - y0) if facing in ("down", "up") else (y1 - y0, x1 - x0)
     return Matrix.Translation(c) @ Matrix.Rotation(math.radians(rot), 4, "Z"), w, d
 
 
@@ -329,11 +467,15 @@ def p_silla(k: Kit, m):
             k.box(m, (sx * 0.18, sy * 0.18, 0.215), (0.02, 0.02, 0.43), "negro")
 
 
-def p_cocina(k: Kit, m, w, d):
+def p_cocina(k: Kit, m, w, d, tarja=None, parrilla=None):
+    """Cubierta de granito sobre gabinetes olivo; la tarja y la parrilla van donde las pone la lámina (x local)."""
     k.box(m, (0, 0.01, 0.43), (w, d - 0.06, 0.86), "olivo")
     k.box(m, (0, 0, 0.88), (w, d, 0.04), "granito")
-    k.box(m, (w / 2 - 0.45, 0.0, 0.89), (0.5, 0.38, 0.02), "acero")  # tarja
-    k.cyl(m, (w / 2 - 0.45, 0.24, 0.9), 0.015, 0.28, "acero")
+    if tarja is not None:
+        k.box(m, (tarja, 0.0, 0.89), (0.5, 0.38, 0.02), "acero")
+        k.cyl(m, (tarja, 0.24, 0.9), 0.015, 0.28, "acero")
+    if parrilla is not None:
+        k.box(m, (parrilla, 0.0, 0.902), (0.6, 0.5, 0.006), "pantalla")
 
 
 def p_alacena(k: Kit, m, w, d):
@@ -341,10 +483,52 @@ def p_alacena(k: Kit, m, w, d):
     k.box(m, (0, 0, (z0 + z1) / 2), (w, d, z1 - z0), "olivo")
 
 
-def p_isla(k: Kit, m, w, d):
+def p_isla(k: Kit, m, w, d, parrilla=None):
     k.box(m, (0, 0, 0.43), (w - 0.04, d - 0.06, 0.86), "olivo")
     k.box(m, (0, 0, 0.88), (w, d, 0.04), "granito")
-    k.box(m, (w / 2 - 1.3, 0.0, 0.902), (0.6, 0.5, 0.006), "pantalla")  # parrilla
+    if parrilla is not None:
+        k.box(m, (parrilla, 0.0, 0.902), (0.6, 0.5, 0.006), "pantalla")
+
+
+def p_comedor4(k: Kit, m, w, d):
+    """Mesa cuadrada de mármol (la huella es la mesa) con una silla por lado; el loft y 1 recámara la ponen a 45°."""
+    t = w
+    k.box(m, (0, 0, 0.74), (t, t, 0.03), "marmol", 0.006)
+    k.cyl(m, (0, 0, 0.0), 0.05, 0.73, "negro")
+    k.cyl(m, (0, 0, 0.0), 0.25, 0.02, "negro")
+    k.cyl(m, (0, 0, 0.755), 0.1, 0.05, "pantalla", r2=0.13)
+    for rot in (0, 90, 180, 270):
+        cm = m @ Matrix.Rotation(math.radians(rot), 4, "Z") @ Matrix.Translation((0, -t / 2 - 0.2, 0))
+        p_silla(k, cm @ Matrix.Rotation(math.radians(180), 4, "Z"))
+
+
+def p_despensa(k: Kit, m, w, d):
+    k.box(m, (0, 0, (CUT - 0.05) / 2), (w, d, CUT - 0.05), "olivo")
+    k.box(m, (0, -d / 2, (CUT - 0.05) / 2), (0.006, 0.01, CUT - 0.1), "corte")
+
+
+def p_sillon(k: Kit, m, w, d):
+    """Sillón tapizado de recámara: base, respaldo curvo de cajas y cojín."""
+    k.box(m, (0, 0.02, 0.2), (w, d - 0.04, 0.26), "cabecera", 0.04)
+    k.box(m, (0, d / 2 - 0.08, 0.45), (w, 0.16, 0.5), "cabecera", 0.05)
+    for s in (-1, 1):
+        k.box(m, (s * (w / 2 - 0.06), 0.02, 0.38), (0.12, d - 0.04, 0.3), "cabecera", 0.04)
+    k.box(m, (0, -0.04, 0.37), (w - 0.2, d - 0.24, 0.1), "lino", 0.04)
+
+
+def p_sillon_terraza(k: Kit, m, w, d):
+    """Sillón de terraza: los costados de nogal hacen de brazos, con asiento y respaldo de cojín claro."""
+    for s in (-1, 1):
+        k.box(m, (s * (w / 2 - 0.025), 0, 0.29), (0.05, d, 0.58), "nogal", 0.008)
+    k.box(m, (0, 0.02, 0.27), (w - 0.1, d - 0.08, 0.04), "nogal")
+    k.box(m, (0, d / 2 - 0.025, 0.36), (w - 0.1, 0.05, 0.56), "nogal")
+    k.box(m, (0, -0.06, 0.35), (w - 0.12, d - 0.2, 0.12), "lino", 0.04)
+    k.box(m, (0, d / 2 - 0.12, 0.58), (w - 0.12, 0.14, 0.42), "lino", 0.05)
+
+
+def p_mesa_lateral(k: Kit, m, w, d):
+    k.cyl(m, (0, 0, 0.0), 0.025, 0.45, "negro")
+    k.cyl(m, (0, 0, 0.45), w / 2, 0.025, "nogal", bevel=0.004)
 
 
 def p_refrigerador(k: Kit, m, w, d):
@@ -430,6 +614,8 @@ PIECES = {
     "mesa-centro": p_mesa_centro, "mueble-tv": p_mueble_tv, "tapete": p_tapete, "comedor": p_comedor,
     "cocina": p_cocina, "alacena": p_alacena, "isla": p_isla, "refrigerador": p_refrigerador,
     "lavadora": p_lavadora, "lavadero": p_lavadero, "lavabo": p_lavabo, "wc": p_wc, "regadera": p_regadera,
+    "comedor-4": p_comedor4, "despensa": p_despensa, "sillon": p_sillon, "sillon-terraza": p_sillon_terraza,
+    "mesa-lateral": p_mesa_lateral,
 }
 
 
@@ -501,8 +687,10 @@ def build(model_id: str, mats) -> tuple[Kit, float, float]:
         c = kit.world((x0 + x1) / 2, (y0 + y1) / 2)
         kit.box(ident, (c.x, c.y, 1.07), (x1 - x0, y1 - y0, 2.14), "nogal")
     pots = plants()
-    for kind, x0, x1, y0, y1, facing in spec["items"]:
+    for kind, x0, x1, y0, y1, facing, *extra in spec["items"]:
         m, w, d = placement(kit, x0, x1, y0, y1, facing)
+        # Las opciones son puntos del plano (la tarja, la parrilla): a la pieza le llega su x local.
+        opts = {k_: (m.inverted() @ kit.world(*pt)).x for k_, pt in (extra[0] if extra else {}).items()}
         if kind in PLANTS:
             _, _, height, pot = PLANTS[kind]
             lift = 0.0
@@ -512,7 +700,7 @@ def build(model_id: str, mats) -> tuple[Kit, float, float]:
                 lift = 0.34
             p_planta(kit, m @ Matrix.Translation((0, 0, lift)), w, d, pots.get(kind), height - lift)
         else:
-            PIECES[kind](kit, m, w, d)
+            PIECES[kind](kit, m, w, d, **opts)
     kit.finish()
     return kit, W, H
 

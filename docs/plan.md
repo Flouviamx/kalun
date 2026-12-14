@@ -172,6 +172,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 - **Dos maneras de verlo, para que André elija:** A, isométrico, con la cámara a 66° y los muros cortados a 1.9 m (lo alto, como closets y alacenas, llega al corte); B, en planta con la luz del día, que calza encima del plano de la página. En A, lo que está pegado a un muro del lado de la cámara se tapa: aquí, el mueble de la tele de la sala. Mirado desde el otro lado se taparían la cocina y las cómodas.
 - **Lo más flojo:** los muebles son de maqueta (cajas con canto suave), no de foto; no hay puertas, y la luz es un día parejo, más clara y con menos contraste que nuestros exteriores. Para la versión final: el sofá, la cama y los textiles con más oficio, tapetes con textura y algo de vida (libros, una lámpara de pie), y después los otros cuatro modelos.
 - **Dónde iría:** en la página de cada modelo, junto al plano. No va al sitio hasta que André lo apruebe.
+- **Ya están amueblados el loft, el de 1 recámara y el de 2 con terraza** (13 dic, en isométrico y en planta; los cuatro en una hoja, `render/build/revision/cortes.jpg`), con lo que dice cada lámina: en el loft y el de 1 recámara, la mesa cuadrada a 45° con cuatro sillas; en el de 1 recámara, la cocina en línea contra el baño, con el refrigerador de lado, y el sillón de la recámara; en el de terraza, el sillón de exterior y su mesa redonda. En el T04 y el de terraza se sumó la barra del cuarto de lavado, que la lámina dibuja con la cocina, y los excusados quedaron a su largo (72 cm). Falta el penthouse: son dos niveles y la sala a doble altura, y su corte se decide después de que André elija entre A y B.
 
 ## Lo que sigue
 
@@ -181,7 +182,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 | 2 | Exteriores: el hero en las cuatro horas, aérea, patio y roof | 2–3 días |
 | 3 | ~~Datos reales: m² de los planos y las 20 unidades numeradas por nivel~~ (13 dic, sin publicar hasta que el cliente confirme; falta medir el penthouse) | listo |
 | 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados y cada modelo tiene su página; Amenidades ya tiene la suya, con el plano del roof, Galería la suya y Ubicación la suya, con un mapa propio) | 3–4 días |
-| 5 | Interiores y cortes isométricos de los cinco modelos (13 dic: la primera toma del corte del T04, en aprobación) | ~1 semana |
+| 5 | Interiores y cortes isométricos de los cinco modelos (13 dic: la primera toma del corte del T04, en aprobación; el loft, el de 1 recámara y el de terraza ya amueblados con la misma pieza; falta el penthouse) | ~1 semana |
 | 6 | El edificio 3D interactivo con las 20 unidades | 3–4 días |
 | 7 | Videos (tres formatos) y giro fotorrealista | 2–3 días de armado, más horas de render |
 

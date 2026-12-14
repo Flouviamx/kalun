@@ -43,7 +43,7 @@ python render/planos.py   # con el python del entorno de abajo (ezdxf); ~10 s
 
 ## Los cortes isométricos (`corte.py`)
 
-Cada modelo en 3D, sin techo y amueblado, visto desde arriba (primera toma, la del T04, en aprobación):
+Cada modelo en 3D, sin techo y amueblado, visto desde arriba. Están el loft (`t01`), el de 1 recámara (`t02`), el de 2 con terraza (`t03`) y el de 2 con balcón (`t04`, la primera toma, en aprobación); falta el penthouse, que es de dos niveles:
 
 ```bash
 blender -b -P render/corte.py -- --model t04 --out render/build/corte-t04.png      # 2400 × 1600, ~1 min
@@ -58,6 +58,9 @@ blender -b -P render/corte.py -- --model t04 --elev 89.9 --az 0                 
   (porcelanato adentro, el de exterior en los balcones), los vidrios con su cancel, los barandales y cada mueble
   con su huella de la lámina y hacia dónde mira su frente. La mayoría de los muebles de las láminas son líneas
   sueltas, no bloques: su huella se lee del SVG agrupando sus trazos.
+  Para revisarlo, se pone el render en planta (`--elev 89.9 --az 0`) al lado del plano con una retícula de un
+  metro. Un mueble puede ir girado: en lugar de la dirección se da el giro en grados, y la huella es la de la
+  pieza sin girar, centrada donde la pone la lámina (la mesa a 45° del loft).
 - **Los muebles** son piezas por código con los materiales de los renders del arquitecto (cocina olivo con
   granito negro, nogal, mármol blanco, tela clara); las plantas son de Poly Haven. Reusa los materiales y piezas
   de `scene.py`, que por eso solo arma la escena cuando se corre directo.

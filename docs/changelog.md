@@ -25,6 +25,7 @@
 - La página de Galería (`/galeria`, en los dos idiomas): las diez fotos en una cuadrícula numerada y, al tocar una, la galería a pantalla completa con la foto entera, el contador «01 / 10» y las flechas. La galería de la portada y el pie la enlazan.
 - La página de Ubicación (`/ubicacion`, en los dos idiomas): un mapa propio del norte de Mérida, trazado de OpenStreetMap (`render/mapa.py`), con Kalún, el Periférico, la Prolongación Montejo, las plazas, los hospitales y una flecha hacia el aeropuerto, y al lado los tiempos en auto; al pasar por un tiempo, el mapa enciende lo suyo. La sección de la portada y el pie la enlazan.
 - El corte isométrico, primera toma (sin publicar): `render/corte.py` levanta en 3D la planta redibujada de un modelo, con los muros cortados en el negro de los planos, sin techo y amueblada con los materiales de los renders del arquitecto. Empieza por el de 2 recámaras con balcón, en isométrico y en planta, para que André elija.
+- El corte de tres modelos más, amueblados según su lámina y sin publicar: el loft, el de 1 recámara y el de 2 con terraza. El de balcón suma la barra del cuarto de lavado. Falta el penthouse.
 - `npm test` corría cero pruebas en Windows: las comillas simples del patrón no funcionan en cmd. Ahora van dobles y corren igual en la Mac.
 - `CLAUDE.md` ya no es un symlink: importa `AGENTS.md` (`@AGENTS.md`), así la guía se lee igual en Windows.
 
