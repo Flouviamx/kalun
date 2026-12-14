@@ -27,6 +27,7 @@
 - El corte isométrico, primera toma (sin publicar): `render/corte.py` levanta en 3D la planta redibujada de un modelo, con los muros cortados en el negro de los planos, sin techo y amueblada con los materiales de los renders del arquitecto. Empieza por el de 2 recámaras con balcón, en isométrico y en planta, para que André elija.
 - El corte de tres modelos más, amueblados según su lámina y sin publicar: el loft, el de 1 recámara y el de 2 con terraza. El de balcón suma la barra del cuarto de lavado. Falta el penthouse.
 - El giro, vista previa (sin publicar): `scene.py --orbit` le da la vuelta al edificio en 72 cuadros con la luz y el entorno de la aérea, desde más cerca, para el giro que se arrastra.
+- El corte, en isométrico (lo eligió André) y con más oficio, sin publicar: la cocina y la cómoda con juntas, cajones y jaladeras de latón; tapete y cojines en la cama; libros, floreros, toallas y una lámpara de pie; muros blancos cálidos y una luz más cálida con la sombra más suave. Primero en el de 2 recámaras con balcón.
 - Los m² del penthouse, sin publicar: a ejes en sus dos láminas, ~130 m² en el nivel 5 y ~124 en el 6 (~254 m²), sin el vacío de la doble altura, y ~36 m² de terraza con la alberca. Cómo se midió y lo que hay que confirmar, en `plan.md`.
 - `npm test` corría cero pruebas en Windows: las comillas simples del patrón no funcionan en cmd. Ahora van dobles y corren igual en la Mac.
 - `CLAUDE.md` ya no es un symlink: importa `AGENTS.md` (`@AGENTS.md`), así la guía se lee igual en Windows.

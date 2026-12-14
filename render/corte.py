@@ -73,6 +73,7 @@ MODELS = {
             ("isla", 3.70, 6.35, 2.55, 3.25, "down", {"parrilla": (5.0, 2.9)}),
             ("comedor", 8.22, 9.21, 1.37, 3.22, "down"),
             ("sofa", 10.49, 13.01, 0.97, 1.89, "down"),
+            ("lampara", 10.0, 10.4, 1.1, 1.5, "down"),
             ("tapete", 10.70, 12.80, 2.05, 3.70, "down"),
             ("mesa-centro", 11.25, 12.25, 2.74, 3.24, "down"),
             ("mueble-tv", 10.90, 12.60, 3.88, 4.33, "up"),
@@ -280,14 +281,15 @@ def granite(name: str):
 
 def materials() -> dict[str, bpy.types.Material]:
     return {
-        "muro": S.flat("muro", (0.74, 0.73, 0.71), rough=0.9),
+        # El aplanado blanco cálido de los renders del arquitecto (el gris de antes apagaba el corte).
+        "muro": S.flat("muro", (0.8, 0.775, 0.735), rough=0.9),
         # El corte de muros y losa: el negro de los planos del sitio (#1d1d1a).
         "corte": S.flat("corte", (0.012, 0.012, 0.011), rough=0.85),
         "piso": porcelain("porcelanato", (0.72, 0.65, 0.54), (0.69, 0.62, 0.52), (0.55, 0.5, 0.43), 0.6, 0.28),
         "exterior": porcelain("exterior", (0.56, 0.5, 0.42), (0.54, 0.48, 0.4), (0.42, 0.38, 0.33), 0.6, 0.6),
         "olivo": S.flat("olivo", (0.135, 0.13, 0.08), rough=0.5),
         "granito": granite("granito"),
-        "acero": S.flat("acero", (0.62, 0.62, 0.6), rough=0.28, metallic=1.0),
+        "acero": S.flat("acero", (0.6, 0.585, 0.56), rough=0.4, metallic=1.0),
         "nogal": S.teak_material(),
         # Mármol blanco: la veta de la textura sobre un blanco parejo (sola, la textura sale beige).
         "marmol": S.textured("mármol", "marble_01", 1.4, rough_mul=0.4, base=(0.82, 0.81, 0.79), detail=0.35),
@@ -305,6 +307,9 @@ def materials() -> dict[str, bpy.types.Material]:
         "espejo": S.flat("espejo", (0.9, 0.9, 0.9), rough=0.02, metallic=1.0),
         "cancel": S.flat("cancel", (0.03, 0.03, 0.03), rough=0.4, metallic=0.7),
         "maceta": S.flat("maceta", (0.42, 0.36, 0.3), rough=0.8),
+        "laton": S.flat("latón", (0.62, 0.47, 0.25), rough=0.3, metallic=1.0),
+        "barro": S.flat("barro", (0.24, 0.16, 0.11), rough=0.7),
+        "libro": S.flat("libro", (0.36, 0.3, 0.24), rough=0.9),
     }
 
 
@@ -393,6 +398,9 @@ def p_cama(k: Kit, m, w, d):
     for s in (-1, 1):
         k.box(m, (s * w / 4.2, d / 2 - 0.3, 0.56), (w / 2 - 0.1, 0.4, 0.17), "lino", 0.08)  # almohadas
     k.box(m, (0, d / 2 - 0.04, 0.55), (w + 0.1, 0.08, 1.1), "cabecera", 0.02)  # cabecera
+    for s in (-1, 1):  # dos cojines delante de las almohadas
+        k.box(m, (s * 0.2, d / 2 - 0.5, 0.6), (0.4, 0.12, 0.3), "cojin", 0.05)
+    k.box(m, (0, -0.35, 0.006), (w + 0.9, d - 0.2, 0.012), "tapete", 0.004)  # el tapete asoma por los lados y al pie
 
 
 def p_buro(k: Kit, m, w, d):
@@ -403,14 +411,20 @@ def p_buro(k: Kit, m, w, d):
 
 def p_comoda(k: Kit, m, w, d):
     k.box(m, (0, 0, 0.38), (w, d, 0.76), "nogal")
+    fronts(k, m, w, -d / 2, 0.02, 0.76, drawer=0.5)
+    k.box(m, (0, -d / 2 - 0.002, 0.26), (w, 0.006, 0.005), "corte", 0.0)
     k.box(m, (0, 0.08, 0.76 + 0.32), (1.0, 0.04, 0.6), "pantalla")
 
 
 def p_closet(k: Kit, m, w, d):
     k.box(m, (0, 0, (CUT - 0.05) / 2), (w, d, CUT - 0.05), "nogal")
-    for i in range(1, round(w / 0.6)):
-        x = -w / 2 + i * w / round(w / 0.6)
+    n = round(w / 0.6)
+    for i in range(1, n):
+        x = -w / 2 + i * w / n
         k.box(m, (x, -d / 2, (CUT - 0.05) / 2), (0.006, 0.01, CUT - 0.05), "corte")
+        if i % 2:  # las puertas abren de dos en dos: una jaladera a cada lado de la junta del par
+            for s in (-1, 1):
+                k.box(m, (x + s * 0.04, -d / 2 - 0.012, 1.0), (0.014, 0.016, 0.5), "laton", 0.002)
 
 
 def p_sofa(k: Kit, m, w, d):
@@ -433,12 +447,30 @@ def p_mesa_centro(k: Kit, m, w, d):
     for sx in (-1, 1):
         for sy in (-1, 1):
             k.box(m, (sx * (w / 2 - 0.05), sy * (d / 2 - 0.05), 0.175), (0.025, 0.025, 0.35), "negro")
-    k.cyl(m, (0.15, 0.0, 0.39), 0.11, 0.03, "nogal")
+    books(k, m, -0.18, 0.02, 0.39)
+    vase(k, m, 0.2, 0.04, 0.39, 0.06, 0.2)
 
 
 def p_mueble_tv(k: Kit, m, w, d):
     k.box(m, (0, 0, 0.24), (w, d, 0.4), "nogal")
     k.box(m, (0, 0.12, 0.44 + 0.36), (1.25, 0.04, 0.72), "pantalla")
+    if w > 1.6:
+        books(k, m, -w / 2 + 0.17, -0.02, 0.44)
+        vase(k, m, w / 2 - 0.12, 0.0, 0.44, 0.07, 0.28)
+
+
+def books(k: Kit, m, x, y, z):
+    """Tres libros apilados, cada uno un poco girado."""
+    for i, (mat, w, d) in enumerate((("libro", 0.26, 0.2), ("lino", 0.24, 0.18), ("cabecera", 0.2, 0.15))):
+        bm = m @ Matrix.Translation((x, y, z + 0.018 + i * 0.036)) @ Matrix.Rotation(math.radians(6 * i - 4), 4, "Z")
+        k.box(bm, (0, 0, 0), (w, d, 0.034), mat, 0.003)
+
+
+def vase(k: Kit, m, x, y, z, r, h, mat="ceramica"):
+    """Un florero con boca angosta, de cerámica clara o de barro."""
+    k.cyl(m, (x, y, z), r * 0.7, h * 0.15, mat, r2=r, bevel=0.0)
+    k.cyl(m, (x, y, z + h * 0.15), r, h * 0.6, mat, r2=r * 0.55)
+    k.cyl(m, (x, y, z + h * 0.75), r * 0.32, h * 0.25, mat)
 
 
 def p_tapete(k: Kit, m, w, d):
@@ -450,7 +482,7 @@ def p_comedor(k: Kit, m, w, d):
     for sx in (-1, 1):
         for sy in (-1, 1):
             k.box(m, (sx * (w / 2 - 0.08), sy * (d / 2 - 0.12), 0.365), (0.04, 0.04, 0.73), "negro")
-    k.cyl(m, (0, 0, 0.755), 0.1, 0.05, "pantalla", r2=0.13)  # el centro de mesa
+    vase(k, m, 0, 0, 0.755, 0.08, 0.26, "barro")  # el centro de mesa
     # Seis sillas: una en cada cabecera y dos por lado (el frente de cada silla mira a la mesa).
     chairs = [((0, -d / 2 - 0.2), 180), ((0, d / 2 + 0.2), 0)]
     chairs += [((s * (w / 2 + 0.2), y), 90 if s < 0 else -90) for s in (-1, 1) for y in (-0.45, 0.45)]
@@ -467,27 +499,61 @@ def p_silla(k: Kit, m):
             k.box(m, (sx * 0.18, sy * 0.18, 0.215), (0.02, 0.02, 0.43), "negro")
 
 
+def fronts(k: Kit, m, w, y, z0, z1, drawer=None, pulls=True):
+    """El frente de un mueble en y local: una junta cada ~60 cm, la línea del cajón y una jaladera de latón por
+    puerta (en el cajón si lo hay)."""
+    n = max(1, round(w / 0.6))
+    step = w / n
+    for i in range(1, n):
+        k.box(m, (-w / 2 + i * step, y - 0.002, (z0 + z1) / 2), (0.005, 0.006, z1 - z0), "corte", 0.0)
+    if drawer:
+        k.box(m, (0, y - 0.002, drawer), (w, 0.006, 0.005), "corte", 0.0)
+    if pulls:
+        z = (drawer + z1) / 2 if drawer else z1 - 0.08
+        for i in range(n):
+            k.box(m, (-w / 2 + (i + 0.5) * step, y - 0.012, z), (min(0.28, step * 0.45), 0.014, 0.012), "laton", 0.002)
+
+
+def base_cabinet(k: Kit, m, w, d, y0=0.01):
+    """Gabinete bajo olivo con su zoclo remetido y su frente; regresa la y del frente."""
+    k.box(m, (0, y0 + 0.04, 0.05), (w, d - 0.14, 0.1), "corte", 0.0)  # zoclo
+    k.box(m, (0, y0, 0.48), (w, d - 0.06, 0.76), "olivo")
+    front = y0 - (d - 0.06) / 2
+    fronts(k, m, w, front, 0.1, 0.86, drawer=0.7)
+    return front
+
+
+def oven(k: Kit, m, x, front):
+    """El horno bajo la parrilla: un frente de vidrio negro con su jaladera."""
+    k.box(m, (x, front - 0.004, 0.38), (0.58, 0.008, 0.56), "pantalla", 0.0)
+    k.box(m, (x, front - 0.02, 0.62), (0.46, 0.016, 0.014), "acero", 0.002)
+
+
 def p_cocina(k: Kit, m, w, d, tarja=None, parrilla=None):
     """Cubierta de granito sobre gabinetes olivo; la tarja y la parrilla van donde las pone la lámina (x local)."""
-    k.box(m, (0, 0.01, 0.43), (w, d - 0.06, 0.86), "olivo")
+    front = base_cabinet(k, m, w, d)
     k.box(m, (0, 0, 0.88), (w, d, 0.04), "granito")
     if tarja is not None:
         k.box(m, (tarja, 0.0, 0.89), (0.5, 0.38, 0.02), "acero")
         k.cyl(m, (tarja, 0.24, 0.9), 0.015, 0.28, "acero")
+        k.box(m, (tarja, 0.17, 1.17), (0.025, 0.16, 0.025), "acero")  # el cuello de la llave
     if parrilla is not None:
         k.box(m, (parrilla, 0.0, 0.902), (0.6, 0.5, 0.006), "pantalla")
+        oven(k, m, parrilla, front)
 
 
 def p_alacena(k: Kit, m, w, d):
     z0, z1 = 1.4, CUT - 0.05
     k.box(m, (0, 0, (z0 + z1) / 2), (w, d, z1 - z0), "olivo")
+    fronts(k, m, w, -d / 2, z0, z1, pulls=False)
 
 
 def p_isla(k: Kit, m, w, d, parrilla=None):
-    k.box(m, (0, 0, 0.43), (w - 0.04, d - 0.06, 0.86), "olivo")
+    front = base_cabinet(k, m, w - 0.04, d, y0=0.0)
     k.box(m, (0, 0, 0.88), (w, d, 0.04), "granito")
     if parrilla is not None:
         k.box(m, (parrilla, 0.0, 0.902), (0.6, 0.5, 0.006), "pantalla")
+        oven(k, m, parrilla, front)
 
 
 def p_comedor4(k: Kit, m, w, d):
@@ -496,7 +562,7 @@ def p_comedor4(k: Kit, m, w, d):
     k.box(m, (0, 0, 0.74), (t, t, 0.03), "marmol", 0.006)
     k.cyl(m, (0, 0, 0.0), 0.05, 0.73, "negro")
     k.cyl(m, (0, 0, 0.0), 0.25, 0.02, "negro")
-    k.cyl(m, (0, 0, 0.755), 0.1, 0.05, "pantalla", r2=0.13)
+    vase(k, m, 0, 0, 0.755, 0.07, 0.22, "barro")
     for rot in (0, 90, 180, 270):
         cm = m @ Matrix.Rotation(math.radians(rot), 4, "Z") @ Matrix.Translation((0, -t / 2 - 0.2, 0))
         p_silla(k, cm @ Matrix.Rotation(math.radians(180), 4, "Z"))
@@ -505,6 +571,8 @@ def p_comedor4(k: Kit, m, w, d):
 def p_despensa(k: Kit, m, w, d):
     k.box(m, (0, 0, (CUT - 0.05) / 2), (w, d, CUT - 0.05), "olivo")
     k.box(m, (0, -d / 2, (CUT - 0.05) / 2), (0.006, 0.01, CUT - 0.1), "corte")
+    for s in (-1, 1):
+        k.box(m, (s * 0.04, -d / 2 - 0.012, 1.05), (0.014, 0.016, 0.45), "laton", 0.002)
 
 
 def p_sillon(k: Kit, m, w, d):
@@ -531,6 +599,13 @@ def p_mesa_lateral(k: Kit, m, w, d):
     k.cyl(m, (0, 0, 0.45), w / 2, 0.025, "nogal", bevel=0.004)
 
 
+def p_lampara(k: Kit, m, w, d):
+    """Lámpara de pie: base de mármol, poste negro y pantalla de lino."""
+    k.cyl(m, (0, 0, 0), 0.14, 0.025, "marmol", bevel=0.004)
+    k.cyl(m, (0, 0, 0.025), 0.012, 1.3, "negro")
+    k.cyl(m, (0, 0, 1.28), 0.2, 0.3, "lino", r2=0.17)
+
+
 def p_refrigerador(k: Kit, m, w, d):
     h = min(1.84, CUT - 0.06)
     k.box(m, (0, 0, h / 2), (w - 0.04, d - 0.04, h), "acero")
@@ -552,6 +627,8 @@ def p_lavabo(k: Kit, m, w, d):
     k.box(m, (0, 0, 0.84), (w, d, 0.04), "marmol")
     k.box(m, (0, -0.02, 0.86), (0.42, 0.34, 0.01), "ceramica")
     k.box(m, (0, d / 2 - 0.01, 1.45), (w - 0.1, 0.01, 0.8), "espejo")
+    for i in range(2):  # dos toallas dobladas en la esquina de la cubierta
+        k.box(m, (w / 2 - 0.15, 0.02, 0.885 + i * 0.05), (0.2, 0.26, 0.05), "lino", 0.02)
 
 
 def p_wc(k: Kit, m, w, d):
@@ -615,7 +692,7 @@ PIECES = {
     "cocina": p_cocina, "alacena": p_alacena, "isla": p_isla, "refrigerador": p_refrigerador,
     "lavadora": p_lavadora, "lavadero": p_lavadero, "lavabo": p_lavabo, "wc": p_wc, "regadera": p_regadera,
     "comedor-4": p_comedor4, "despensa": p_despensa, "sillon": p_sillon, "sillon-terraza": p_sillon_terraza,
-    "mesa-lateral": p_mesa_lateral,
+    "mesa-lateral": p_mesa_lateral, "lampara": p_lampara,
 }
 
 
@@ -717,12 +794,12 @@ def light(sun_az: float, sun_el: float) -> None:
     env = nt.nodes.new("ShaderNodeTexEnvironment")
     env.image = bpy.data.images.load(str(S.ASSETS / "hdri" / "kloofendal_48d_partly_cloudy_puresky_4k.exr"))
     bg = nt.nodes["Background"]
-    bg.inputs["Strength"].default_value = 0.35
+    bg.inputs["Strength"].default_value = 0.45
     nt.links.new(env.outputs["Color"], bg.inputs["Color"])
     sun = bpy.data.lights.new("sol", "SUN")
-    sun.energy = 3.6
-    sun.angle = math.radians(6.0)
-    sun.color = (1.0, 0.94, 0.86)
+    sun.energy = 3.4
+    sun.angle = math.radians(12.0)
+    sun.color = (1.0, 0.9, 0.78)
     ob = bpy.data.objects.new("sol", sun)
     ob.rotation_euler = (math.radians(90 - sun_el), 0, math.radians(sun_az))
     bpy.context.scene.collection.objects.link(ob)
@@ -771,7 +848,7 @@ def main() -> None:
     ap.add_argument("--az", type=float, default=-18.0, help="giro de la cámara en grados (0 = desde abajo del plano)")
     # El sol entra por la izquierda: los muros dan sombra hacia la derecha y la del corte cae atrás y a un lado.
     ap.add_argument("--sun-az", type=float, default=-75.0)
-    ap.add_argument("--sun-el", type=float, default=55.0)
+    ap.add_argument("--sun-el", type=float, default=62.0)
     ap.add_argument("--exposure", type=float, default=-0.4)
     ap.add_argument("--preview", action="store_true", help="1200 × 800 y pocas muestras")
     ap.add_argument("--out")
