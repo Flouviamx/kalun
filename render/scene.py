@@ -2494,4 +2494,6 @@ def main() -> None:
     bpy.ops.render.render(write_still=True)
 
 
-main()
+# Con la guarda, corte.py importa los materiales y las piezas sin armar la escena.
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,610 @@
+"""El corte isométrico de un modelo: su planta en 3D, sin techo y amueblada, vista desde arriba con luz de día.
+
+Los muros salen del plano redibujado (`src/assets/planos/<id>.svg`, de planos.py): cada rectángulo relleno sube
+hasta la altura del corte y su cara de arriba va en el negro de los planos del sitio, así el corte se lee como la
+planta que se levanta. Lo demás va a mano en `MODELS`, leído de la misma planta (en metros, con x a la derecha y
+y hacia abajo, como el SVG): los pisos, los vidrios y barandales, y los muebles con su huella y hacia dónde miran.
+Los materiales son los de los renders del arquitecto: porcelanato claro, cocina olivo con granito negro, nogal,
+mármol y tela clara. Sale en PNG con fondo transparente y su sombra suave, para ponerlo sobre la tarjeta del sitio.
+
+    blender -b -P render/corte.py -- --model t04 --out render/build/corte-t04.png
+    blender -b -P render/corte.py -- --model t04 --preview          # rápido, para encuadrar
+
+Usa los materiales y piezas de scene.py y las plantas de render/assets/ (de assets.py).
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import re
+import sys
+from pathlib import Path
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import scene as S  # noqa: E402
+
+ROOT = HERE.parent
+CUT = 1.9  # la altura del corte de los muros (m): lo alto (closets, alacenas) llega hasta ahí
+SLAB = 0.16  # el grueso de la losa que se ve en el borde
+FACING = {"down": 0.0, "right": 90.0, "up": 180.0, "left": -90.0}  # hacia dónde mira el frente, en el plano
+
+# Cada modelo, leído de su planta (DEM-ARQ-110 a 115) en el marco del SVG: x a la derecha y y hacia abajo, en m.
+# `floors`: (x0, y0, x1, y1, material); `glass`: (x0, y0, x1, y1, desde, hasta; None = hasta el corte) con su cancel; `rails`: barandales de
+# vidrio; `walls`: muros bajos que el plano deja abiertos (el pretil bajo una ventana alta); `items`: (pieza, x0, x1,
+# y0, y1, hacia dónde mira el frente).
+MODELS = {
+    "t04": {
+        "floors": [
+            (1.75, 0.30, 13.90, 8.475, "piso"),
+            (13.90, 0.30, 14.70, 6.55, "exterior"),
+            (0.30, 4.325, 1.75, 8.475, "exterior"),
+        ],
+        "glass": [
+            (13.80, 0.45, 13.90, 4.25, 0.0, None),  # la sala al balcón
+            (13.80, 4.55, 13.90, 6.45, 0.0, None),  # la recámara de la derecha a su balcón
+            (1.75, 4.55, 1.85, 6.45, 0.0, None),  # la de la izquierda al suyo
+            (4.625, 8.325, 5.225, 8.475, 0.0, None),  # las ventanas de ranura de las recámaras
+            (10.425, 8.325, 11.025, 8.475, 0.0, None),
+            (6.025, 8.325, 6.575, 8.475, 1.6, None),  # las de los baños, altas
+            (9.075, 8.325, 9.625, 8.475, 1.6, None),
+        ],
+        "walls": [(6.025, 8.325, 6.575, 8.475, 1.6), (9.075, 8.325, 9.625, 8.475, 1.6)],
+        "rails": [
+            (14.62, 0.45, 14.66, 4.33),
+            (14.62, 4.47, 14.66, 6.51),
+            (13.90, 6.47, 14.66, 6.51),
+            (0.34, 4.47, 0.38, 8.43),
+            (0.34, 8.39, 1.75, 8.43),
+        ],
+        "door": (1.78, 3.27, 1.86, 4.23),  # la de la entrada, cerrada
+        "items": [
+            ("lavadora", 2.06, 2.74, 0.45, 1.25, "down"),
+            ("lavadero", 2.82, 3.34, 0.45, 0.99, "down"),
+            ("refrigerador", 3.76, 4.54, 0.47, 1.24, "down"),
+            ("cocina", 4.60, 6.35, 0.45, 1.15, "down"),
+            ("alacena", 4.60, 6.35, 0.45, 0.80, "down"),
+            ("isla", 3.70, 6.35, 2.55, 3.25, "down"),
+            ("comedor", 8.22, 9.21, 1.37, 3.22, "down"),
+            ("sofa", 10.49, 13.01, 0.97, 1.89, "down"),
+            ("tapete", 10.70, 12.80, 2.05, 3.70, "down"),
+            ("mesa-centro", 11.25, 12.25, 2.74, 3.24, "down"),
+            ("mueble-tv", 10.90, 12.60, 3.88, 4.33, "up"),
+            ("planta", 13.20, 13.70, 0.55, 1.05, "down"),
+            ("planta-chica", 10.35, 10.8, 3.85, 4.3, "down"),
+            ("cama", 2.83, 4.35, 6.29, 8.32, "up"),
+            ("buro", 2.32, 2.77, 7.87, 8.32, "up"),
+            ("buro", 4.40, 4.86, 7.87, 8.32, "up"),
+            ("comoda", 2.74, 4.44, 4.47, 4.92, "down"),
+            ("closet", 5.33, 5.875, 5.725, 8.325, "left"),
+            ("cama", 11.30, 12.82, 6.29, 8.32, "up"),
+            ("buro", 10.79, 11.25, 7.87, 8.32, "up"),
+            ("buro", 12.88, 13.33, 7.87, 8.32, "up"),
+            ("comoda", 11.21, 12.91, 4.50, 4.95, "down"),
+            ("closet", 9.775, 10.32, 5.725, 8.325, "right"),
+            ("lavabo", 7.15, 7.75, 5.72, 6.63, "left"),
+            ("wc", 6.95, 7.75, 6.73, 7.29, "left"),
+            ("regadera", 6.025, 7.75, 7.38, 8.325, "up"),
+            ("lavabo", 7.90, 8.50, 5.72, 6.63, "right"),
+            ("wc", 7.90, 8.70, 6.73, 7.29, "right"),
+            ("regadera", 7.90, 9.625, 7.38, 8.325, "up"),
+        ],
+    },
+}
+
+
+# ---------------------------------------------------------------------------------------------------------- materiales
+
+
+def porcelain(name: str, light, dark, grout, tile: float, rough: float):
+    """Porcelanato en placas de `tile` m con su junta fina y apenas variación entre placas."""
+    mat, nt, bsdf = S._nodes(name)
+    n, links = nt.nodes, nt.links
+    coord = n.new("ShaderNodeTexCoord")
+    brick = n.new("ShaderNodeTexBrick")
+    brick.offset = 0.0
+    brick.inputs["Scale"].default_value = 1.0
+    brick.inputs["Brick Width"].default_value = tile
+    brick.inputs["Row Height"].default_value = tile
+    brick.inputs["Mortar Size"].default_value = 0.0025
+    brick.inputs["Mortar Smooth"].default_value = 0.2
+    brick.inputs["Bias"].default_value = 0.0
+    brick.inputs["Color1"].default_value = (*light, 1)
+    brick.inputs["Color2"].default_value = (*dark, 1)
+    brick.inputs["Mortar"].default_value = (*grout, 1)
+    links.new(coord.outputs["Object"], brick.inputs["Vector"])
+    links.new(brick.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = rough
+    bump = n.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.25
+    bump.inputs["Distance"].default_value = 0.002
+    bump.invert = True
+    links.new(brick.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def granite(name: str):
+    """El granito negro de la cocina: casi negro, pulido, con grano fino."""
+    mat, nt, bsdf = S._nodes(name)
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 260.0
+    noise.inputs["Detail"].default_value = 2.0
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.55
+    ramp.color_ramp.elements[0].color = (0.012, 0.012, 0.012, 1)
+    ramp.color_ramp.elements[1].position = 0.75
+    ramp.color_ramp.elements[1].color = (0.09, 0.085, 0.08, 1)
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.18
+    return mat
+
+
+def materials() -> dict[str, bpy.types.Material]:
+    return {
+        "muro": S.flat("muro", (0.74, 0.73, 0.71), rough=0.9),
+        # El corte de muros y losa: el negro de los planos del sitio (#1d1d1a).
+        "corte": S.flat("corte", (0.012, 0.012, 0.011), rough=0.85),
+        "piso": porcelain("porcelanato", (0.72, 0.65, 0.54), (0.69, 0.62, 0.52), (0.55, 0.5, 0.43), 0.6, 0.28),
+        "exterior": porcelain("exterior", (0.56, 0.5, 0.42), (0.54, 0.48, 0.4), (0.42, 0.38, 0.33), 0.6, 0.6),
+        "olivo": S.flat("olivo", (0.135, 0.13, 0.08), rough=0.5),
+        "granito": granite("granito"),
+        "acero": S.flat("acero", (0.62, 0.62, 0.6), rough=0.28, metallic=1.0),
+        "nogal": S.teak_material(),
+        # Mármol blanco: la veta de la textura sobre un blanco parejo (sola, la textura sale beige).
+        "marmol": S.textured("mármol", "marble_01", 1.4, rough_mul=0.4, base=(0.82, 0.81, 0.79), detail=0.35),
+        "tela": S.flat("tela clara", (0.56, 0.53, 0.48), rough=0.95),
+        "cojin": S.flat("cojín", (0.2, 0.16, 0.12), rough=0.95),
+        "lino": S.flat("lino", (0.8, 0.79, 0.77), rough=0.95),
+        "edredon": S.flat("edredón", (0.5, 0.48, 0.45), rough=0.95),
+        "cabecera": S.flat("cabecera", (0.3, 0.26, 0.22), rough=0.95),
+        "manta": S.flat("manta", (0.12, 0.105, 0.09), rough=0.95),
+        "tapete": S.flat("tapete", (0.5, 0.46, 0.4), rough=1.0),
+        "negro": S.flat("negro", (0.02, 0.02, 0.02), rough=0.35, metallic=0.6),
+        "pantalla": S.flat("pantalla", (0.01, 0.01, 0.012), rough=0.08),
+        "ceramica": S.flat("cerámica", (0.84, 0.84, 0.83), rough=0.08),
+        "vidrio": S.glass("vidrio corte"),
+        "espejo": S.flat("espejo", (0.9, 0.9, 0.9), rough=0.02, metallic=1.0),
+        "cancel": S.flat("cancel", (0.03, 0.03, 0.03), rough=0.4, metallic=0.7),
+        "maceta": S.flat("maceta", (0.42, 0.36, 0.3), rough=0.8),
+    }
+
+
+# ------------------------------------------------------------------------------------------------------------ armado
+
+
+class Kit:
+    """Junta la geometría por material y por qué tan suave es su canto: al final, un objeto por par, con su bisel."""
+
+    def __init__(self, H: float, mats):
+        self.H = H
+        self.mats = mats
+        self.bms: dict[tuple[str, float], bmesh.types.BMesh] = {}
+        self.no_shadow: set[str] = {"vidrio"}
+
+    def bm(self, mat: str, bevel: float) -> bmesh.types.BMesh:
+        return self.bms.setdefault((mat, bevel), bmesh.new())
+
+    def world(self, x: float, y: float) -> Vector:
+        """Del plano (x a la derecha, y hacia abajo) al mundo (y hacia arriba)."""
+        return Vector((x, self.H - y, 0.0))
+
+    def box(self, m: Matrix, center, size, mat: str, bevel: float = 0.004) -> None:
+        bm = self.bm(mat, bevel)
+        geom = bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=size, verts=geom["verts"])
+        bmesh.ops.translate(bm, vec=center, verts=geom["verts"])
+        bmesh.ops.transform(bm, matrix=m, verts=geom["verts"])
+
+    def cyl(self, m: Matrix, center, r: float, h: float, mat: str, r2: float | None = None, bevel: float = 0.0,
+            sides: int = 32) -> None:
+        bm = self.bm(mat, bevel)
+        geom = bmesh.ops.create_cone(bm, cap_ends=True, segments=sides, radius1=r, radius2=r if r2 is None else r2,
+                                     depth=h)
+        bmesh.ops.translate(bm, vec=Vector(center) + Vector((0, 0, h / 2)), verts=geom["verts"])
+        bmesh.ops.transform(bm, matrix=m, verts=geom["verts"])
+
+    def finish(self) -> None:
+        for (mat, bevel), bm in self.bms.items():
+            me = bpy.data.meshes.new(f"{mat}.{bevel}")
+            bm.to_mesh(me)
+            bm.free()
+            ob = bpy.data.objects.new(me.name, me)
+            ob.data.materials.append(self.mats[mat])
+            if bevel:
+                mod = ob.modifiers.new("canto", "BEVEL")
+                mod.width = bevel
+                mod.segments = 4 if bevel >= 0.02 else 2
+                mod.limit_method = "ANGLE"
+                mod.angle_limit = math.radians(40)
+                mod.harden_normals = True
+                for poly in me.polygons:
+                    poly.use_smooth = True
+            if mat in self.no_shadow:
+                # El vidrio no tapa el sol (sin cáusticas, Cycles lo vuelve sombra dura).
+                ob.visible_shadow = False
+            bpy.context.scene.collection.objects.link(ob)
+
+
+def placement(kit: Kit, x0, x1, y0, y1, facing: str):
+    """La matriz de una pieza puesta en su huella del plano y su ancho y fondo locales (el frente mira a -y local)."""
+    rot = FACING[facing]
+    c = kit.world((x0 + x1) / 2, (y0 + y1) / 2)
+    w, d = (x1 - x0, y1 - y0) if facing in ("down", "up") else (y1 - y0, x1 - x0)
+    return Matrix.Translation(c) @ Matrix.Rotation(math.radians(rot), 4, "Z"), w, d
+
+
+# ------------------------------------------------------------------------------------------------------------- piezas
+# Cada pieza se arma en su sistema: centro de la huella en el origen, x a lo ancho, y al fondo (el frente en -y) y z
+# desde el piso.
+
+
+def p_cama(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.14), (w, d, 0.28), "nogal")  # base
+    k.box(m, (0, -0.02, 0.37), (w - 0.06, d - 0.1, 0.2), "lino", 0.05)  # colchón
+    # El edredón cae por los lados y los pies, y se dobla bajo las almohadas.
+    k.box(m, (0, -0.22, 0.4), (w + 0.03, d - 0.42, 0.2), "edredon", 0.045)
+    k.box(m, (0, d / 2 - 0.62, 0.5), (w - 0.02, 0.16, 0.05), "lino", 0.025)  # el doblez de la sábana
+    k.box(m, (0, -d / 2 + 0.36, 0.45), (w + 0.05, 0.5, 0.16), "manta", 0.035)  # la manta a los pies
+    for s in (-1, 1):
+        k.box(m, (s * w / 4.2, d / 2 - 0.3, 0.56), (w / 2 - 0.1, 0.4, 0.17), "lino", 0.08)  # almohadas
+    k.box(m, (0, d / 2 - 0.04, 0.55), (w + 0.1, 0.08, 1.1), "cabecera", 0.02)  # cabecera
+
+
+def p_buro(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.27), (w, d, 0.5), "nogal")
+    k.cyl(m, (0.04, 0.05, 0.52), 0.06, 0.18, "ceramica")
+    k.cyl(m, (0.04, 0.05, 0.7), 0.13, 0.17, "lino", r2=0.1)
+
+
+def p_comoda(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.38), (w, d, 0.76), "nogal")
+    k.box(m, (0, 0.08, 0.76 + 0.32), (1.0, 0.04, 0.6), "pantalla")
+
+
+def p_closet(k: Kit, m, w, d):
+    k.box(m, (0, 0, (CUT - 0.05) / 2), (w, d, CUT - 0.05), "nogal")
+    for i in range(1, round(w / 0.6)):
+        x = -w / 2 + i * w / round(w / 0.6)
+        k.box(m, (x, -d / 2, (CUT - 0.05) / 2), (0.006, 0.01, CUT - 0.05), "corte")
+
+
+def p_sofa(k: Kit, m, w, d):
+    k.box(m, (0, 0.02, 0.22), (w, d - 0.04, 0.3), "tela", 0.03)  # base
+    k.box(m, (0, d / 2 - 0.12, 0.5), (w, 0.24, 0.5), "tela", 0.06)  # respaldo
+    for s in (-1, 1):
+        k.box(m, (s * (w / 2 - 0.1), 0, 0.42), (0.2, d, 0.38), "tela", 0.05)  # brazos
+    n = 3
+    seat = (w - 0.4) / n
+    for i in range(n):
+        x = -w / 2 + 0.2 + seat * (i + 0.5)
+        k.box(m, (x, -0.08, 0.43), (seat - 0.02, d - 0.36, 0.14), "tela", 0.05)
+        k.box(m, (x, d / 2 - 0.3, 0.66), (seat - 0.04, 0.16, 0.36), "tela", 0.07)
+    for s, c in ((-1, "cojin"), (1, "manta")):
+        k.box(m, (s * (w / 2 - 0.42), d / 2 - 0.42, 0.62), (0.4, 0.13, 0.34), c, 0.06)
+
+
+def p_mesa_centro(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.37), (w, d, 0.04), "marmol")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.box(m, (sx * (w / 2 - 0.05), sy * (d / 2 - 0.05), 0.175), (0.025, 0.025, 0.35), "negro")
+    k.cyl(m, (0.15, 0.0, 0.39), 0.11, 0.03, "nogal")
+
+
+def p_mueble_tv(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.24), (w, d, 0.4), "nogal")
+    k.box(m, (0, 0.12, 0.44 + 0.36), (1.25, 0.04, 0.72), "pantalla")
+
+
+def p_tapete(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.006), (w, d, 0.012), "tapete", 0.004)
+
+
+def p_comedor(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.74), (w, d, 0.03), "marmol", 0.006)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.box(m, (sx * (w / 2 - 0.08), sy * (d / 2 - 0.12), 0.365), (0.04, 0.04, 0.73), "negro")
+    k.cyl(m, (0, 0, 0.755), 0.1, 0.05, "pantalla", r2=0.13)  # el centro de mesa
+    # Seis sillas: una en cada cabecera y dos por lado (el frente de cada silla mira a la mesa).
+    chairs = [((0, -d / 2 - 0.2), 180), ((0, d / 2 + 0.2), 0)]
+    chairs += [((s * (w / 2 + 0.2), y), 90 if s < 0 else -90) for s in (-1, 1) for y in (-0.45, 0.45)]
+    for (x, y), rot in chairs:
+        cm = m @ Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(rot), 4, "Z")
+        p_silla(k, cm)
+
+
+def p_silla(k: Kit, m):
+    k.box(m, (0, 0, 0.46), (0.44, 0.44, 0.06), "pantalla", 0.02)
+    k.box(m, (0, 0.2, 0.68), (0.42, 0.05, 0.38), "pantalla", 0.02)  # respaldo, atrás
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.box(m, (sx * 0.18, sy * 0.18, 0.215), (0.02, 0.02, 0.43), "negro")
+
+
+def p_cocina(k: Kit, m, w, d):
+    k.box(m, (0, 0.01, 0.43), (w, d - 0.06, 0.86), "olivo")
+    k.box(m, (0, 0, 0.88), (w, d, 0.04), "granito")
+    k.box(m, (w / 2 - 0.45, 0.0, 0.89), (0.5, 0.38, 0.02), "acero")  # tarja
+    k.cyl(m, (w / 2 - 0.45, 0.24, 0.9), 0.015, 0.28, "acero")
+
+
+def p_alacena(k: Kit, m, w, d):
+    z0, z1 = 1.4, CUT - 0.05
+    k.box(m, (0, 0, (z0 + z1) / 2), (w, d, z1 - z0), "olivo")
+
+
+def p_isla(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.43), (w - 0.04, d - 0.06, 0.86), "olivo")
+    k.box(m, (0, 0, 0.88), (w, d, 0.04), "granito")
+    k.box(m, (w / 2 - 1.3, 0.0, 0.902), (0.6, 0.5, 0.006), "pantalla")  # parrilla
+
+
+def p_refrigerador(k: Kit, m, w, d):
+    h = min(1.84, CUT - 0.06)
+    k.box(m, (0, 0, h / 2), (w - 0.04, d - 0.04, h), "acero")
+    k.box(m, (0, -d / 2 + 0.02, h / 2), (0.006, 0.01, h - 0.1), "corte")
+
+
+def p_lavadora(k: Kit, m, w, d):
+    k.box(m, (0, 0.04, 0.43), (w - 0.04, d - 0.12, 0.86), "ceramica", 0.02)
+    door = m @ Matrix.Translation((0, -d / 2 + 0.08, 0.42)) @ Matrix.Rotation(math.radians(90), 4, "X")
+    k.cyl(door, (0, 0, 0), 0.2, 0.02, "pantalla")
+
+
+def p_lavadero(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.43), (w, d, 0.86), "ceramica", 0.02)
+
+
+def p_lavabo(k: Kit, m, w, d):
+    k.box(m, (0, 0.02, 0.62), (w, d - 0.04, 0.4), "nogal")  # flotado
+    k.box(m, (0, 0, 0.84), (w, d, 0.04), "marmol")
+    k.box(m, (0, -0.02, 0.86), (0.42, 0.34, 0.01), "ceramica")
+    k.box(m, (0, d / 2 - 0.01, 1.45), (w - 0.1, 0.01, 0.8), "espejo")
+
+
+def p_wc(k: Kit, m, w, d):
+    k.box(m, (0, d / 2 - 0.1, 0.42), (0.38, 0.18, 0.4), "ceramica", 0.02)  # tanque
+    oval = m @ Matrix.Translation((0, -0.08, 0)) @ Matrix.Diagonal((0.85, 1.15, 1, 1))
+    k.cyl(oval, (0, 0, 0.0), 0.16, 0.36, "ceramica", r2=0.18, bevel=0.01)
+    k.cyl(oval, (0, 0, 0.36), 0.19, 0.03, "ceramica", bevel=0.008)  # asiento
+
+
+def p_regadera(k: Kit, m, w, d):
+    k.box(m, (-0.2, -d / 2 + 0.005, 1.0), (w - 0.5, 0.01, 2.0), "vidrio")
+    k.box(m, (0, d / 2 - 0.05, 1.95), (0.25, 0.1, 0.01), "acero")
+
+
+# Las plantas de interior de Poly Haven: el archivo, qué piezas tomar (la variante d de la pachira, la más alta, que
+# va en una maceta nuestra; la planta chica ya trae la suya) y su altura en el corte.
+PLANTS = {
+    "planta": ("pachira_aquatica_01", ("_d",), 1.7, True),
+    "planta-chica": ("potted_plant_02", ("_pot", "_leaves", "_dirt"), 0.75, False),
+}
+
+
+def plants() -> dict[str, bpy.types.Collection]:
+    """Cada planta como una colección con sus piezas juntas, centrada en el origen y con la base en z = 0."""
+    out = {}
+    for key, (name, parts, _, _) in PLANTS.items():
+        path = S.ASSETS / "models" / name / f"{name}_2k.blend"
+        if not path.exists():
+            print(f"falta {name}")
+            continue
+        with bpy.data.libraries.load(str(path), link=False) as (src, dst):
+            dst.objects = [n for n in src.objects if n.endswith(parts)]
+        objs = [o for o in dst.objects if o is not None and o.type == "MESH"]
+        pts = [o.matrix_basis @ v.co for o in objs for v in o.data.vertices]
+        cx = (min(p.x for p in pts) + max(p.x for p in pts)) / 2
+        cy = (min(p.y for p in pts) + max(p.y for p in pts)) / 2
+        z0 = min(p.z for p in pts)
+        coll = bpy.data.collections.new(f"{name}.corte")
+        for o in objs:
+            o.location = (o.location.x - cx, o.location.y - cy, o.location.z - z0)
+            coll.objects.link(o)
+        coll["alto"] = max(p.z for p in pts) - z0
+        out[key] = coll
+    return out
+
+
+def p_planta(k: Kit, m, w, d, coll, height: float):
+    if not coll:
+        return
+    scale = height / coll["alto"]
+    e = bpy.data.objects.new(f"{coll.name}.corte", None)
+    e.instance_type = "COLLECTION"
+    e.instance_collection = coll
+    e.matrix_world = m @ Matrix.Diagonal((scale, scale, scale, 1))
+    bpy.context.scene.collection.objects.link(e)
+
+
+PIECES = {
+    "cama": p_cama, "buro": p_buro, "comoda": p_comoda, "closet": p_closet, "sofa": p_sofa,
+    "mesa-centro": p_mesa_centro, "mueble-tv": p_mueble_tv, "tapete": p_tapete, "comedor": p_comedor,
+    "cocina": p_cocina, "alacena": p_alacena, "isla": p_isla, "refrigerador": p_refrigerador,
+    "lavadora": p_lavadora, "lavadero": p_lavadero, "lavabo": p_lavabo, "wc": p_wc, "regadera": p_regadera,
+}
+
+
+# -------------------------------------------------------------------------------------------------------------- planta
+
+
+def wall_rects(model_id: str) -> tuple[float, float, list[tuple[float, float, float, float]]]:
+    """El tamaño del plano (m) y sus muros: los rectángulos rellenos del SVG de planos.py."""
+    svg = (ROOT / "src" / "assets" / "planos" / f"{model_id}.svg").read_text(encoding="utf-8")
+    W, H = (float(v) / 100 for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg).groups())
+    fill = re.search(r'class="muro-relleno"[^>]*d="([^"]*)"', svg).group(1)
+    rects = []
+    for a, top, c, bottom, _ in re.findall(r"M([\d.]+) ([\d.]+)H([\d.]+)V([\d.]+)H([\d.]+)Z", fill):
+        rects.append((float(a) / 100, float(top) / 100, float(c) / 100, float(bottom) / 100))
+    return W, H, rects
+
+
+def prism(kit: Kit, x0, y0, x1, y1, z0, z1, top: str, side: str) -> None:
+    """Un bloque del plano con su cara de arriba en un material y sus lados en otro (muros y losas)."""
+    for mat, faces in ((top, "top"), (side, "sides")):
+        bm = kit.bm(mat, 0.0)
+        a, b = kit.world(x0, y1), kit.world(x1, y0)
+        v = [bm.verts.new((x, y, z)) for z in (z0, z1) for x, y in ((a.x, a.y), (b.x, a.y), (b.x, b.y), (a.x, b.y))]
+        if faces == "top":
+            bm.faces.new((v[4], v[5], v[6], v[7]))
+        else:
+            for i in range(4):
+                j = (i + 1) % 4
+                bm.faces.new((v[i], v[j], v[4 + j], v[4 + i]))
+            if z0 < 0:
+                bm.faces.new((v[3], v[2], v[1], v[0]))
+
+
+def build(model_id: str, mats) -> tuple[Kit, float, float]:
+    spec = MODELS[model_id]
+    W, H, rects = wall_rects(model_id)
+    kit = Kit(H, mats)
+    for x0, y0, x1, y1, mat in spec["floors"]:
+        prism(kit, x0, y0, x1, y1, -SLAB, 0.0, mat, "corte")
+    for x0, y0, x1, y1 in rects:
+        prism(kit, x0, y0, x1, y1, 0.0, CUT, "corte", "muro")
+    for x0, y0, x1, y1, z in spec.get("walls", []):
+        prism(kit, x0, y0, x1, y1, 0.0, z, "muro", "muro")
+    ident = Matrix.Identity(4)
+    for x0, y0, x1, y1, z0, z1 in spec["glass"]:
+        z1 = CUT if z1 is None else z1
+        c = kit.world((x0 + x1) / 2, (y0 + y1) / 2)
+        along_x = (x1 - x0) > (y1 - y0)
+        L = (x1 - x0) if along_x else (y1 - y0)
+        size = (L, 0.012, z1 - z0) if along_x else (0.012, L, z1 - z0)
+        kit.box(ident, (c.x, c.y, (z0 + z1) / 2), size, "vidrio", 0.0)
+        # El cancel: el riel de abajo y un parteluz cada 1.3 m como mucho.
+        rail = (L, 0.05, 0.03) if along_x else (0.05, L, 0.03)
+        kit.box(ident, (c.x, c.y, z0 + 0.015), rail, "cancel", 0.0)
+        n = max(1, math.ceil(L / 1.3))
+        for i in range(n + 1):
+            t = -L / 2 + i * L / n
+            p = (c.x + t, c.y) if along_x else (c.x, c.y + t)
+            kit.box(ident, (*p, (z0 + z1) / 2), (0.04, 0.05, z1 - z0) if along_x else (0.05, 0.04, z1 - z0),
+                    "cancel", 0.0)
+    for x0, y0, x1, y1 in spec["rails"]:
+        c = kit.world((x0 + x1) / 2, (y0 + y1) / 2)
+        along_x = (x1 - x0) > (y1 - y0)
+        L = (x1 - x0) if along_x else (y1 - y0)
+        kit.box(ident, (c.x, c.y, 0.52), (L, 0.012, 1.0) if along_x else (0.012, L, 1.0), "vidrio", 0.0)
+        kit.box(ident, (c.x, c.y, 0.02), (L, 0.05, 0.04) if along_x else (0.05, L, 0.04), "cancel", 0.0)
+    if door := spec.get("door"):
+        x0, y0, x1, y1 = door
+        c = kit.world((x0 + x1) / 2, (y0 + y1) / 2)
+        kit.box(ident, (c.x, c.y, 1.07), (x1 - x0, y1 - y0, 2.14), "nogal")
+    pots = plants()
+    for kind, x0, x1, y0, y1, facing in spec["items"]:
+        m, w, d = placement(kit, x0, x1, y0, y1, facing)
+        if kind in PLANTS:
+            _, _, height, pot = PLANTS[kind]
+            lift = 0.0
+            if pot:
+                r = min(w, d) * 0.42
+                kit.cyl(m, (0, 0, 0), r, 0.4, "maceta", r2=r * 0.82, bevel=0.01)
+                lift = 0.34
+            p_planta(kit, m @ Matrix.Translation((0, 0, lift)), w, d, pots.get(kind), height - lift)
+        else:
+            PIECES[kind](kit, m, w, d)
+    kit.finish()
+    return kit, W, H
+
+
+# ---------------------------------------------------------------------------------------------------- luz y cámara
+
+
+def light(sun_az: float, sun_el: float) -> None:
+    """Sol de mañana clara, suave, más el cielo de Poly Haven bajo, que llena las sombras sin azularlas."""
+    world = bpy.data.worlds.new("cielo")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    env = nt.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(str(S.ASSETS / "hdri" / "kloofendal_48d_partly_cloudy_puresky_4k.exr"))
+    bg = nt.nodes["Background"]
+    bg.inputs["Strength"].default_value = 0.35
+    nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    sun = bpy.data.lights.new("sol", "SUN")
+    sun.energy = 3.6
+    sun.angle = math.radians(6.0)
+    sun.color = (1.0, 0.94, 0.86)
+    ob = bpy.data.objects.new("sol", sun)
+    ob.rotation_euler = (math.radians(90 - sun_el), 0, math.radians(sun_az))
+    bpy.context.scene.collection.objects.link(ob)
+    # El piso donde cae la sombra: solo la sombra se ve; el fondo queda transparente.
+    me = bpy.data.meshes.new("sombra")
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=60)
+    bm.to_mesh(me)
+    bm.free()
+    catcher = bpy.data.objects.new("sombra", me)
+    catcher.location = (0, 0, -SLAB - 0.002)
+    catcher.is_shadow_catcher = True
+    bpy.context.scene.collection.objects.link(catcher)
+    bpy.context.scene.render.film_transparent = True
+
+
+def camera(W: float, H: float, elev: float, az: float, aspect: float) -> None:
+    """Cámara ortográfica que mira desde arriba con la elevación y el giro dados, y encuadra toda la planta."""
+    cam = bpy.data.cameras.new("corte")
+    cam.type = "ORTHO"
+    ob = bpy.data.objects.new("corte", cam)
+    ob.rotation_euler = (math.radians(90 - elev), 0, math.radians(az))
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.scene.camera = ob
+    rot = ob.rotation_euler.to_matrix()
+    right, up, fwd = rot @ Vector((1, 0, 0)), rot @ Vector((0, 1, 0)), rot @ Vector((0, 0, -1))
+    corners = [Vector((x, y, z)) for x in (0, W) for y in (0, H) for z in (-SLAB, CUT)]
+    xs = [c.dot(right) for c in corners]
+    ys = [c.dot(up) for c in corners]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    center = right * cx + up * cy
+    ob.location = center - fwd * 40
+    cam.clip_end = 200
+    cam.ortho_scale = max(max(xs) - min(xs), (max(ys) - min(ys)) * aspect) * 1.06
+
+
+def main() -> None:
+    global CUT
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="t04", choices=sorted(MODELS))
+    ap.add_argument("--res", default="2400x1600")
+    ap.add_argument("--samples", type=int, default=256)
+    ap.add_argument("--cut", type=float, default=CUT, help="altura del corte de los muros (m)")
+    ap.add_argument("--elev", type=float, default=66.0, help="elevación de la cámara en grados (90 = planta)")
+    ap.add_argument("--az", type=float, default=-18.0, help="giro de la cámara en grados (0 = desde abajo del plano)")
+    # El sol entra por la izquierda: los muros dan sombra hacia la derecha y la del corte cae atrás y a un lado.
+    ap.add_argument("--sun-az", type=float, default=-75.0)
+    ap.add_argument("--sun-el", type=float, default=55.0)
+    ap.add_argument("--exposure", type=float, default=-0.4)
+    ap.add_argument("--preview", action="store_true", help="1200 × 800 y pocas muestras")
+    ap.add_argument("--out")
+    args = ap.parse_args(argv)
+    if args.preview:
+        args.res, args.samples = "1200x800", 48
+    out = str(Path(args.out or HERE / "build" / f"corte-{args.model}.png").resolve())
+
+    CUT = args.cut
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    mats = materials()
+    _, W, H = build(args.model, mats)
+    light(args.sun_az, args.sun_el)
+    w, h = (int(v) for v in args.res.split("x"))
+    camera(W, H, args.elev, args.az, w / h)
+    S.setup_render(args.res, args.samples, out, args.exposure, "Medium High Contrast")
+    sc = bpy.context.scene
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.render.image_settings.color_depth = "8"
+    bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    main()

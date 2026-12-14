@@ -41,6 +41,29 @@ python render/planos.py   # con el python del entorno de abajo (ezdxf); ~10 s
 - Un plano nuevo o corregido del despacho: reemplazar el DWG en «kalun material», volver a correr y revisar las
   siete plantas en captura antes de subirlas.
 
+## Los cortes isométricos (`corte.py`)
+
+Cada modelo en 3D, sin techo y amueblado, visto desde arriba (primera toma, la del T04, en aprobación):
+
+```bash
+blender -b -P render/corte.py -- --model t04 --out render/build/corte-t04.png      # 2400 × 1600, ~1 min
+blender -b -P render/corte.py -- --model t04 --preview                             # 1200 × 800, ~10 s
+blender -b -P render/corte.py -- --model t04 --elev 89.9 --az 0                    # en planta
+```
+
+- **Los muros** salen del SVG de `planos.py`: cada rectángulo relleno sube hasta el corte (`--cut`, 1.9 m) y su
+  cara de arriba va en el negro de los planos del sitio; la losa también lleva el borde negro. Si cambia una
+  planta, se corre primero `planos.py`.
+- **Lo demás va a mano en `MODELS`**, en metros y en el marco del SVG (x a la derecha, y hacia abajo): los pisos
+  (porcelanato adentro, el de exterior en los balcones), los vidrios con su cancel, los barandales y cada mueble
+  con su huella de la lámina y hacia dónde mira su frente. La mayoría de los muebles de las láminas son líneas
+  sueltas, no bloques: su huella se lee del SVG agrupando sus trazos.
+- **Los muebles** son piezas por código con los materiales de los renders del arquitecto (cocina olivo con
+  granito negro, nogal, mármol blanco, tela clara); las plantas son de Poly Haven. Reusa los materiales y piezas
+  de `scene.py`, que por eso solo arma la escena cuando se corre directo.
+- **La luz** es de día, con el sol por la izquierda; el fondo sale transparente con la sombra en el piso, para ir
+  sobre una tarjeta. `--elev` y `--az` mueven la cámara (ortográfica), `--sun-az` y `--sun-el` el sol.
+
 ## Entorno, una vez por computadora
 
 - **LibreDWG 0.15** (`dwg2dxf`), compilado desde su código oficial (ftp.gnu.org/gnu/libredwg). En la Mac vive

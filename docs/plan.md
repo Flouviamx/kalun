@@ -166,6 +166,13 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 - **La navbar no cambió:** en la página marca Ubicación y sus otras secciones llevan a la portada. La portada enlaza al mapa junto a la nota de los tiempos y el pie lleva a la página.
 - **Lo más flojo:** el Periférico y Montejo tienen dos carriles en OSM y de cerca se leen como doble línea; en el teléfono el mapa es chico (los nombres bajan a 11 px) y no se puede acercar.
 
+**El corte isométrico, primera toma** (13 dic, sin publicar; la hoja, `render/build/revision/corte-t04.jpg`), también sin preguntarle:
+- **Empecé por el de 2 recámaras con balcón (T04):** son seis unidades y es el que más cuartos enseña.
+- **El corte es la planta que se levanta:** los muros salen del plano redibujado y su cara de arriba va en el negro de los planos del sitio, así el corte y el plano se leen como la misma pieza (`render/corte.py`). Los muebles van en la huella que tienen en la lámina, con los materiales de los renders del arquitecto: porcelanato claro, cocina olivo con granito negro, nogal, mármol blanco y tela clara. Sale con fondo transparente y su sombra, para ir sobre una tarjeta blanca.
+- **Dos maneras de verlo, para que André elija:** A, isométrico, con la cámara a 66° y los muros cortados a 1.9 m (lo alto, como closets y alacenas, llega al corte); B, en planta con la luz del día, que calza encima del plano de la página. En A, lo que está pegado a un muro del lado de la cámara se tapa: aquí, el mueble de la tele de la sala. Mirado desde el otro lado se taparían la cocina y las cómodas.
+- **Lo más flojo:** los muebles son de maqueta (cajas con canto suave), no de foto; no hay puertas, y la luz es un día parejo, más clara y con menos contraste que nuestros exteriores. Para la versión final: el sofá, la cama y los textiles con más oficio, tapetes con textura y algo de vida (libros, una lámpara de pie), y después los otros cuatro modelos.
+- **Dónde iría:** en la página de cada modelo, junto al plano. No va al sitio hasta que André lo apruebe.
+
 ## Lo que sigue
 
 | # | Qué | Estimado |
@@ -174,7 +181,7 @@ Los planos llevan el aviso de derechos de Cabrera Arqs. Los nombres del propieta
 | 2 | Exteriores: el hero en las cuatro horas, aérea, patio y roof | 2–3 días |
 | 3 | ~~Datos reales: m² de los planos y las 20 unidades numeradas por nivel~~ (13 dic, sin publicar hasta que el cliente confirme; falta medir el penthouse) | listo |
 | 4 | Páginas: una por modelo, Amenidades, Galería y Ubicación, con los renders nuevos, y los cambios de la portada (13 dic: la portada ya lleva nuestros renders y la sección del patio, y la maqueta tiene la forma de los planos; los planos de los seis modelos ya están redibujados y cada modelo tiene su página; Amenidades ya tiene la suya, con el plano del roof, Galería la suya y Ubicación la suya, con un mapa propio) | 3–4 días |
-| 5 | Interiores y cortes isométricos de los cinco modelos | ~1 semana |
+| 5 | Interiores y cortes isométricos de los cinco modelos (13 dic: la primera toma del corte del T04, en aprobación) | ~1 semana |
 | 6 | El edificio 3D interactivo con las 20 unidades | 3–4 días |
 | 7 | Videos (tres formatos) y giro fotorrealista | 2–3 días de armado, más horas de render |
 
