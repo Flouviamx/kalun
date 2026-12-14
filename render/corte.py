@@ -32,6 +32,7 @@ import scene as S  # noqa: E402
 ROOT = HERE.parent
 CUT = 1.9  # la altura del corte de los muros (m): lo alto (closets, alacenas) llega hasta ahí
 SLAB = 0.16  # el grueso de la losa que se ve en el borde
+LEVEL = 3.15  # de piso a piso (N1 +2.95 … N6 +18.70)
 FACING = {"down": 0.0, "right": 90.0, "up": 180.0, "left": -90.0}  # hacia dónde mira el frente, en el plano
 
 # Cada modelo, leído de su planta (DEM-ARQ-110 a 115) en el marco del SVG: x a la derecha y y hacia abajo, en m.
@@ -298,6 +299,71 @@ MODELS = {
             ("sillon-terraza", 17.47, 18.03, 2.685, 3.415, -35, {"z": 0.9}),
         ],
     },
+    # El penthouse, nivel 6 (DEM-ARQ-115), cortado encima del 5 (`below`, con sus muros de piso a techo): el piso del 6
+    # se abre en la doble altura sobre la sala, en el cubo de la escalera y sobre la terraza, y por ahí se ve el 5. La
+    # sala de TV con su sala esquinera, el cuarto de blancos, las dos recámaras con su baño y el baño largo de la
+    # recámara 02. Lo que el 6 tiene encima del resto del edificio (ese baño y el cuarto de blancos) descansa en un
+    # bloque liso (`mass`). La lámina no rellena algunos tramos de muro entre ventanas (`cut_walls`) y uno lo achura en
+    # piezas encimadas, que en el render salen en rayas: ese se levanta como un solo bloque (`solid`).
+    "ph-pa": {
+        "below": "ph-pb",
+        "frame": (0.30, 0.30, 19.80, 13.88),
+        "floors": [
+            (6.55, 0.30, 7.75, 1.88, "piso"),
+            (6.55, 1.73, 11.09, 9.88, "piso"),
+            (11.09, 8.52, 15.15, 9.88, "piso"),
+            (4.90, 5.25, 6.55, 9.88, "piso"),
+            (4.90, 9.73, 18.50, 13.88, "piso"),
+            (0.30, 11.84, 5.05, 13.78, "piso"),
+            (18.50, 9.73, 19.80, 13.88, "exterior"),
+        ],
+        "mass": [(0.30, 11.84, 6.35, 13.88), (4.90, 5.25, 6.35, 11.84)],
+        "solid": [(0.30, 13.63, 6.35, 13.88)],  # el muro del baño, que la lámina achura en piezas encimadas
+        "cut_walls": [(9.82, 13.72, 10.63, 13.88), (14.22, 13.72, 15.03, 13.88), (12.28, 13.72, 12.58, 13.88)],
+        "glass": [
+            (6.53, 0.45, 6.57, 5.19, 0.0, None),  # la sala de TV al patio del edificio
+            (6.55, 0.30, 7.75, 0.45, 0.0, None),  # la ventana donde llega la escalera
+            (10.15, 0.30, 11.35, 0.45, -SLAB, None),  # la del descanso
+            (15.05, 2.02, 15.15, 9.72, 0.0, None),  # el ventanal de la doble altura
+            (18.40, 9.95, 18.50, 13.57, 0.0, None),  # la recámara 01 a su balcón
+            (9.22, 13.72, 9.82, 13.88, 0.0, None),  # las ventanas de ranura de las recámaras
+            (15.03, 13.72, 15.63, 13.88, 0.0, None),
+            (10.63, 13.72, 11.18, 13.88, 1.6, None),  # las de los baños, altas
+            (13.68, 13.72, 14.22, 13.88, 1.6, None),
+        ],
+        "walls": [(10.63, 13.72, 11.18, 13.88, 1.6), (13.68, 13.72, 14.22, 13.88, 1.6)],
+        "rails": [(11.09, 1.88, 11.13, 8.52), (11.09, 8.48, 15.05, 8.52), (19.73, 9.88, 19.77, 13.72)],
+        "items": [
+            ("consola", 7.75, 11.05, 1.88, 2.48, "down"),
+            ("sofa-l", 7.96, 9.93, 3.75, 7.00, "left"),
+            ("mesa-centro", 7.78, 8.49, 5.17, 6.52, "left"),
+            ("puf", 8.08, 8.60, 7.45, 7.97, 45),
+            ("mueble-tv", 6.55, 6.95, 3.76, 7.81, "right"),
+            ("closet", 5.05, 5.45, 5.40, 9.73, "right"),  # el cuarto de blancos
+            ("closet", 5.45, 6.35, 5.40, 6.00, "down"),
+            ("escritorio", 5.05, 5.65, 9.88, 11.85, "right"),
+            ("silla-escritorio", 5.68, 6.20, 10.55, 11.07, "left"),
+            ("cama", 7.16, 9.09, 11.69, 13.72, "up"),
+            ("buro", 6.65, 7.11, 13.27, 13.72, "up"),
+            ("buro", 9.14, 9.60, 13.27, 13.72, "up"),
+            ("mueble-tv", 7.27, 8.97, 9.88, 10.32, "down"),
+            ("closet", 9.93, 10.47, 11.10, 13.72, "left"),
+            ("regadera", 0.45, 1.50, 12.00, 13.63, "right"),
+            ("wc", 2.09, 2.66, 12.00, 12.90, "down"),
+            ("lavabo", 3.20, 4.90, 12.00, 12.60, "down"),
+            ("lavabo", 11.75, 12.35, 11.13, 11.97, "left"),
+            ("wc", 11.45, 12.35, 12.08, 12.64, "left"),
+            ("regadera", 10.62, 12.35, 12.78, 13.72, "up"),
+            ("lavabo", 12.50, 13.10, 11.13, 11.97, "right"),
+            ("wc", 12.50, 13.40, 12.08, 12.64, "right"),
+            ("regadera", 12.50, 14.22, 12.78, 13.72, "up"),
+            ("cama", 15.90, 17.43, 11.69, 13.72, "up"),
+            ("buro", 15.39, 15.85, 13.27, 13.72, "up"),
+            ("buro", 17.48, 17.93, 13.27, 13.72, "up"),
+            ("mueble-tv", 15.81, 17.51, 9.88, 10.32, "down"),
+            ("closet", 14.37, 14.93, 11.05, 13.72, "right"),
+        ],
+    },
 }
 
 
@@ -383,6 +449,7 @@ def materials() -> dict[str, bpy.types.Material]:
         "mosaico": S.mosaic("mosaico corte"),
         "agua": S.water("agua corte"),
         "tierra": S.flat("tierra", (0.05, 0.04, 0.03), rough=1.0),
+        "gris": S.flat("tela gris", (0.16, 0.16, 0.165), rough=0.95),
         "libro": S.flat("libro", (0.36, 0.3, 0.24), rough=0.9),
     }
 
@@ -716,6 +783,55 @@ def p_isla_vestidor(k: Kit, m, w, d):
         k.box(sm, (0, -d / 2 - 0.002, 0.32), (w, 0.006, 0.005), "corte", 0.0)
 
 
+def p_sofa_l(k: Kit, m, w, d):
+    """Sala esquinera gris, como la del render del arquitecto: el ala larga atrás (+y) y la corta a lo largo de -x,
+    las dos de 95 cm con respaldo por fuera, un brazo al final del ala larga y cojines sueltos."""
+    s = 0.95
+    k.box(m, (0, d / 2 - s / 2, 0.21), (w, s, 0.3), "gris", 0.03)
+    k.box(m, (-w / 2 + s / 2, -s / 2, 0.21), (s, d - s, 0.3), "gris", 0.03)
+    k.box(m, (0, d / 2 - 0.1, 0.5), (w, 0.2, 0.58), "gris", 0.05)
+    k.box(m, (-w / 2 + 0.1, 0, 0.5), (0.2, d, 0.58), "gris", 0.05)
+    k.box(m, (w / 2 - 0.1, d / 2 - s / 2, 0.42), (0.2, s, 0.42), "gris", 0.05)
+    n = 3
+    seat = (w - s - 0.2) / n
+    for i in range(n):
+        x = -w / 2 + s + seat * (i + 0.5)
+        k.box(m, (x, d / 2 - s / 2 - 0.05, 0.43), (seat - 0.02, s - 0.28, 0.14), "gris", 0.05)
+    k.box(m, (-w / 2 + s / 2 + 0.05, d / 2 - s / 2 - 0.05, 0.43), (s - 0.28, s - 0.28, 0.14), "gris", 0.05)
+    k.box(m, (-w / 2 + s / 2 + 0.05, -s / 2, 0.43), (s - 0.28, d - s - 0.04, 0.14), "gris", 0.05)
+    k.box(m, (-w / 2 + 0.32, d / 2 - 0.32, 0.66), (0.42, 0.42, 0.14), "cojin", 0.06)  # en la esquina
+    k.box(m, (w / 2 - 0.42, d / 2 - 0.3, 0.64), (0.4, 0.13, 0.34), "manta", 0.06)
+
+
+def p_puf(k: Kit, m, w, d):
+    k.box(m, (0, 0, 0.21), (w, d, 0.42), "lino", 0.05)
+
+
+def p_escritorio(k: Kit, m, w, d):
+    """Escritorio contra el muro: cubierta de nogal sobre patas negras, con libros y una lámpara."""
+    k.box(m, (0, 0, 0.74), (w, d, 0.03), "nogal", 0.004)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.box(m, (sx * (w / 2 - 0.04), sy * (d / 2 - 0.04), 0.36), (0.025, 0.025, 0.72), "negro")
+    books(k, m, w / 2 - 0.25, 0.05, 0.755)
+    k.cyl(m, (-w / 2 + 0.2, d / 2 - 0.15, 0.755), 0.07, 0.015, "negro")
+    k.cyl(m, (-w / 2 + 0.2, d / 2 - 0.15, 0.77), 0.008, 0.35, "negro")
+    k.cyl(m, (-w / 2 + 0.2, d / 2 - 0.15, 1.08), 0.09, 0.14, "lino", r2=0.07)
+
+
+def p_silla_escritorio(k: Kit, m, w, d):
+    p_silla(k, m)  # el respaldo atrás: el frente mira al escritorio
+
+
+def p_consola(k: Kit, m, w, d):
+    """Consola baja de nogal contra el muro de la escalera, con cajones, libros y floreros."""
+    k.box(m, (0, 0, 0.36), (w, d - 0.1, 0.62), "nogal")
+    fronts(k, m, w, -(d - 0.1) / 2, 0.05, 0.67, drawer=0.5)
+    books(k, m, -w / 2 + 0.4, 0.0, 0.67)
+    vase(k, m, w / 2 - 0.35, 0.0, 0.67, 0.08, 0.34, "barro")
+    vase(k, m, w / 2 - 0.6, 0.05, 0.67, 0.06, 0.22)
+
+
 def p_refrigerador(k: Kit, m, w, d):
     h = min(1.84, CUT - 0.06)
     k.box(m, (0, 0, h / 2), (w - 0.04, d - 0.04, h), "acero")
@@ -803,7 +919,8 @@ PIECES = {
     "lavadora": p_lavadora, "lavadero": p_lavadero, "lavabo": p_lavabo, "wc": p_wc, "regadera": p_regadera,
     "comedor-4": p_comedor4, "despensa": p_despensa, "sillon": p_sillon, "sillon-terraza": p_sillon_terraza,
     "mesa-lateral": p_mesa_lateral, "lampara": p_lampara, "banco": p_banco, "mesa-redonda": p_mesa_redonda,
-    "comedor-redondo": p_comedor_redondo, "isla-vestidor": p_isla_vestidor,
+    "comedor-redondo": p_comedor_redondo, "isla-vestidor": p_isla_vestidor, "sofa-l": p_sofa_l, "puf": p_puf,
+    "escritorio": p_escritorio, "silla-escritorio": p_silla_escritorio, "consola": p_consola,
 }
 
 
@@ -837,13 +954,13 @@ def prism(kit: Kit, x0, y0, x1, y1, z0, z1, top: str, side: str) -> None:
                 bm.faces.new((v[3], v[2], v[1], v[0]))
 
 
-def stair(kit: Kit, x0, sign, y0, y1, first, n, rise, tread, mat) -> None:
-    """Un tramo recto a lo largo de x: cada huella es un bloque macizo hasta su altura; lo que pasa del corte sale
-    cortado, con la cara de arriba en negro, como los muros."""
+def stair(kit: Kit, x0, sign, y0, y1, first, n, rise, tread, mat, top: float) -> None:
+    """Un tramo recto a lo largo de x: cada huella es un bloque macizo hasta su altura; lo que pasa de `top` (el
+    corte) sale cortado, con la cara de arriba en negro, como los muros."""
     for i in range(n):
         a, b = x0 + sign * tread * i, x0 + sign * tread * (i + 1)
         z = (first + i) * rise
-        prism(kit, min(a, b), y0, max(a, b), y1, 0.0, min(z, CUT), mat if z <= CUT else "corte", "muro")
+        prism(kit, min(a, b), y0, max(a, b), y1, 0.0, min(z, top), mat if z <= top else "corte", "muro")
 
 
 def pool(kit: Kit, spec: dict) -> None:
@@ -872,27 +989,33 @@ def pool(kit: Kit, spec: dict) -> None:
             S.instance(S.make_areca(80 + i, 1.3), Vector((p.x, p.y, top - 0.3)), 1.0, math.radians(37 * i))
 
 
-def build(model_id: str, mats) -> tuple[Kit, float, float]:
+def build(model_id: str, mats, top: float | None = None) -> tuple[Kit, float, float]:
+    """Levanta un modelo. `top` es hasta dónde suben los muros: el corte, o el techo cuando el nivel va abajo de otro."""
+    top = CUT if top is None else top
     spec = MODELS[model_id]
     W, H, rects = wall_rects(model_id)
     kit = Kit(H, mats)
     for x0, y0, x1, y1, mat in spec["floors"]:
         prism(kit, x0, y0, x1, y1, -SLAB, 0.0, mat, "corte")
-    for x0, y0, x1, y1 in rects:
-        prism(kit, x0, y0, x1, y1, 0.0, CUT, "corte", "muro")
+    for x0, y0, x1, y1 in spec.get("mass", []):
+        prism(kit, x0, y0, x1, y1, -LEVEL, -SLAB, "corte", "muro")
+    solid = spec.get("solid", [])
+    inside = lambda r, z: z[0] - 1e-3 <= r[0] and z[1] - 1e-3 <= r[1] and r[2] <= z[2] + 1e-3 and r[3] <= z[3] + 1e-3
+    for x0, y0, x1, y1 in [r for r in rects if not any(inside(r, z) for z in solid)] + solid:
+        prism(kit, x0, y0, x1, y1, 0.0, top, "corte", "muro")
     for x0, y0, x1, y1 in spec.get("cut_walls", []):
-        prism(kit, x0, y0, x1, y1, 0.0, CUT, "corte", "muro")
+        prism(kit, x0, y0, x1, y1, 0.0, top, "corte", "muro")
     for x0, y0, x1, y1, z in spec.get("walls", []):
         prism(kit, x0, y0, x1, y1, 0.0, z, "muro", "muro")
     for flight in spec.get("stairs", []):
-        stair(kit, *flight)
+        stair(kit, *flight, top)
     for x0, y0, x1, y1, z in spec.get("landings", []):
-        prism(kit, x0, y0, x1, y1, 0.0, min(z, CUT), "piso" if z <= CUT else "corte", "muro")
+        prism(kit, x0, y0, x1, y1, 0.0, min(z, top), "piso" if z <= top else "corte", "muro")
     if "pool" in spec:
         pool(kit, spec["pool"])
     ident = Matrix.Identity(4)
     for x0, y0, x1, y1, z0, z1 in spec["glass"]:
-        z1 = CUT if z1 is None else z1
+        z1 = top if z1 is None else z1
         c = kit.world((x0 + x1) / 2, (y0 + y1) / 2)
         along_x = (x1 - x0) > (y1 - y0)
         L = (x1 - x0) if along_x else (y1 - y0)
@@ -943,7 +1066,7 @@ def build(model_id: str, mats) -> tuple[Kit, float, float]:
 # ---------------------------------------------------------------------------------------------------- luz y cámara
 
 
-def light(sun_az: float, sun_el: float) -> None:
+def light(sun_az: float, sun_el: float, ground: float = 0.0) -> None:
     """Sol de mañana clara, suave, más el cielo de Poly Haven bajo, que llena las sombras sin azularlas."""
     world = bpy.data.worlds.new("cielo")
     bpy.context.scene.world = world
@@ -968,13 +1091,13 @@ def light(sun_az: float, sun_el: float) -> None:
     bm.to_mesh(me)
     bm.free()
     catcher = bpy.data.objects.new("sombra", me)
-    catcher.location = (0, 0, -SLAB - 0.002)
+    catcher.location = (0, 0, ground - SLAB - 0.002)
     catcher.is_shadow_catcher = True
     bpy.context.scene.collection.objects.link(catcher)
     bpy.context.scene.render.film_transparent = True
 
 
-def camera(bounds, elev: float, az: float, aspect: float) -> None:
+def camera(bounds, elev: float, az: float, aspect: float, ground: float = 0.0) -> None:
     """Cámara ortográfica que mira desde arriba con la elevación y el giro dados, y encuadra `bounds` (x0, y0, x1, y1
     en el mundo)."""
     cam = bpy.data.cameras.new("corte")
@@ -986,7 +1109,7 @@ def camera(bounds, elev: float, az: float, aspect: float) -> None:
     rot = ob.rotation_euler.to_matrix()
     right, up, fwd = rot @ Vector((1, 0, 0)), rot @ Vector((0, 1, 0)), rot @ Vector((0, 0, -1))
     bx0, by0, bx1, by1 = bounds
-    corners = [Vector((x, y, z)) for x in (bx0, bx1) for y in (by0, by1) for z in (-SLAB, CUT)]
+    corners = [Vector((x, y, z)) for x in (bx0, bx1) for y in (by0, by1) for z in (ground - SLAB, CUT)]
     xs = [c.dot(right) for c in corners]
     ys = [c.dot(up) for c in corners]
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
@@ -1020,11 +1143,19 @@ def main() -> None:
     CUT = args.cut
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = materials()
+    spec = MODELS[args.model]
+    ground = 0.0
+    if below := spec.get("below"):
+        # El nivel de abajo, completo y de piso a techo, un piso más abajo: se ve por donde el de arriba se abre.
+        build(below, mats, top=LEVEL - SLAB)
+        for ob in bpy.context.scene.objects:
+            ob.location.z -= LEVEL
+        ground = -LEVEL
     _, W, H = build(args.model, mats)
-    light(args.sun_az, args.sun_el)
+    light(args.sun_az, args.sun_el, ground)
     w, h = (int(v) for v in args.res.split("x"))
     fx0, fy0, fx1, fy1 = MODELS[args.model].get("frame", (0.0, 0.0, W, H))
-    camera((fx0, H - fy1, fx1, H - fy0), args.elev, args.az, w / h)
+    camera((fx0, H - fy1, fx1, H - fy0), args.elev, args.az, w / h, ground)
     S.setup_render(args.res, args.samples, out, args.exposure, "Medium High Contrast")
     sc = bpy.context.scene
     sc.render.image_settings.color_mode = "RGBA"

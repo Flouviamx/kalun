@@ -43,7 +43,7 @@ python render/planos.py   # con el python del entorno de abajo (ezdxf); ~10 s
 
 ## Los cortes isométricos (`corte.py`)
 
-Cada modelo en 3D, sin techo y amueblado, visto desde arriba. Están el loft (`t01`), el de 1 recámara (`t02`), el de 2 con terraza (`t03`) y el de 2 con balcón (`t04`, la primera toma, en aprobación); falta el penthouse, que es de dos niveles:
+Cada modelo en 3D, sin techo y amueblado, visto desde arriba. Están el loft (`t01`), el de 1 recámara (`t02`), el de 2 con terraza (`t03`), el de 2 con balcón (`t04`) y el penthouse en sus dos niveles (`ph-pb`, el 5, y `ph-pa`, el 6 encima del 5):
 
 ```bash
 blender -b -P render/corte.py -- --model t04 --out render/build/corte-t04.png      # 2400 × 1600, ~1 min
@@ -64,6 +64,12 @@ blender -b -P render/corte.py -- --model t04 --elev 89.9 --az 0                 
 - **Los muebles** son piezas por código con los materiales de los renders del arquitecto (cocina olivo con
   granito negro, nogal, mármol blanco, tela clara); las plantas son de Poly Haven. Reusa los materiales y piezas
   de `scene.py`, que por eso solo arma la escena cuando se corre directo.
+- **El penthouse** suma piezas al modelo: `frame` encuadra la cámara en un tramo del SVG (los dos niveles
+  comparten el marco del plano y el 5 ocupa solo una parte), `stairs` y `landings` arman la escalera peralte por peralte, `pool` la caja de la alberca con
+  su agua, sus escalones y la jardinera, y un mueble con `{"z": …}` va encima de algo (el camastro sobre la caja).
+  En `ph-pa`, `below` levanta primero el nivel de abajo con sus muros de piso a techo (`LEVEL`, 3.15 m) y lo baja
+  un piso; `mass` es el bloque liso bajo lo que el 6 tiene encima del resto del edificio, y `solid` levanta como
+  un solo bloque un muro que la lámina achura en piezas encimadas (salen en rayas).
 - **La luz** es de día, con el sol por la izquierda; el fondo sale transparente con la sombra en el piso, para ir
   sobre una tarjeta. `--elev` y `--az` mueven la cámara (ortográfica), `--sun-az` y `--sun-el` el sol.
 
